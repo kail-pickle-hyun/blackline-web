@@ -6735,7 +6735,7 @@
     if (!resetArmed) {
       resetArmed = true;
       const b = $('#btnResetSave');
-      if (b) { b.classList.add('is-confirm'); b.textContent = 'CONFIRM RESET — ERASE PROGRESS'; }
+      if (b) { b.classList.add('is-confirm'); b.textContent = 'CONFIRM RESET SAVE — ERASE PROGRESS'; }
       const c = $('#btnResetCancel'); if (c) c.hidden = false;
       return;
     }
