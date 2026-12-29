@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLACKLINE // HQ DASHBOARD</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- ══════════════ ICON SPRITE ══════════════ -->
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-hq" viewBox="0 0 24 24"><path d="M3.5 20.5h17M5.5 20.5V10.5L12 5l6.5 5.5v10M9.5 20.5v-5.2h5v5.2M12 5V2.6M10.2 2.6h3.6"/></symbol>
+  <symbol id="i-contracts" viewBox="0 0 24 24"><path d="M6.5 3.5h7.2l3.8 3.8v13.2H6.5z"/><path d="M13.5 3.5v4h4M9.5 10.5h5M9.5 13.8h5M9.5 17h3.2"/></symbol>
+  <symbol id="i-personnel" viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="3.4"/><path d="M4.8 20.5c.5-4.2 3.3-6.4 7.2-6.4s6.7 2.2 7.2 6.4"/></symbol>
+  <symbol id="i-inventory" viewBox="0 0 24 24"><path d="M4 8.2 12 4l8 4.2v7.6L12 20l-8-4.2z"/><path d="M4 8.2 12 12.4l8-4.2M12 12.4V20"/></symbol>
+  <symbol id="i-operations" viewBox="0 0 24 24"><rect x="5" y="3.8" width="14" height="16.4" rx="1.4"/><path d="M9 8.6h6M9 12.2h6M9 15.8h3.6"/></symbol>
+  <symbol id="i-market" viewBox="0 0 24 24"><path d="M4.2 12.4 12.3 4.3h7.4v7.4l-8.1 8.1z"/><circle cx="15.8" cy="8.2" r="1.3"/></symbol>
+  <symbol id="i-intel" viewBox="0 0 24 24"><path d="M2.5 12s3.6-6.6 9.5-6.6S21.5 12 21.5 12s-3.6 6.6-9.5 6.6S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.9"/></symbol>
+  <symbol id="i-company" viewBox="0 0 24 24"><path d="M12 3.2 19.4 7.5v9L12 20.8 4.6 16.5v-9z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 6.8h16v4.4H4zM6.4 11.2v9h11.2v-9M10 15h4"/></symbol>
+  <symbol id="i-multiplayer" viewBox="0 0 24 24"><rect x="4" y="4" width="6.4" height="6.4" rx="1.2"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.2"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.2"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.2"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13.2 6.6 4.8h10.8L20 13.2v6.3H4z"/><path d="M4 13.2h4.6l1.5 2.6h3.8l1.5-2.6H20"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.2h16v10.8H9.4L4.8 19.6V16H4z"/><path d="M8 9h8M8 12.2h5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-width="1.5" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.4 20c.6-3.9 3.1-5.8 6.6-5.8s6 1.9 6.6 5.8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6.5 3.5h7.2l3.8 3.8v13.2H6.5z"/><path d="M13.5 3.5v4h4M9.5 11h5M9.5 14.4h5M9.5 17.6h3"/></symbol>
+  <symbol id="i-medic" viewBox="0 0 24 24"><path d="M9.6 4h4.8v5.6H20v4.8h-5.6V20H9.6v-5.6H4V9.6h5.6z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.6 6v6c0 4.7-3.2 7.6-7.6 8.8-4.4-1.2-7.6-4.1-7.6-8.8V6z"/><path d="m8.8 11.8 2.3 2.3 4.3-4.4"/></symbol>
+  <symbol id="i-crate" viewBox="0 0 24 24"><path d="M4 8.2 12 4l8 4.2v7.6L12 20l-8-4.2z"/><path d="M4 8.2 12 12.4l8-4.2M12 12.4V20M8 6.1l8 4.3"/></symbol>
+  <symbol id="i-reticle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15M6.2 13.2 12 19l5.8-5.8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.4V12l3.2 2"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.6"/><path d="M12 12 17.8 6.2"/></symbol>
+  <symbol id="i-helipad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M9.4 8v8M14.6 8v8M9.4 12h5.2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 21 19.4H3z"/><path d="M12 9.6v4.6M12 16.8v.4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V3.5M6 4.2h11.6l-2.6 4.3 2.6 4.3H6"/></symbol>
+  <symbol id="i-ff" viewBox="0 0 24 24"><path d="M4.5 5.5 11 12l-6.5 6.5zM12.5 5.5 19 12l-6.5 6.5z"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M13.5 4H5v16h8.5M10 12h10.5M17 8.5 20.5 12 17 15.5"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8.5h13l1 12h-15zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-6.1 6.5-11a6.5 6.5 0 1 0-13 0c0 4.9 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5zM3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5.5 13.5H11L10 21l8-11h-5.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.6 4.6L19 6.6"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.5" cy="18" r="2.2"/><circle cx="18.5" cy="6" r="2.2"/><path d="M7.7 17.4c4.8-.8 2.4-8.6 8.8-10"/></symbol>
+  <symbol id="i-f-kta" viewBox="0 0 24 24"><path d="M12 3 19 6v6c0 4.2-2.9 6.8-7 8-4.1-1.2-7-3.8-7-8V6z"/><path d="M12 7.5v8M8.8 10.5h6.4M9.6 15.3h4.8"/></symbol>
+  <symbol id="i-f-sml" viewBox="0 0 24 24"><path d="M4.5 8h15v9h-15z"/><path d="M4.5 11.6h15M12 8v9M7.2 14.4h2.4M14.4 14.4h2.4"/></symbol>
+  <symbol id="i-f-oram" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4v9.2M7.4 12h9.2"/></symbol>
+  <symbol id="i-f-vsg" viewBox="0 0 24 24"><path d="M12 3.4 19.4 20 12 16.2 4.6 20z"/><path d="M12 8v4.8"/></symbol>
+  <symbol id="i-f-gh" viewBox="0 0 24 24"><circle cx="15.6" cy="4.8" r="1.6"/><path d="M15.6 6.4V14a4.4 4.4 0 0 1-8.8 0V12"/><path d="m9.8 13.9-3-2-3 2"/></symbol>
+  <symbol id="i-f-kcdl" viewBox="0 0 24 24"><path d="M6 21V4M6 4.6h11.6l-2.6 4.3 2.6 4.3H6"/><path d="M3.8 21h4.4"/></symbol>
+</svg>
+
+<div class="scanlines" aria-hidden="true"></div>
+
+<div class="app" id="app">
+
+  <!-- ══════════════ TOP COMMAND BAR ══════════════ -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3.2 42.2 13.6v20.8L24 44.8 5.8 34.4V13.6z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="24" cy="24" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="24" cy="24" r="4.2" fill="currentColor"/>
+        <path d="M24 3.2v7M24 37.8v7M5.8 13.6l6 3.5M36.2 30.9l6 3.5M42.2 13.6l-6 3.5M11.8 30.9l-6 3.5" stroke="currentColor" stroke-width="1.6"/>
+      </svg>
+      <div class="brand-word">BLACKLINE</div>
+    </div>
+
+    <div class="top-meta">
+      <div class="meta-day"><span class="meta-k">DAY</span><span class="meta-v" id="dayVal">23</span></div>
+      <div class="meta-rule"></div>
+      <div class="meta-clock" id="clock">14:35</div>
+      <div class="meta-rule"></div>
+      <div class="meta-funds">
+        <span class="funds-cur">$</span><span class="funds-val" id="fundsVal">2,145,700</span>
+        <span class="funds-up" id="fundsUp">+12,580</span>
+        <span class="funds-down" id="fundsDown"><svg class="ic"><use href="#i-arrow-down"/></svg>-48,300 <i>/ day</i></span>
+      </div>
+      <div class="meta-rule"></div>
+      <div class="meta-ops">
+        <svg class="ic"><use href="#i-user"/></svg>
+        <div class="meta-ops-t"><b id="opsCount">3/3</b><small>Operations</small></div>
+      </div>
+    </div>
+
+    <div class="top-tools">
+      <button class="tool-btn" data-tip="Surveillance feed"><svg class="ic"><use href="#i-intel"/></svg></button>
+      <button class="tool-btn" data-tip="Message inbox"><svg class="ic"><use href="#i-inbox"/></svg></button>
+      <button class="tool-btn" data-tip="Active objectives"><svg class="ic"><use href="#i-target"/></svg></button>
+      <button class="tool-btn" data-tip="Squad comms"><svg class="ic"><use href="#i-chat"/></svg></button>
+      <button class="tool-btn" data-tip="System settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ══════════════ LEFT NAVIGATION RAIL ══════════════ -->
+  <nav class="rail panel" aria-label="Primary sections">
+    <ul class="rail-list" id="railList">
+      <li><button class="rail-item is-active" data-section="HQ"><svg class="ic"><use href="#i-hq"/></svg><span>HQ</span></button></li>
+      <li><button class="rail-item" data-section="CONTRACTS"><svg class="ic"><use href="#i-contracts"/></svg><span>CONTRACTS</span><span class="rail-badge" id="railContractCount">6</span></button></li>
+      <li><button class="rail-item" data-section="PERSONNEL"><svg class="ic"><use href="#i-personnel"/></svg><span>PERSONNEL</span></button></li>
+      <li><button class="rail-item" data-section="INVENTORY"><svg class="ic"><use href="#i-inventory"/></svg><span>INVENTORY</span></button></li>
+      <li><button class="rail-item" data-section="OPERATIONS"><svg class="ic"><use href="#i-operations"/></svg><span>OPERATIONS</span></button></li>
+      <li><button class="rail-item" data-section="MARKET"><svg class="ic"><use href="#i-market"/></svg><span>MARKET</span></button></li>
+      <li><button class="rail-item" data-section="INTEL"><svg class="ic"><use href="#i-intel"/></svg><span>INTEL</span></button></li>
+      <li><button class="rail-item" data-section="COMPANY"><svg class="ic"><use href="#i-company"/></svg><span>COMPANY</span></button></li>
+      <li><button class="rail-item" data-section="ARCHIVE"><svg class="ic"><use href="#i-archive"/></svg><span>ARCHIVE</span></button></li>
+      <li><button class="rail-item" data-section="MULTIPLAYER"><svg class="ic"><use href="#i-multiplayer"/></svg><span>MULTIPLAYER</span></button></li>
+    </ul>
+    <div class="rail-foot">
+      <span class="dot"></span>UPLINK STABLE
+    </div>
+  </nav>
+
+  <!-- ══════════════ MAIN WORKSPACE ══════════════ -->
+  <main class="workspace" id="workspace">
+    <!-- ══════════ 01 HQ DASHBOARD ══════════ -->
+    <section class="screen screen-hq is-active" data-screen="hq">
+    <div class="page-head">
+      <div class="page-title"><span class="sq"></span><h1 id="pageTitle">HQ DASHBOARD</h1></div>
+      <div class="page-crumb" id="pageCrumb">HUB <i>/</i> OVERVIEW</div>
+    </div>
+
+    <div class="ws-grid">
+
+      <!-- ACTIVE OPERATIONS -->
+      <section class="panel panel-map">
+        <div class="panel-head">
+          <h2>ACTIVE OPERATIONS</h2>
+          <span class="head-meta" id="opsHeadMeta">OP-114</span>
+        </div>
+        <div class="map-wrap" id="opsMap">
+          <img class="map-img" src="assets/active_ops_map.png" alt="Port Karsk aerial night reconnaissance">
+          <div class="map-tint"></div>
+          <svg class="map-svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <filter id="glowA" x="-120%" y="-120%" width="340%" height="340%">
+                <feGaussianBlur stdDeviation="5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <radialGradient id="pinAmber" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffb04a" stop-opacity=".85"/>
+                <stop offset="100%" stop-color="#ffb04a" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="pinCyan" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#49c6e8" stop-opacity=".8"/>
+                <stop offset="100%" stop-color="#49c6e8" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="pinRed" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#f2614b" stop-opacity=".8"/>
+                <stop offset="100%" stop-color="#f2614b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- shaded zone around target yard -->
+            <ellipse cx="430" cy="560" rx="150" ry="86" fill="rgba(242,154,46,.07)" stroke="#f29a2e" stroke-opacity=".45" stroke-width="2" stroke-dasharray="10 9"/>
+            <ellipse cx="1010" cy="466" rx="120" ry="70" fill="rgba(73,198,232,.05)" stroke="#49c6e8" stroke-opacity=".4" stroke-width="2" stroke-dasharray="10 9"/>
+
+            <!-- approach route (water) -->
+            <path class="route route-cyan" d="M 700 748 L 690 610 L 648 512 L 560 478 L 470 512 L 432 558" />
+            <!-- ground route to exfil -->
+            <path class="route route-amber" d="M 432 558 L 470 630 L 590 655 L 760 640 L 905 555 L 1008 470" />
+            <!-- moving dash pulse -->
+            <path class="route-pulse" d="M 700 748 L 690 610 L 648 512 L 560 478 L 470 512 L 432 558 L 470 630 L 590 655 L 760 640 L 905 555 L 1008 470" />
+
+            <!-- grid crosshair over map -->
+            <g class="map-cross" stroke="#69d3ec" stroke-opacity=".28" stroke-width="1">
+              <path d="M0 378 H1344 M672 0 V756"/>
+            </g>
+            <!-- scan sweep -->
+            <rect class="scan-sweep" x="0" y="0" width="1344" height="10" fill="rgba(105,211,236,.10)"/>
+
+            <!-- PINS -->
+            <g class="pin" data-pin="infil" data-tip-title="INFIL — KARK-3 WATER ENTRY" data-tip="Rebreather insertion from the bay. 4 operatives, zero surface signature.">
+              <circle cx="700" cy="732" r="46" fill="url(#pinCyan)"/>
+              <circle class="ring" cx="700" cy="732" r="22" fill="none" stroke="#49c6e8" stroke-width="3"/>
+              <circle cx="700" cy="732" r="7" fill="#49c6e8"/>
+              <path d="M700 700 V712 M700 752 V764 M668 732 H680 M720 732 H732" stroke="#49c6e8" stroke-width="3"/>
+            </g>
+
+            <g class="pin pin-target" data-pin="target" data-tip-title="C-7 SEALED CONTAINER" data-tip="Retrieval objective. Dock shed 4-B, Port Karsk container yard. Guard patrol every 9 min.">
+              <circle cx="432" cy="558" r="64" fill="url(#pinAmber)"/>
+              <circle class="ring ring-amber" cx="432" cy="558" r="34" fill="none" stroke="#ffb04a" stroke-width="4"/>
+              <path d="M432 558 m-17 0 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0" fill="rgba(10,8,2,.55)"/>
+              <path d="M422 558h20M432 548v20" stroke="#ffb04a" stroke-width="3.4"/>
+              <path d="M432 506 v16 M432 594 v16 M380 558 h16 M468 558 h16" stroke="#ffb04a" stroke-width="3.6"/>
+            </g>
+
+            <g class="pin" data-pin="patrol" data-tip-title="PATROL CONTACT — SECTOR 2" data-tip="Harbor security boat sweep passes the dock mouth every 11 minutes.">
+              <circle cx="742" cy="330" r="46" fill="url(#pinRed)"/>
+              <circle class="ring ring-red" cx="742" cy="330" r="21" fill="none" stroke="#f2614b" stroke-width="3.4"/>
+              <path d="M742 313v20M742 339v0.5" stroke="#f2614b" stroke-width="4" stroke-linecap="round"/>
+            </g>
+
+            <g class="pin" data-pin="exfil" data-tip-title="EXFIL — HELIPAD NORTH" data-tip="Extraction LZ. Helicopter window opens at T-00:10.">
+              <circle cx="1008" cy="468" r="52" fill="url(#pinCyan)"/>
+              <circle class="ring" cx="1008" cy="468" r="24" fill="none" stroke="#49c6e8" stroke-width="3.2"/>
+              <path d="M998 468h20M1008 458v20" stroke="#49c6e8" stroke-width="3.4"/>
+            </g>
+          </svg>
+          <div class="map-hud tl">
+            <span class="rec-dot"></span><span class="rec-lbl">LIVE FEED</span><span class="rec-code">KARK-3 / CAM 04</span>
+          </div>
+          <div class="map-hud tr">54.32°N · 18.65°E</div>
+          <div class="map-hud bl" id="opsMapLoc">PORT KARSK · SHED 4-B</div>
+          <div class="map-hud br">ALT 120M · IR-ON</div>
+          <div class="map-tooltip" id="mapTip" role="tooltip"></div>
+        </div>
+      </section>
+
+      <!-- OPERATIONS -->
+      <section class="panel panel-ops">
+        <div class="panel-head">
+          <h2 class="accent-red">OPERATIONS</h2>
+          <span class="head-meta"><span class="blip"></span>LIVE</span>
+        </div>
+        <div class="ops-body">
+          <div class="ops-row">
+            <div class="ops-icon amber"><svg class="ic"><use href="#i-crate"/></svg></div>
+            <div class="ops-card">
+              <span class="ops-card-k">TARGET</span>
+              <span class="ops-card-v" id="opTargetVal">PORT KARSK</span>
+            </div>
+          </div>
+          <div class="ops-row">
+            <div class="ops-icon red"><svg class="ic"><use href="#i-reticle"/></svg></div>
+            <div class="ops-card">
+              <span class="ops-card-k">THREAT</span>
+              <span class="ops-card-v" id="opThreatVal">RISK: MED</span>
+            </div>
+          </div>
+          <div class="ops-timer-row">
+            <div class="ops-timer-ico"><svg class="ic"><use href="#i-clock"/></svg></div>
+            <div class="ops-timer" id="opTimer" data-seconds="8296">02:18:16</div>
+          </div>
+          <div class="ops-progress">
+            <div class="ops-progress-lbl"><span id="opStageLbl">STAGE 1 / 3 — INFILTRATION</span><span class="mono" id="opPct">33%</span></div>
+            <div class="ops-progress-bar"><i id="opBar" style="width:33%"></i></div>
+          </div>
+          <div class="ops-foot">
+            <span id="opFootL">SQUAD LATCH</span><span class="mono" id="opFootR">4 OP · 2 READY</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section class="panel panel-notes">
+        <div class="panel-head">
+          <h2>NOTIFICATIONS</h2>
+          <span class="head-badge" id="noteBadge">4</span>
+        </div>
+        <ul class="note-list" id="noteList">
+          <li class="note-item">
+            <span class="note-ico"><svg class="ic"><use href="#i-doc"/></svg></span>
+            <span class="note-txt">New contract available</span>
+            <span class="note-time">3m ago</span>
+          </li>
+          <li class="note-item">
+            <span class="note-ico"><svg class="ic"><use href="#i-personnel"/></svg></span>
+            <span class="note-txt">Mercenary status update</span>
+            <span class="note-time">14m ago</span>
+          </li>
+          <li class="note-item">
+            <span class="note-ico"><svg class="ic"><use href="#i-medic"/></svg></span>
+            <span class="note-txt">Medical team back</span>
+            <span class="note-time">42m ago</span>
+          </li>
+          <li class="note-item">
+            <span class="note-ico"><svg class="ic"><use href="#i-shield"/></svg></span>
+            <span class="note-txt">Insurance claim available</span>
+            <span class="note-time">1h ago</span>
+          </li>
+        </ul>
+        <div class="note-foot"><span>ALL CHANNELS</span><span class="mono">7 UNREAD</span></div>
+      </section>
+
+      <!-- SQUAD STATUS -->
+      <section class="panel panel-squad">
+        <div class="panel-head">
+          <h2>SQUAD STATUS</h2>
+          <span class="head-meta">4 / 4</span>
+        </div>
+        <ul class="squad-list">
+          <li class="squad-row" data-sq="latch">
+            <span class="squad-portrait"><img src="assets/op_latch.png" alt="V. Latch"></span>
+            <span class="squad-name">V. LATCH</span>
+            <span class="squad-state st-green">In Operation<i></i></span>
+          </li>
+          <li class="squad-row" data-sq="silen">
+            <span class="squad-portrait"><img src="assets/op_silen.png" alt="N. Solen"></span>
+            <span class="squad-name">N. SOLEN</span>
+            <span class="squad-state st-cyan">Resting<i></i></span>
+          </li>
+          <li class="squad-row" data-sq="rami">
+            <span class="squad-portrait"><img src="assets/op_rami.png" alt="O. Rami"></span>
+            <span class="squad-name">O. RAMI</span>
+            <span class="squad-state st-red">Injured<i></i></span>
+          </li>
+          <li class="squad-row" data-sq="min">
+            <span class="squad-portrait"><img src="assets/op_min.png" alt="H. Min"></span>
+            <span class="squad-name">H. MIN</span>
+            <span class="squad-state st-green">Healthy<i></i></span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- COMPANY STATS -->
+      <section class="panel panel-stats">
+        <div class="panel-head">
+          <h2>COMPANY STATS</h2>
+          <span class="head-meta">D-23 CLOSE</span>
+        </div>
+        <div class="stats-kpis">
+          <div class="kpi">
+            <div class="kpi-v" id="kpiFunds">$ 2,145,700</div>
+            <div class="kpi-l">Total Funds</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-v">24 <em>/</em> 28</div>
+            <div class="kpi-l">Operatives</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-v" id="kpiReadiness">87<small>%</small></div>
+            <div class="kpi-l">Readiness</div>
+          </div>
+        </div>
+        <div class="stats-chart">
+          <svg id="fundsChart" viewBox="0 0 340 150" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+      </section>
+
+      <!-- REGIONAL INTEL -->
+      <section class="panel panel-intel">
+        <div class="panel-head">
+          <h2>REGIONAL INTEL</h2>
+          <span class="head-meta">NORTH RELAY</span>
+        </div>
+        <div class="intel-map">
+          <img src="assets/regional_intel_map.png" alt="Regional tactical map">
+          <div class="intel-tint"></div>
+          <svg class="intel-svg" viewBox="0 0 640 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <filter id="glowB" x="-150%" y="-150%" width="400%" height="400%">
+                <feGaussianBlur stdDeviation="3.2" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <g class="intel-links" fill="none" stroke-width="1.6" stroke-dasharray="5 6">
+              <path d="M 232 318 L 352 268" stroke="#49c6e8" stroke-opacity=".55"/>
+              <path d="M 352 268 L 512 300" stroke="#f2614b" stroke-opacity=".6"/>
+              <path d="M 352 268 L 420 196" stroke="#49c6e8" stroke-opacity=".4"/>
+              <path d="M 232 318 L 168 372" stroke="#f29a2e" stroke-opacity=".55"/>
+            </g>
+            <g class="intel-nodes">
+              <g class="node n-amber"><circle class="halo" cx="232" cy="318" r="20" fill="rgba(242,154,46,.22)"/><circle class="core" cx="232" cy="318" r="6.5"/><circle class="pulse" cx="232" cy="318" r="10"/></g>
+              <g class="node n-amber"><circle class="halo" cx="168" cy="372" r="14" fill="rgba(242,154,46,.18)"/><circle class="core" cx="168" cy="372" r="5"/><circle class="pulse" cx="168" cy="372" r="8"/></g>
+              <g class="node n-red"><circle class="halo" cx="512" cy="300" r="20" fill="rgba(242,97,75,.22)"/><circle class="core" cx="512" cy="300" r="6.5"/><circle class="pulse" cx="512" cy="300" r="10"/></g>
+              <g class="node n-red"><circle class="halo" cx="566" cy="342" r="12" fill="rgba(242,97,75,.18)"/><circle class="core" cx="566" cy="342" r="4.5"/><circle class="pulse" cx="566" cy="342" r="7"/></g>
+              <g class="node n-cyan"><circle class="halo" cx="352" cy="268" r="26" fill="rgba(73,198,232,.25)"/><circle class="core" cx="352" cy="268" r="7.5"/><circle class="pulse" cx="352" cy="268" r="12"/></g>
+              <g class="node n-cyan"><circle class="halo" cx="420" cy="196" r="14" fill="rgba(73,198,232,.16)"/><circle class="core" cx="420" cy="196" r="4.5"/><circle class="pulse" cx="420" cy="196" r="7"/></g>
+            </g>
+          </svg>
+          <div class="intel-legend">
+            <span><i class="lg amber"></i>CONTRACT</span>
+            <span><i class="lg cyan"></i>FRIENDLY</span>
+            <span><i class="lg red"></i>THREAT</span>
+          </div>
+        </div>
+      </section>
+    </div>
+    </section>
+
+    <!-- ══════════ 02 CONTRACT BOARD ══════════ -->
+    <section class="screen screen-contracts" data-screen="contracts">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-amber">02</span>
+          <div class="ph-txt">
+            <h1>CONTRACT BOARD</h1>
+            <span class="ph-sub">/ find &amp; select missions</span>
+          </div>
+        </div>
+        <div class="page-crumb" id="cbCrumb">CONTRACTS <i>/</i> <span id="cbCrumbCount">6 LISTINGS · 1 ACTIVE · 5 OPEN · 0 COMPLETED</span></div>
+      </div>
+
+      <div class="cb-frame panel">
+        <div class="cb-fbar">
+          <div class="cbf-l">
+            <span class="cbf-ico"><svg class="ic"><use href="#i-contracts"/></svg></span>
+            <b>CONTRACT DATABASE</b>
+            <span class="cbf-sub" id="cbFbarMeta">KARSK CORRIDOR · 6 LISTINGS · 0 COMPLETED</span>
+          </div>
+          <div class="cbf-r">
+            <span class="cbf-live"><i class="blip"></i>BOARD LIVE</span>
+            <i class="pfb-win"></i><i class="pfb-win"></i><i class="pfb-win"></i>
+          </div>
+        </div>
+
+        <div class="cb-body">
+          <!-- LEFT: contract list & filters -->
+          <section class="cb-list" aria-label="Contract list">
+            <div class="cb-list-head">
+              <div class="cb-lh-t"><svg class="ic"><use href="#i-contracts"/></svg><b>CONTRACTS</b></div>
+              <span class="cb-lh-count" id="cbListCount">6 LISTED</span>
+            </div>
+            <div class="cb-filter">
+              <div class="cb-chips" id="cbTypeChips" role="tablist" aria-label="Contract type filter">
+                <button class="cb-chip is-active" data-cb-type="ALL">ALL</button>
+                <button class="cb-chip" data-cb-type="RECOVERY">RECOVERY</button>
+                <button class="cb-chip" data-cb-type="EXTRACTION">EXTRACTION</button>
+                <button class="cb-chip" data-cb-type="RECON">RECON</button>
+              </div>
+              <div class="cb-selects">
+                <label class="cb-sel"><span>REGION</span><select id="cbRegion" aria-label="Filter by region"><option value="ALL">ALL REGIONS</option></select></label>
+                <label class="cb-sel"><span>RISK</span><select id="cbRisk" aria-label="Filter by risk"><option value="ALL">ALL RISK</option></select></label>
+                <label class="cb-sel cb-sel-wide"><span>SORT</span><select id="cbSort" aria-label="Sort contracts"><option value="recommended">RECOMMENDED</option></select></label>
+              </div>
+            </div>
+            <div class="cb-cards" id="cbCards"></div>
+          </section>
+
+          <!-- CENTER: tactical map -->
+          <section class="cb-map" aria-label="Tactical map overview">
+            <div class="cb-map-stage">
+              <img class="map-img" src="assets/karsk_corridor_map.png" alt="Karsk Corridor tactical overview">
+              <div class="map-tint"></div>
+              <svg class="cb-map-svg" id="cbMapSvg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <defs>
+                  <radialGradient id="cbPinGreen" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#5be08a" stop-opacity=".7"/><stop offset="100%" stop-color="#5be08a" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="cbPinAmber" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb04a" stop-opacity=".8"/><stop offset="100%" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="cbPinRed" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ff7a52" stop-opacity=".8"/><stop offset="100%" stop-color="#ff7a52" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="cbPinExt" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ff4d63" stop-opacity=".85"/><stop offset="100%" stop-color="#ff4d63" stop-opacity="0"/></radialGradient>
+                </defs>
+                <g class="cb-map-grid" stroke="#69d3ec" stroke-opacity=".16" stroke-width="1" vector-effect="non-scaling-stroke">
+                  <path d="M0 189 H1344 M0 378 H1344 M0 567 H1344 M336 0 V756 M672 0 V756 M1008 0 V756"/>
+                </g>
+                <g id="cbMapRoutes"></g>
+                <g id="cbMapPins"></g>
+              </svg>
+              <div class="map-hud tl"><span class="rec-dot"></span><span class="rec-lbl">TACTICAL MAP</span><span class="rec-code" id="cbMapHud">KARSK CORRIDOR · SHED 4-B</span></div>
+              <div class="cb-map-legend">
+                <span><i class="lg" style="background:#5be08a;box-shadow:0 0 6px #5be08a"></i>LOW</span>
+                <span><i class="lg" style="background:#ffb04a;box-shadow:0 0 6px #ffb04a"></i>MED</span>
+                <span><i class="lg" style="background:#ff7a52;box-shadow:0 0 6px #ff7a52"></i>HIGH</span>
+                <span><i class="lg" style="background:#ff4d63;box-shadow:0 0 6px #ff4d63"></i>EXT</span>
+              </div>
+              <div class="map-tooltip" id="cbMapTip" role="tooltip"></div>
+            </div>
+            <div class="cb-map-info">
+              <div class="cb-map-cell" id="cbMapSel"></div>
+              <div class="cb-map-stages" id="cbMapStages"></div>
+              <div class="cb-map-risks" id="cbMapRisks"></div>
+              <div class="cb-map-handler" id="cbMapHandler"></div>
+            </div>
+          </section>
+
+          <!-- RIGHT: contract detail -->
+          <aside class="cb-detail" id="cbDetail" aria-label="Contract details"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 03 PREPARE OPERATION ══════════ -->
+    <section class="screen screen-prepare" data-screen="prepare">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-cyan">03</span>
+          <div class="ph-txt">
+            <h1>PREPARE OPERATION</h1>
+            <span class="ph-sub">/ team · loadout · tactics · review</span>
+          </div>
+        </div>
+        <div class="page-crumb" id="prepCrumb">OP-114 <i>/</i> CT-0924-K <i>/</i> PORT KARSK</div>
+      </div>
+
+      <div class="prep-tabs" role="tablist">
+        <button class="prep-tab is-active" role="tab" data-ptab="team"><span class="pt-n">01</span>TEAM</button>
+        <button class="prep-tab" role="tab" data-ptab="loadout"><span class="pt-n">02</span>LOADOUT</button>
+        <button class="prep-tab" role="tab" data-ptab="tactics"><span class="pt-n">03</span>TACTICS</button>
+        <button class="prep-tab" role="tab" data-ptab="review"><span class="pt-n">04</span>REVIEW</button>
+      </div>
+
+      <div class="prep-body">
+        <!-- TEAM -->
+        <div class="prep-pane pane-team is-active" data-ppane="team">
+          <section class="panel prep-team-left">
+            <div class="panel-head"><h2>TEAM ROSTER</h2><span class="head-meta" id="teamCount">2 / 4 SELECTED</span></div>
+            <ul class="roster" id="rosterList"></ul>
+          </section>
+          <div class="prep-team-right">
+            <section class="panel prep-synergy">
+              <div class="panel-head"><h2>SQUAD SYNERGY</h2><span class="head-meta" id="synergyScore">+4</span></div>
+              <div class="synergy-body" id="synergyBody"></div>
+            </section>
+            <section class="panel prep-preview">
+              <div class="panel-head"><h2>DEPLOYMENT PREVIEW</h2><span class="head-meta">LIVE</span></div>
+              <div class="preview-body" id="previewBody"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- LOADOUT -->
+        <div class="prep-pane pane-loadout" data-ppane="loadout">
+          <section class="panel lo-col lo-weapons">
+            <div class="panel-head"><h2>WEAPON LOADOUT</h2><span class="head-meta" id="weaponHeadMeta">PRIMARY</span></div>
+            <div class="lo-stack" id="weaponList"></div>
+          </section>
+          <section class="panel lo-col lo-armor">
+            <div class="panel-head"><h2>ARMOR</h2><span class="head-meta">PROTECTION</span></div>
+            <div class="lo-stack armor-stack" id="armorList"></div>
+          </section>
+          <section class="panel lo-col lo-utility">
+            <div class="panel-head"><h2>UTILITY &amp; COVER</h2><span class="head-meta" id="utilCount">1 / 2 UTILITY</span></div>
+            <div class="util-grid" id="utilityList"></div>
+          </section>
+          <div class="prep-summary" id="loadoutSummary"></div>
+        </div>
+
+        <!-- TACTICS -->
+        <div class="prep-pane pane-tactics" data-ppane="tactics">
+          <div class="tac-col">
+            <section class="panel tac-panel tac-posture">
+              <div class="panel-head"><h2>ENGAGEMENT POSTURE</h2><span class="head-meta" id="postureTag">BALANCED</span></div>
+              <div class="opt-cards" id="postureList"></div>
+            </section>
+            <section class="panel tac-panel tac-contact">
+              <div class="panel-head"><h2>CONTACT RULES</h2></div>
+              <div class="seg-opts" id="contactList"></div>
+              <p class="tac-desc" id="contactDesc"></p>
+            </section>
+          </div>
+          <div class="tac-col">
+            <section class="panel tac-panel tac-orders-panel">
+              <div class="panel-head"><h2>SQUAD ORDERS</h2><span class="head-meta">PRIORITY</span></div>
+              <div class="tac-orders">
+                <div class="tac-group"><div class="tg-label">OBJECTIVE PRIORITY</div><div class="seg-opts" id="priorityList"></div><p class="tac-desc" id="priorityDesc"></p></div>
+                <div class="tac-group"><div class="tg-label">WOUNDED-ALLY POLICY</div><div class="seg-opts" id="woundedList"></div><p class="tac-desc" id="woundedDesc"></p></div>
+                <div class="tac-group"><div class="tg-label">EXTRACTION THRESHOLD <span class="mono" id="threshVal">50%</span></div><div class="seg-opts" id="thresholdList"></div><p class="tac-desc" id="thresholdDesc"></p></div>
+              </div>
+            </section>
+          </div>
+          <div class="tac-col">
+            <section class="panel tac-panel tac-route">
+              <div class="panel-head"><h2>ROUTE &amp; PLAN</h2><span class="head-meta">PRESETS</span></div>
+              <div class="preset-row" id="presetRow">
+                <button class="preset-btn" data-preset="ghost">GHOST</button>
+                <button class="preset-btn" data-preset="balanced">BALANCED</button>
+                <button class="preset-btn" data-preset="iron">IRON</button>
+              </div>
+              <div class="route-list" id="routeList"></div>
+              <div class="stage-plan" id="stagePlan"></div>
+            </section>
+          </div>
+          <div class="prep-summary" id="tacticsSummary"></div>
+        </div>
+
+        <!-- REVIEW -->
+        <div class="prep-pane pane-review" data-ppane="review">
+          <div class="rev-col">
+            <section class="panel rev-panel">
+              <div class="panel-head"><h2>CONTRACT</h2><span class="head-meta" id="revContractMeta">CT-0924-K</span></div>
+              <div class="rev-body" id="revContract"></div>
+            </section>
+            <section class="panel rev-panel rev-nodes-panel">
+              <div class="panel-head"><h2>ROUTE / NODES</h2><span class="head-meta">3 STAGES</span></div>
+              <ul class="rev-nodes" id="revNodes"></ul>
+            </section>
+          </div>
+          <div class="rev-col">
+            <section class="panel rev-panel">
+              <div class="panel-head"><h2>SQUAD</h2><span class="head-meta" id="revSquadCount">2 OPERATIVES</span></div>
+              <div class="rev-squad" id="revSquad"></div>
+            </section>
+            <section class="panel rev-panel">
+              <div class="panel-head"><h2>LOADOUT SUMMARY</h2><span class="head-meta">ISSUED</span></div>
+              <div class="rev-body" id="revLoadout"></div>
+            </section>
+            <section class="panel rev-panel">
+              <div class="panel-head"><h2>TACTICS SUMMARY</h2><span class="head-meta">ORDERS</span></div>
+              <div class="rev-body" id="revTactics"></div>
+            </section>
+          </div>
+          <div class="rev-col">
+            <section class="panel rev-panel rev-deploy-panel">
+              <div class="panel-head"><h2>DEPLOYMENT</h2><span class="head-meta">FINAL CHECK</span></div>
+              <div class="rev-deploy" id="revDeploy"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 04 OPERATION MONITOR ══════════ -->
+    <section class="screen screen-monitor" data-screen="monitor">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-green">04</span>
+          <div class="ph-txt">
+            <h1>OPERATION MONITOR</h1>
+            <span class="ph-sub">/ live mission tracking</span>
+          </div>
+        </div>
+        <div class="page-crumb" id="monCrumb">OP-114 <i>/</i> CT-0924-K <i>/</i> PORT KARSK</div>
+      </div>
+
+      <section class="panel mon-panel">
+        <div class="mon-subbar">
+          <div class="mon-op"><span class="blip"></span><b id="monOpId">OP-114 LIVE</b><span class="mon-op-sep"></span><span class="mon-op-tgt" id="monOpTgt">PORT KARSK · SHED 4-B</span></div>
+          <div class="mon-stages" id="monStages">
+            <div class="ms-pill" data-si="0"><b>01</b><span>INFILTRATION</span></div>
+            <div class="ms-pill" data-si="1"><b>02</b><span>RETRIEVAL</span></div>
+            <div class="ms-pill" data-si="2"><b>03</b><span>EXFIL</span></div>
+          </div>
+          <div class="mon-ctl">
+            <div class="speed-seg" id="speedSeg" aria-label="Simulation speed">
+              <button data-speed="1" class="is-active">1×</button>
+              <button data-speed="2">2×</button>
+              <button data-speed="4">4×</button>
+            </div>
+            <button class="mon-ff" id="btnFastForward"><svg class="ic"><use href="#i-ff"/></svg>NEXT CHECKPOINT</button>
+          </div>
+        </div>
+
+        <div class="mon-body">
+          <div class="mon-tools">
+            <button class="mt-btn is-on" data-tool="markers" data-tip="Markers"><svg class="ic"><use href="#i-pin"/></svg></button>
+            <button class="mt-btn is-on" data-tool="route" data-tip="Route overlay"><svg class="ic"><use href="#i-route"/></svg></button>
+            <button class="mt-btn is-on" data-tool="threat" data-tip="Threat layer"><svg class="ic"><use href="#i-warn"/></svg></button>
+            <button class="mt-btn" data-tool="vitals" data-tip="Squad vitals"><svg class="ic"><use href="#i-personnel"/></svg></button>
+            <button class="mt-btn" data-tool="comms" data-tip="Comms log"><svg class="ic"><use href="#i-chat"/></svg></button>
+          </div>
+
+          <div class="mon-map" id="monMap">
+            <img class="map-img" src="assets/active_ops_map.png" alt="Port Karsk tactical live map">
+            <div class="map-tint"></div>
+            <svg class="mon-svg" id="monSvg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <filter id="glowM" x="-140%" y="-140%" width="380%" height="380%">
+                  <feGaussianBlur stdDeviation="6" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <radialGradient id="mnGreen" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#4fd27a" stop-opacity=".75"/><stop offset="100%" stop-color="#4fd27a" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="mnAmber" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ffb04a" stop-opacity=".8"/><stop offset="100%" stop-color="#ffb04a" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="mnRed" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f2614b" stop-opacity=".8"/><stop offset="100%" stop-color="#f2614b" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="mnCyan" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#49c6e8" stop-opacity=".6"/><stop offset="100%" stop-color="#49c6e8" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <g id="monThreatLayer"></g>
+              <g id="monRouteBase">
+                <path id="routeP0" class="mon-route-base" d="M 700 748 L 690 610 L 648 512 L 560 478 L 470 512 L 432 558"/>
+                <path id="routeP1" class="mon-route-base" d="M 432 558 L 470 630 L 590 655 L 760 640 L 905 555 L 1008 470"/>
+              </g>
+              <g id="monRouteDone">
+                <path id="routeDone0" class="mon-route-done" d="M 700 748 L 690 610 L 648 512 L 560 478 L 470 512 L 432 558"/>
+                <path id="routeDone1" class="mon-route-done" d="M 432 558 L 470 630 L 590 655 L 760 640 L 905 555 L 1008 470"/>
+              </g>
+              <g id="monNodes"></g>
+              <g id="squadMarker" transform="translate(700,732)">
+                <circle r="30" fill="url(#mnCyan)"/>
+                <circle class="sm-ring" r="16" fill="none" stroke="#5ecdea" stroke-width="3.4"/>
+                <path d="M0 -9 L8 8 L0 3.4 L-8 8 Z" fill="#eafaff"/>
+              </g>
+            </svg>
+            <div class="map-hud tl"><span class="rec-dot"></span><span class="rec-lbl">LIVE FEED</span><span class="rec-code" id="monCamCode">OP-114 / CAM 04</span></div>
+            <div class="map-hud tr">54.32°N · 18.65°E</div>
+            <div class="map-legend bl">
+              <span><i class="lg green"></i>CLEARED</span>
+              <span><i class="lg amber"></i>ACTIVE</span>
+              <span><i class="lg red"></i>HOSTILE</span>
+            </div>
+            <div class="map-hud br" id="monMapTimer">STAGE 1/3 · T-12s</div>
+            <div class="cp-banner" id="cpBanner">
+              <div class="cpb-title" id="cpTitle">DECISION POINT</div>
+              <div class="cpb-sub" id="cpSub">STAGE 1 COMPLETE — AWAITING COMMAND</div>
+              <div class="cpb-hint">Choose an order in the action dock below</div>
+            </div>
+          </div>
+
+          <div class="mon-feed">
+            <div class="feed-head"><span>EVENT FEED</span><span class="mono" id="feedCount">0 ENTRIES</span></div>
+            <ul class="feed-list" id="feedList"></ul>
+            <div class="feed-prog">
+              <div class="feed-prog-row"><span id="feedStageLbl">STAGE 1 · INFILTRATION</span><span class="mono" id="feedPct">0%</span></div>
+              <div class="ops-progress-bar"><i id="feedBar" style="width:0%"></i></div>
+              <div class="feed-next" id="feedNext">NEXT: CHECKPOINT 1 / 3</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mon-hud">
+          <div class="hud-squad" id="hudSquad"></div>
+          <div class="hud-loot">
+            <span class="hud-k"><svg class="ic"><use href="#i-bag"/></svg>LOOT BAG</span>
+            <b id="lootVal">$ 0</b>
+            <small id="lootCount">0 ITEMS</small>
+          </div>
+          <div class="hud-obj" id="hudObj"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ══════════ 05 DEBRIEF ══════════ -->
+    <section class="screen screen-debrief" data-screen="debrief">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-amber">05</span>
+          <div class="ph-txt">
+            <h1>DEBRIEF</h1>
+            <span class="ph-sub">/ mission results</span>
+          </div>
+        </div>
+        <div class="page-crumb" id="debCrumb">OP-114 <i>/</i> CT-0924-K <i>/</i> AFTER ACTION</div>
+      </div>
+
+      <div class="deb-grid">
+        <section class="panel deb-result">
+          <div class="panel-head"><h2>MISSION RESULT</h2><span class="head-meta" id="debHeadMeta">OP-114 · CT-0924-K</span></div>
+          <div class="deb-banner out-success" id="debBanner">
+            <div class="deb-outcome" id="debOutcome">SUCCESS</div>
+            <div class="deb-outcome-sub" id="debOutcomeSub">PORT KARSK · CONTAINER RETRIEVAL</div>
+          </div>
+          <div class="deb-meta-row" id="debMetaRow"></div>
+          <div class="deb-sec-head">MISSION SUMMARY</div>
+          <p class="deb-summary" id="debSummary"></p>
+          <div class="deb-sec-head">PAYOUT BREAKDOWN</div>
+          <dl class="pay-table" id="debPayTable"></dl>
+        </section>
+
+        <section class="panel deb-report">
+          <div class="panel-head"><h2>AFTER ACTION REPORT</h2><span class="head-meta" id="debAarMeta">AAR · OP-114</span></div>
+          <div class="deb-report-body">
+            <p class="aar-text" id="debAar"></p>
+            <div class="aar-stats" id="debAarStats"></div>
+            <div class="deb-sec-head">SQUAD OUTCOME</div>
+            <ul class="squad-outcome" id="debSquadOutcome"></ul>
+          </div>
+        </section>
+
+        <section class="panel deb-recover">
+          <div class="panel-head"><h2>RECOVERED ITEMS</h2><span class="head-meta" id="debLootMeta">0 ITEMS</span></div>
+          <ul class="loot-list" id="debLoot"></ul>
+          <div class="deb-sec-head deb-log-head">CHRONOLOGICAL LOG</div>
+          <ul class="deb-log" id="debLog"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ══════════ 06 PERSONNEL / operatives & management ══════════ -->
+    <section class="screen screen-personnel" data-screen="personnel">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-cyan">06</span>
+          <div class="ph-txt">
+            <h1>PERSONNEL</h1>
+            <span class="ph-sub">/ operatives &amp; management</span>
+          </div>
+        </div>
+        <div class="page-crumb">ROSTER <i>/</i> <span id="perHeadMeta">4 ACTIVE · 3 RECRUITABLE</span></div>
+      </div>
+
+      <div class="per-frame panel">
+        <div class="per-fbar">
+          <div class="pfb-l">
+            <span class="pfb-ico"><svg class="ic"><use href="#i-personnel"/></svg></span>
+            <b>OVERVIEW</b>
+            <span class="pfb-sub" id="perRosterMeta">7 OPERATIVES · 4 CONTRACTED</span>
+          </div>
+          <div class="pfb-r">
+            <span class="pfb-live"><i class="blip"></i>LIVE DOSSIER</span>
+            <i class="pfb-win"></i><i class="pfb-win"></i><i class="pfb-win"></i>
+          </div>
+        </div>
+
+        <div class="per-body">
+          <!-- LEFT VERTICAL ROSTER STRIP -->
+          <aside class="per-roster" id="perRoster" aria-label="Operative roster"></aside>
+
+          <!-- HERO PORTRAIT & PROFILE DOSSIER -->
+          <section class="per-hero" id="perHero" aria-label="Operative dossier"></section>
+
+          <!-- RIGHT AREA: UPPER (SKILLS / TRAITS & HEALTH / EQUIPMENT) + LOWER (TRAINING / SERVICE RECORD) -->
+          <div class="per-side">
+            <div class="per-upper">
+              <div class="per-ucol-l">
+                <section class="per-panel per-skills">
+                  <div class="per-ph"><h3>SKILLS</h3><span class="head-meta" id="perSkillMeta">EFFECTIVE · GEAR</span></div>
+                  <ul class="skill-list" id="perSkillList"></ul>
+                </section>
+                <section class="per-panel per-cond">
+                  <div class="per-ph"><h3>TRAITS &amp; HEALTH</h3><span class="head-meta" id="perCondMeta">READY</span></div>
+                  <div class="cond-body" id="perCondBody"></div>
+                </section>
+              </div>
+
+              <section class="per-panel per-equip">
+                <div class="per-ph"><h3>EQUIPMENT ASSIGNMENTS</h3><span class="head-meta" id="perEquipMeta">6 / 6 · LEAD KIT</span></div>
+                <div class="equip-wrap">
+                  <div class="equip-grid" id="perEquipGrid"></div>
+                  <aside class="equip-delta" id="perEquipDelta"></aside>
+                  <div class="equip-drawer" id="equipDrawer" aria-live="polite"></div>
+                </div>
+              </section>
+            </div>
+
+            <div class="per-lower">
+              <section class="per-panel per-train">
+                <div class="per-ph"><h3>TRAINING / DEVELOPMENT</h3><span class="head-meta" id="perTrainMeta">4 PROGRAMS</span></div>
+                <div class="train-body" id="perTrainBody"></div>
+              </section>
+              <section class="per-panel per-record">
+                <div class="per-ph"><h3>SERVICE RECORD</h3><span class="head-meta" id="perRecordMeta">0 ENTRIES</span></div>
+                <ul class="sr-list" id="perRecordList"></ul>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 07 INVENTORY & WORKSHOP ══════════ -->
+    <section class="screen screen-inventory" data-screen="inventory">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-amber">07</span>
+          <div class="ph-txt">
+            <h1>INVENTORY &amp; WORKSHOP</h1>
+            <span class="ph-sub">/ gear &amp; equipment</span>
+          </div>
+        </div>
+        <div class="page-crumb" id="invCrumb">GEAR <i>/</i> <span id="invCrumbCount">16 ITEMS · 0 SALVAGE · 24 EQUIPPED</span></div>
+      </div>
+
+      <div class="inv-frame panel">
+        <div class="inv-fbar">
+          <div class="pfb-l">
+            <span class="pfb-ico"><svg class="ic"><use href="#i-inventory"/></svg></span>
+            <b>ARMORY / WORKSHOP</b>
+            <span class="pfb-sub" id="invFbarMeta">KARSK CORRIDOR · STOCK 56 / 72 · PARTS 36</span>
+          </div>
+          <div class="pfb-r">
+            <span class="pfb-live"><i class="blip"></i>ARMORY LINK</span>
+            <i class="pfb-win"></i><i class="pfb-win"></i><i class="pfb-win"></i>
+          </div>
+        </div>
+        <div class="inv-body">
+          <section class="inv-left" aria-label="Inventory list">
+            <div class="inv-cats" id="invCats" role="tablist" aria-label="Category filter"></div>
+            <div class="inv-list-head">
+              <span class="inv-lh-t"><svg class="ic"><use href="#i-inventory"/></svg><b>ITEMS</b></span>
+              <span class="inv-lh-count" id="invListCount">16 ITEMS</span>
+            </div>
+            <div class="inv-items" id="invItems"></div>
+          </section>
+          <section class="inv-detail" id="invDetail" aria-label="Item details"></section>
+          <aside class="inv-right" aria-label="Workshop">
+            <div class="inv-storage" id="invStorage"></div>
+            <div class="inv-craft">
+              <div class="inv-rhead"><span>WORKSHOP · CRAFT</span><em id="invRecipeCount">5 RECIPES</em></div>
+              <div class="inv-recipes" id="invRecipes"></div>
+            </div>
+            <div class="inv-sets">
+              <div class="inv-rhead"><span>GEAR SETS</span><em id="invSetsMeta">3 PRESETS</em></div>
+              <div class="inv-set-list" id="invSets"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 08 MARKET & PROCUREMENT ══════════ -->
+    <section class="screen screen-market" data-screen="market">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-amber">08</span>
+          <div class="ph-txt">
+            <h1>MARKET &amp; PROCUREMENT</h1>
+            <span class="ph-sub">/ buy · sell · trade</span>
+          </div>
+        </div>
+        <div class="page-crumb" id="mktCrumb">TRADE <i>/</i> <span id="mktCrumbCount">18 LISTINGS · 6 SUPPLIERS</span></div>
+      </div>
+
+      <div class="mkt-frame panel">
+        <div class="mkt-fbar">
+          <div class="pfb-l">
+            <span class="pfb-ico"><svg class="ic"><use href="#i-market"/></svg></span>
+            <b>MARKET LISTINGS</b>
+            <span class="pfb-sub" id="mktFbarMeta">SUPPLY NETWORK · 6 FACTIONS · FUNDS $ 2,145,700</span>
+          </div>
+          <div class="pfb-r">
+            <span class="pfb-live"><i class="blip"></i>MARKET OPEN</span>
+            <i class="pfb-win"></i><i class="pfb-win"></i><i class="pfb-win"></i>
+          </div>
+        </div>
+        <div class="mkt-body">
+          <section class="mkt-left" aria-label="Market listings">
+            <div class="mkt-filters">
+              <div class="mkt-facs" id="mktFactions" role="tablist" aria-label="Supplier filter"></div>
+              <div class="mkt-types" id="mktTypes" role="tablist" aria-label="Item type filter"></div>
+            </div>
+            <div class="mkt-thead">
+              <span class="mth-item">ITEM <em id="mktRowCount">18 LISTED</em></span><span>SUPPLIER</span><span>PRICE</span><span>STOCK</span><span>TREND</span>
+            </div>
+            <div class="mkt-rows" id="mktRows"></div>
+          </section>
+          <aside class="mkt-detail" id="mktDetail" aria-label="Market item details"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 09 INTEL / REGIONS ══════════ -->
+    <section class="screen screen-intel" data-screen="intel">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-cyan">09</span>
+          <div class="ph-txt">
+            <h1>INTEL / REGIONS</h1>
+            <span class="ph-sub">/ world information</span>
+          </div>
+        </div>
+        <div class="page-crumb" id="intelCrumb">KARSK CORRIDOR <i>/</i> <span id="intelCrumbCount">5 REGIONS · 0 SURVEYED · 6 CONTRACTS</span></div>
+      </div>
+
+      <div class="intel-frame panel">
+        <div class="intel-fbar">
+          <div class="pfb-l">
+            <span class="pfb-ico"><svg class="ic"><use href="#i-radar"/></svg></span>
+            <b>REGIONAL INTELLIGENCE</b>
+            <span class="pfb-sub" id="intelFbarMeta">KARSK CORRIDOR · 5 REGIONS · 0/5 SURVEYED</span>
+          </div>
+          <div class="pfb-r">
+            <span class="pfb-live"><i class="blip"></i>INTEL NET LIVE</span>
+            <i class="pfb-win"></i><i class="pfb-win"></i><i class="pfb-win"></i>
+          </div>
+        </div>
+        <div class="intel-body">
+          <aside class="intel-left" aria-label="Region list">
+            <div class="intel-lh">
+              <span class="inv-lh-t"><svg class="ic"><use href="#i-pin"/></svg><b>REGIONS</b></span>
+              <span class="inv-lh-count" id="intelRegionCount">5 SECTORS</span>
+            </div>
+            <div class="intel-regions" id="intelRegions"></div>
+            <div class="intel-left-foot" id="intelLeftFoot"></div>
+          </aside>
+          <section class="intel-center">
+            <div class="intel-map-panel panel">
+              <div class="panel-head">
+                <h2>KARSK CORRIDOR</h2>
+                <span class="head-meta" id="intelMapMeta">TACTICAL MAP · 0 / 5 SURVEYED</span>
+              </div>
+              <div class="intel-map-wrap" id="intelMapWrap">
+                <img class="map-img" src="assets/karsk_corridor_map.png" alt="Karsk Corridor regional tactical map">
+                <div class="map-tint"></div>
+                <svg class="intel-svg" id="intelSvg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="ipGreen" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#5be08a" stop-opacity=".7"/><stop offset="100%" stop-color="#5be08a" stop-opacity="0"/></radialGradient>
+                    <radialGradient id="ipAmber" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffb04a" stop-opacity=".8"/><stop offset="100%" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
+                    <radialGradient id="ipRed" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ff7a52" stop-opacity=".8"/><stop offset="100%" stop-color="#ff7a52" stop-opacity="0"/></radialGradient>
+                    <radialGradient id="ipExt" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ff4d63" stop-opacity=".85"/><stop offset="100%" stop-color="#ff4d63" stop-opacity="0"/></radialGradient>
+                  </defs>
+                  <g class="intel-grid-lines" stroke="#69d3ec" stroke-opacity=".14" stroke-width="1" vector-effect="non-scaling-stroke">
+                    <path d="M0 189 H1344 M0 378 H1344 M0 567 H1344 M336 0 V756 M672 0 V756 M1008 0 V756"/>
+                  </g>
+                  <g id="intelZones"></g>
+                  <g id="intelPins"></g>
+                </svg>
+                <div class="map-hud tl"><span class="rec-dot"></span><span class="rec-lbl">TACTICAL MAP</span><span class="rec-code">KARSK CORRIDOR</span></div>
+                <div class="map-hud br" id="intelMapHud">PK · PORT KARSK</div>
+                <div class="map-tooltip" id="intelTip" role="tooltip"></div>
+              </div>
+            </div>
+            <div class="intel-reports panel">
+              <div class="panel-head">
+                <h2>INTEL REPORTS</h2>
+                <span class="head-meta" id="intelReportsMeta">0 / 3 UNLOCKED</span>
+              </div>
+              <div class="irp-list" id="intelReportList"></div>
+              <div class="irp-detail" id="intelReportDetail"></div>
+            </div>
+          </section>
+          <aside class="intel-right panel" id="intelDetail" aria-label="Selected region details"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 10 COMPANY ══════════ -->
+    <section class="screen screen-company" data-screen="company">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-amber">10</span>
+          <div class="ph-txt">
+            <h1>COMPANY</h1>
+            <span class="ph-sub">/ facilities &amp; progression</span>
+          </div>
+        </div>
+        <div class="page-crumb" id="coCrumb">HQ <i>/</i> <span id="coCrumbMeta">4 FACILITIES · 0 RESEARCH · 0 MILESTONES</span></div>
+      </div>
+
+      <div class="co-frame panel">
+        <div class="co-fbar">
+          <div class="pfb-l">
+            <span class="pfb-ico"><svg class="ic"><use href="#i-company"/></svg></span>
+            <b>COMPANY OPERATIONS</b>
+            <span class="pfb-sub" id="coFbarMeta">BLACKLINE PMC · KARSK CORRIDOR · FUNDS $ 2,145,700</span>
+          </div>
+          <div class="pfb-r">
+            <span class="pfb-live"><i class="blip"></i>HQ ONLINE</span>
+            <i class="pfb-win"></i><i class="pfb-win"></i><i class="pfb-win"></i>
+          </div>
+        </div>
+        <div class="co-body">
+          <aside class="co-nav" id="coNav" role="tablist" aria-label="Company sections"></aside>
+          <section class="co-main" id="coMain" aria-label="Company content"></section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 11 ARCHIVE ══════════ -->
+    <section class="screen screen-archive" data-screen="archive">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-green">11</span>
+          <div class="ph-txt">
+            <h1>ARCHIVE</h1>
+            <span class="ph-sub">/ history &amp; records</span>
+          </div>
+        </div>
+        <div class="page-crumb" id="arCrumb">RECORDS <i>/</i> <span id="arCrumbMeta">4 RECORDS · 2 SUCCESS · NET +$125,150</span></div>
+      </div>
+
+      <div class="ar-frame panel">
+        <div class="ar-fbar">
+          <div class="pfb-l">
+            <span class="pfb-ico"><svg class="ic"><use href="#i-archive"/></svg></span>
+            <b>OPERATION ARCHIVE</b>
+            <span class="pfb-sub" id="arFbarMeta">BLACKLINE PMC · KARSK CORRIDOR · 4 RECORDS ON FILE</span>
+          </div>
+          <div class="pfb-r">
+            <span class="pfb-live"><i class="blip"></i>RECORDS SYNCED</span>
+            <i class="pfb-win"></i><i class="pfb-win"></i><i class="pfb-win"></i>
+          </div>
+        </div>
+        <div class="ar-body co-body">
+          <aside class="co-nav ar-nav" id="arNav" role="tablist" aria-label="Archive sections"></aside>
+          <section class="co-main ar-main" id="arMain" aria-label="Archive content"></section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 12 MULTIPLAYER SYSTEMS ══════════ -->
+    <section class="screen screen-multiplayer" data-screen="multiplayer">
+      <div class="page-head ph-step">
+        <div class="page-title">
+          <span class="step-badge sb-cyan">12</span>
+          <div class="ph-txt">
+            <h1>MULTIPLAYER SYSTEMS</h1>
+            <span class="ph-sub">/ shared world &amp; interactions</span>
+          </div>
+        </div>
+        <div class="page-crumb" id="mpCrumb">SHARED WORLD <i>/</i> <span id="mpCrumbMeta">SIMULATED · 6 COMPANIES · 4 CO-OP CONTRACTS</span></div>
+      </div>
+
+      <div class="mp-frame panel">
+        <div class="mp-fbar">
+          <div class="pfb-l">
+            <span class="pfb-ico"><svg class="ic"><use href="#i-multiplayer"/></svg></span>
+            <b>SHARED WORLD · SIMULATED</b>
+            <span class="pfb-sub" id="mpFbarMeta">LOCAL DETERMINISTIC SIMULATION · NO NETWORK · 6 COMPANIES</span>
+          </div>
+          <div class="pfb-r">
+            <span class="pfb-live"><i class="blip"></i>SHARED WORLD · SIMULATED</span>
+            <i class="pfb-win"></i><i class="pfb-win"></i><i class="pfb-win"></i>
+          </div>
+        </div>
+        <div class="mp-body co-body">
+          <aside class="co-nav mp-nav" id="mpNav" role="tablist" aria-label="Multiplayer sections"></aside>
+          <section class="co-main mp-main" id="mpMain" aria-label="Multiplayer content"></section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════════ RIGHT CONTEXT PANEL ══════════════ -->
+  <aside class="context panel" aria-label="Context panel">
+    <div class="ctx-set ctx-set-hq is-active">
+    <div class="ctx-tabs" role="tablist">
+      <button class="ctx-tab is-active" role="tab" data-tab="contract">CONTRACT</button>
+      <button class="ctx-tab" role="tab" data-tab="team">TEAM</button>
+      <button class="ctx-tab" role="tab" data-tab="intel">INTEL</button>
+    </div>
+
+    <!-- CONTRACT TAB -->
+    <div class="ctx-pane is-active" data-pane="contract">
+      <div class="ctx-thumb">
+        <img src="assets/port_karsk_thumb.png" alt="Port Karsk container terminal" id="hqCtxThumb">
+        <div class="thumb-tag" id="hqCtxCode">CT-0924-K</div>
+        <div class="thumb-grad"></div>
+      </div>
+      <div class="ctx-title" id="hqCtxTitle">Port Karsk</div>
+      <div class="ctx-sub" id="hqCtxSub">Container Retrieval</div>
+
+      <div class="ctx-rule"></div>
+      <dl class="kv">
+        <div class="kv-row"><dt>LOCATION</dt><dd id="hqCtxLoc">Port Karsk · Shed 4-B</dd></div>
+        <div class="kv-row"><dt>REGION</dt><dd id="hqCtxRegion">Port Karsk</dd></div>
+        <div class="kv-row"><dt>RISK LEVEL</dt><dd id="hqCtxRisk" class="v-amber">Medium</dd></div>
+        <div class="kv-row"><dt>PAYMENT</dt><dd id="hqCtxPay" class="mono">$ 54,800</dd></div>
+        <div class="kv-row"><dt>TIME LIMIT</dt><dd class="mono" id="limitTimer" data-seconds="4324">01:12:04</dd></div>
+      </dl>
+      <div class="ctx-rule"></div>
+
+      <div class="ctx-sec-head">OBJECTIVES</div>
+      <ul class="obj-list" id="hqCtxObjs">
+        <li class="obj-item" data-obj="0"><span class="chk"></span><span class="obj-txt">Retrieve sealed container (0/1)</span></li>
+        <li class="obj-item" data-obj="1"><span class="chk"></span><span class="obj-txt">Extract to helipad</span></li>
+        <li class="obj-item" data-obj="2"><span class="chk"></span><span class="obj-txt">Minimize casualties</span></li>
+      </ul>
+
+      <div class="ctx-handler"><b>HANDLER NOTE</b><span id="hqCtxHandlerTxt">Night crew on the quay. Keep it quiet — Port Authority rotates its patrol at 02:00 and the dock mouth goes blind for three minutes.</span></div>
+      <div class="ctx-spacer"></div>
+
+      <div class="ctx-stage">
+        <div class="ctx-stage-head"><span>OPERATION STAGE</span><span class="mono" id="hqCtxStageNum">1 / 3</span></div>
+        <div class="seg-bar" id="hqCtxSeg"><i class="on"></i><i></i><i></i></div>
+        <div class="ctx-stage-foot" id="hqCtxStageFoot">INFILTRATION <i>→</i> RETRIEVAL <i>→</i> EXFIL</div>
+      </div>
+    </div>
+
+    <!-- TEAM TAB -->
+    <div class="ctx-pane" data-pane="team">
+      <div class="ctx-sec-head" style="margin-top:14px">SQUAD LATCH <span class="sec-count">4 OPERATIVES</span></div>
+      <ul class="team-list">
+        <li class="team-row" data-sq="latch">
+          <span class="team-port"><img src="assets/op_latch.png" alt="V. Latch"></span>
+          <div class="team-info"><b>V. LATCH</b><small>Team Lead · Assault</small></div>
+          <span class="team-st st-green">In Operation</span>
+        </li>
+        <li class="team-row" data-sq="silen">
+          <span class="team-port"><img src="assets/op_silen.png" alt="N. Solen"></span>
+          <div class="team-info"><b>N. SOLEN</b><small>Recon · Marksman</small></div>
+          <span class="team-st st-cyan">Resting</span>
+        </li>
+        <li class="team-row" data-sq="rami">
+          <span class="team-port"><img src="assets/op_rami.png" alt="O. Rami"></span>
+          <div class="team-info"><b>O. RAMI</b><small>Heavy · Demolitions</small></div>
+          <span class="team-st st-red">Injured</span>
+        </li>
+        <li class="team-row" data-sq="min">
+          <span class="team-port"><img src="assets/op_min.png" alt="H. Min"></span>
+          <div class="team-info"><b>H. MIN</b><small>Medic · Technical</small></div>
+          <span class="team-st st-green">Healthy</span>
+        </li>
+      </ul>
+      <div class="ctx-rule"></div>
+      <div class="ctx-sec-head">READINESS</div>
+      <div class="readiness">
+        <div class="read-row"><span>COMBAT FIT</span><div class="rmeter"><i style="width:50%"></i></div><span class="mono">2/4</span></div>
+        <div class="read-row"><span>MEDICAL</span><div class="rmeter"><i style="width:25%" class="red"></i></div><span class="mono">1/4</span></div>
+        <div class="read-row"><span>AMMO &amp; GEAR</span><div class="rmeter"><i style="width:82%"></i></div><span class="mono">82%</span></div>
+      </div>
+      <div class="ctx-spacer"></div>
+      <div class="ctx-stage">
+        <div class="ctx-stage-head"><span>DEPLOYABLE FOR OP-114</span><span class="mono">2 / 4</span></div>
+        <p class="ctx-note">H. MIN will be combat-ready in 06:40. O. RAMI is on medical leave — request a substitute on the open market.</p>
+      </div>
+    </div>
+
+    <!-- INTEL TAB -->
+    <div class="ctx-pane" data-pane="intel">
+      <div class="ctx-sec-head" style="margin-top:14px">THREAT ASSESSMENT</div>
+      <div class="threat">
+        <div class="threat-head"><span class="v-amber">MEDIUM</span><span class="mono">SCORE 58 / 100</span></div>
+        <div class="seg-bar five"><i class="on amber"></i><i class="on amber"></i><i class="on amber"></i><i></i><i></i></div>
+      </div>
+      <div class="ctx-rule"></div>
+      <div class="ctx-sec-head">FIELD REPORTS</div>
+      <ul class="intel-list">
+        <li><span class="il-ico amber"><svg class="ic"><use href="#i-radar"/></svg></span><div><b>Harbor patrol cycle</b><small>Security boat sweep every 11 min · gaps of 3 min at dock mouth</small></div></li>
+        <li><span class="il-ico cyan"><svg class="ic"><use href="#i-intel"/></svg></span><div><b>CCTV coverage</b><small>Partial — cameras live on docks 1–3, blind on shed 4-B</small></div></li>
+        <li><span class="il-ico cyan"><svg class="ic"><use href="#i-user"/></svg></span><div><b>Civilian presence</b><small>Low — night shift skeleton crew, 12–18 workers</small></div></li>
+        <li><span class="il-ico red"><svg class="ic"><use href="#i-warn"/></svg></span><div><b>Response force</b><small>Armed QRF on standby, ETA 6 min from North Relay post</small></div></li>
+      </ul>
+      <div class="ctx-rule"></div>
+      <div class="ctx-sec-head">SOURCES</div>
+      <div class="source-tags"><span>SATELLITE</span><span>FIELD RECON</span><span>SIGNALS</span></div>
+      <div class="ctx-spacer"></div>
+      <div class="ctx-stage">
+        <div class="ctx-stage-head"><span>INTEL FRESHNESS</span><span class="mono">T-2H</span></div>
+        <p class="ctx-note">Last updated 12:35 by N. SOLEN. Re-run a scan from the INTEL section before deployment.</p>
+      </div>
+    </div>
+    </div>
+
+    <!-- MONITOR CONTEXT SET -->
+    <div class="ctx-set ctx-set-monitor">
+      <div class="ctx-tabs" role="tablist">
+        <button class="ctx-tab is-active" role="tab" data-mtab="objectives">OBJECTIVES</button>
+        <button class="ctx-tab" role="tab" data-mtab="squad">SQUAD</button>
+        <button class="ctx-tab" role="tab" data-mtab="comms">COMMS</button>
+      </div>
+      <div class="ctx-pane is-active" data-mpane="objectives">
+        <div class="ctx-sec-head" style="margin-top:2px">LIVE OBJECTIVES <span class="sec-count" id="monObjCount">0 / 3</span></div>
+        <ul class="obj-list mon-objs" id="monObjList">
+          <li class="obj-item" data-mobj="retrieve"><span class="chk"></span><span class="obj-txt">Retrieve sealed container C-7</span></li>
+          <li class="obj-item" data-mobj="extract"><span class="chk"></span><span class="obj-txt">Extract to helipad</span></li>
+          <li class="obj-item is-done" data-mobj="casualties"><span class="chk"></span><span class="obj-txt">Minimize casualties</span></li>
+        </ul>
+        <div class="ctx-rule"></div>
+        <div class="ctx-sec-head">STAGE TIMELINE</div>
+        <ul class="mon-stage-list" id="monStageList"></ul>
+        <div class="ctx-spacer"></div>
+        <div class="ctx-handler"><b>HANDLER — OVERWATCH</b><span id="monHandlerNote">Night crew on the quay. Keep it quiet — Port Authority rotates its patrol at 02:00 and the dock mouth goes blind for three minutes.</span></div>
+      </div>
+      <div class="ctx-pane" data-mpane="squad">
+        <div class="ctx-sec-head" style="margin-top:2px">SQUAD VITALS <span class="sec-count" id="monSquadCount">2 DEPLOYED</span></div>
+        <ul class="mon-squad-list" id="monSquadPane"></ul>
+        <div class="ctx-rule"></div>
+        <div class="ctx-sec-head">LOOT BAG</div>
+        <div class="mon-bag" id="monBagPane"></div>
+      </div>
+      <div class="ctx-pane" data-mpane="comms">
+        <div class="ctx-sec-head" style="margin-top:2px">COMMS LOG <span class="sec-count">CH-04 ENCRYPTED</span></div>
+        <ul class="comms-list" id="monComms"></ul>
+      </div>
+    </div>
+
+    <!-- DEBRIEF CONTEXT SET -->
+    <div class="ctx-set ctx-set-debrief">
+      <div class="ctx-tabs ctx-tabs-static">
+        <button class="ctx-tab is-active" role="tab">SUMMARY</button>
+      </div>
+      <div class="ctx-pane is-active" data-dpane="summary">
+        <div class="ctx-sec-head" style="margin-top:2px">COMPANY DELTA</div>
+        <div class="delta-box" id="debDelta"></div>
+        <div class="ctx-rule"></div>
+        <div class="ctx-sec-head">SQUAD STATUS <span class="sec-count">CARRIED TO HQ</span></div>
+        <ul class="team-list" id="debCtxSquad"></ul>
+        <div class="ctx-spacer"></div>
+        <div class="ctx-stage">
+          <div class="ctx-stage-head"><span>RETURN TO HQ</span><span class="mono">CONFIRM</span></div>
+          <p class="ctx-note">Returning applies squad status changes, updates active operations and posts the debrief to the HQ notification log.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERSONNEL CONTEXT SET -->
+    <div class="ctx-set ctx-set-personnel">
+      <div class="ctx-tabs" role="tablist">
+        <button class="ctx-tab is-active" role="tab" data-ctab="dossier">DOSSIER</button>
+        <button class="ctx-tab" role="tab" data-ctab="squad">SQUAD</button>
+        <button class="ctx-tab" role="tab" data-ctab="recruit">RECRUIT</button>
+      </div>
+      <div class="ctx-pane is-active" data-cpane="dossier" id="perCtxDossier"></div>
+      <div class="ctx-pane" data-cpane="squad" id="perCtxSquadPane"></div>
+      <div class="ctx-pane" data-cpane="recruit" id="perCtxRecruit"></div>
+    </div>
+    <!-- CONTRACT BOARD CONTEXT SET -->
+    <div class="ctx-set ctx-set-contracts">
+      <div class="ctx-tabs" role="tablist">
+        <button class="ctx-tab is-active" role="tab" data-btab="overview">OVERVIEW</button>
+        <button class="ctx-tab" role="tab" data-btab="issuer">ISSUER</button>
+        <button class="ctx-tab" role="tab" data-btab="intel">INTEL</button>
+      </div>
+      <div class="ctx-pane is-active" data-bpane="overview" id="cbCtxOverview"></div>
+      <div class="ctx-pane" data-bpane="issuer" id="cbCtxIssuer"></div>
+      <div class="ctx-pane" data-bpane="intel" id="cbCtxIntel"></div>
+    </div>
+    <!-- INVENTORY CONTEXT SET -->
+    <div class="ctx-set ctx-set-inventory">
+      <div class="ctx-tabs" role="tablist">
+        <button class="ctx-tab is-active" role="tab" data-itab="item">ITEM</button>
+        <button class="ctx-tab" role="tab" data-itab="storage">STORAGE</button>
+        <button class="ctx-tab" role="tab" data-itab="sets">SETS</button>
+      </div>
+      <div class="ctx-pane is-active" data-ipane="item" id="invCtxItem"></div>
+      <div class="ctx-pane" data-ipane="storage" id="invCtxStorage"></div>
+      <div class="ctx-pane" data-ipane="sets" id="invCtxSets"></div>
+    </div>
+    <!-- MARKET CONTEXT SET -->
+    <div class="ctx-set ctx-set-market">
+      <div class="ctx-tabs" role="tablist">
+        <button class="ctx-tab is-active" role="tab" data-ktab="listing">LISTING</button>
+        <button class="ctx-tab" role="tab" data-ktab="suppliers">SUPPLIERS</button>
+        <button class="ctx-tab" role="tab" data-ktab="wallet">WALLET</button>
+      </div>
+      <div class="ctx-pane is-active" data-kpane="listing" id="mktCtxListing"></div>
+      <div class="ctx-pane" data-kpane="suppliers" id="mktCtxSuppliers"></div>
+      <div class="ctx-pane" data-kpane="wallet" id="mktCtxWallet"></div>
+    </div>
+    <!-- INTEL CONTEXT SET -->
+    <div class="ctx-set ctx-set-intel">
+      <div class="ctx-tabs" role="tablist">
+        <button class="ctx-tab is-active" role="tab" data-ntab="region">REGION</button>
+        <button class="ctx-tab" role="tab" data-ntab="reports">REPORTS</button>
+        <button class="ctx-tab" role="tab" data-ntab="factions">FACTIONS</button>
+      </div>
+      <div class="ctx-pane is-active" data-npane="region" id="intelCtxRegion"></div>
+      <div class="ctx-pane" data-npane="reports" id="intelCtxReports"></div>
+      <div class="ctx-pane" data-npane="factions" id="intelCtxFactions"></div>
+    </div>
+    <!-- COMPANY CONTEXT SET -->
+    <div class="ctx-set ctx-set-company">
+      <div class="ctx-tabs" role="tablist">
+        <button class="ctx-tab is-active" role="tab" data-xtab="summary">SUMMARY</button>
+        <button class="ctx-tab" role="tab" data-xtab="effects">EFFECTS</button>
+        <button class="ctx-tab" role="tab" data-xtab="budget">BUDGET</button>
+      </div>
+      <div class="ctx-pane is-active" data-xpane="summary" id="coCtxSummary"></div>
+      <div class="ctx-pane" data-xpane="effects" id="coCtxEffects"></div>
+      <div class="ctx-pane" data-xpane="budget" id="coCtxBudget"></div>
+    </div>
+    <!-- ARCHIVE CONTEXT SET -->
+    <div class="ctx-set ctx-set-archive">
+      <div class="ctx-tabs" role="tablist">
+        <button class="ctx-tab is-active" role="tab" data-artab="record">RECORD</button>
+        <button class="ctx-tab" role="tab" data-artab="stats">STATS</button>
+        <button class="ctx-tab" role="tab" data-artab="world">WORLD</button>
+      </div>
+      <div class="ctx-pane is-active" data-arpane="record" id="arCtxRecord"></div>
+      <div class="ctx-pane" data-arpane="stats" id="arCtxStats"></div>
+      <div class="ctx-pane" data-arpane="world" id="arCtxWorld"></div>
+    </div>
+    <!-- MULTIPLAYER CONTEXT SET -->
+    <div class="ctx-set ctx-set-multiplayer">
+      <div class="ctx-tabs" role="tablist">
+        <button class="ctx-tab is-active" role="tab" data-mptab="world">WORLD</button>
+        <button class="ctx-tab" role="tab" data-mptab="rivals">RIVALS</button>
+        <button class="ctx-tab" role="tab" data-mptab="link">LINK</button>
+      </div>
+      <div class="ctx-pane is-active" data-mppane="world" id="mpCtxWorld"></div>
+      <div class="ctx-pane" data-mppane="rivals" id="mpCtxRivals"></div>
+      <div class="ctx-pane" data-mppane="link" id="mpCtxLink"></div>
+    </div>
+  </aside>
+
+  <!-- ══════════════ BOTTOM ACTION DOCK ══════════════ -->
+  <footer class="dock">
+    <div class="dock-title">
+      <div class="dock-title-main"><span class="dock-mark"></span>ACTION DOCK</div>
+      <div class="dock-title-sub" id="dockSub">Contextual actions</div>
+    </div>
+
+    <!-- HQ DOCK -->
+    <div class="dock-actions dock-set is-active" data-dockset="hq">
+      <div class="dock-quick">
+        <span class="dq-lbl">QUICK ACTIONS</span>
+        <button class="dq-btn" data-tip="Scan sector"><svg class="ic"><use href="#i-radar"/></svg></button>
+        <button class="dq-btn" data-tip="Open objectives"><svg class="ic"><use href="#i-target"/></svg></button>
+      </div>
+      <button class="dock-btn" data-action="intel">VIEW INTEL</button>
+      <button class="dock-btn" data-action="open-personnel">MANAGE TEAM</button>
+      <button class="dock-btn" data-action="prepare">PREPARE OPERATION</button>
+      <button class="dock-btn deploy" data-action="deploy"><span>DEPLOY</span></button>
+    </div>
+
+    <!-- PREPARE DOCK -->
+    <div class="dock-set" data-dockset="prepare">
+      <div class="dock-quick dock-info">
+        <span class="dq-lbl">PLAN</span>
+        <span class="dock-info-v" id="prepDockInfo">2 OP · $2,950</span>
+      </div>
+      <button class="dock-btn" data-action="back-hq">BACK TO HQ</button>
+      <button class="dock-btn" data-action="prep-reset">RESET PLAN</button>
+      <button class="dock-btn deploy" data-action="deploy-op"><span>DEPLOY OPERATION</span></button>
+    </div>
+
+    <!-- MONITOR TRANSIT DOCK -->
+    <div class="dock-set" data-dockset="mon-transit">
+      <button class="dock-btn danger" data-action="abort">ABORT MISSION</button>
+      <div class="dock-hint">SIMULATION RUNNING · 12s PER STAGE AT 1× · SPEED IN PANEL HEADER</div>
+      <button class="dock-btn deploy" id="btnFastForward2"><span>NEXT CHECKPOINT</span></button>
+    </div>
+
+    <!-- MONITOR CHECKPOINT DOCK -->
+    <div class="dock-set" data-dockset="mon-cp">
+      <button class="dock-btn danger" id="btnAbort">ABORT MISSION</button>
+      <button class="dock-btn" id="btnHold">HOLD / REGROUP</button>
+      <button class="dock-btn" id="btnMedkit">USE MEDKIT</button>
+      <button class="dock-btn" id="btnExtract"><span id="btnExtractLbl">EXTRACT NOW</span></button>
+      <button class="dock-btn deploy" id="btnGoDeeper"><span id="btnGoDeeperLbl">GO DEEPER</span></button>
+    </div>
+
+    <!-- DEBRIEF DOCK -->
+    <div class="dock-set" data-dockset="debrief">
+      <div class="dock-quick dock-info">
+        <span class="dq-lbl">RESULT</span>
+        <span class="dock-info-v" id="debriefDockInfo">SUCCESS · NET +$0</span>
+      </div>
+      <button class="dock-btn" data-action="prepare-next">PREPARE NEXT OP</button>
+      <button class="dock-btn" data-action="open-personnel">PERSONNEL</button>
+      <button class="dock-btn deploy" id="btnReturnHQ"><span>RETURN TO HQ</span></button>
+    </div>
+
+    <!-- CONTRACTS DOCK -->
+    <div class="dock-set" data-dockset="contracts">
+      <div class="dock-quick dock-info">
+        <span class="dq-lbl">ACTIVE</span>
+        <span class="dock-info-v" id="cbDockInfo">ACTIVE OP-114 · CT-0924-K</span>
+      </div>
+      <button class="dock-btn" id="cbDockAccept" data-action="cb-accept">ACCEPT CONTRACT</button>
+      <button class="dock-btn deploy" data-action="cb-prepare"><span>PREPARE OPERATION</span></button>
+    </div>
+
+    <!-- PERSONNEL DOCK -->
+    <div class="dock-set" data-dockset="personnel">
+      <div class="dock-quick dock-info">
+        <span class="dq-lbl">ROSTER</span>
+        <span class="dock-info-v" id="perDockInfo">4 ACTIVE · 3 AVAILABLE · $2,250/DAY</span>
+      </div>
+      <button class="dock-btn" data-action="back-hq">BACK TO HQ</button>
+      <button class="dock-btn" data-action="open-loadout">OPEN LOADOUT</button>
+      <button class="dock-btn" data-action="manage-team">MANAGE TEAM</button>
+      <button class="dock-btn deploy" data-action="prepare"><span>PREPARE OPERATION</span></button>
+    </div>
+
+    <!-- INVENTORY DOCK -->
+    <div class="dock-set" data-dockset="inventory">
+      <div class="dock-quick dock-info">
+        <span class="dq-lbl">ARMORY</span>
+        <span class="dock-info-v" id="invDockInfo">STOCK 56/72 · PARTS 36</span>
+      </div>
+      <button class="dock-btn" data-action="back-hq">BACK TO HQ</button>
+      <button class="dock-btn" data-action="open-market">OPEN MARKET</button>
+      <button class="dock-btn" data-action="open-loadout">OPEN LOADOUT</button>
+      <button class="dock-btn deploy" data-action="prepare"><span>PREPARE OPERATION</span></button>
+    </div>
+
+    <!-- MARKET DOCK -->
+    <div class="dock-set" data-dockset="market">
+      <div class="dock-quick dock-info">
+        <span class="dq-lbl">TRADE</span>
+        <span class="dock-info-v" id="mktDockInfo">FUNDS $ 2,145,700 · 0 TRADES</span>
+      </div>
+      <button class="dock-btn" data-action="back-hq">BACK TO HQ</button>
+      <button class="dock-btn" data-action="open-inventory">OPEN INVENTORY</button>
+      <button class="dock-btn" data-action="mkt-reset">RESET FILTERS</button>
+      <button class="dock-btn deploy" data-action="prepare"><span>PREPARE OPERATION</span></button>
+    </div>
+
+    <!-- INTEL DOCK -->
+    <div class="dock-set" data-dockset="intel">
+      <div class="dock-quick dock-info">
+        <span class="dq-lbl">SURVEY</span>
+        <span class="dock-info-v" id="intelDockInfo">PK · THREAT 58 · UNSURVEYED</span>
+      </div>
+      <button class="dock-btn" data-action="back-hq">BACK TO HQ</button>
+      <button class="dock-btn" data-action="intel-contracts">VIEW CONTRACTS</button>
+      <button class="dock-btn" data-action="intel-primary" id="intelPrimaryBtn"><span id="intelDockPrimaryLbl">INTEL SCAN · $8,000</span></button>
+    </div>
+
+    <!-- COMPANY DOCK -->
+    <div class="dock-set" data-dockset="company">
+      <div class="dock-quick dock-info">
+        <span class="dq-lbl">COMPANY</span>
+        <span class="dock-info-v" id="coDockInfo">FUNDS $2,145,700 · UPKEEP $48,300/DAY</span>
+      </div>
+      <button class="dock-btn" data-action="back-hq">BACK TO HQ</button>
+      <button class="dock-btn" data-action="co-market">OPEN MARKET</button>
+      <button class="dock-btn" data-action="co-finances">VIEW FINANCES</button>
+      <button class="dock-btn deploy" data-action="co-facilities"><span>MANAGE FACILITIES</span></button>
+    </div>
+
+    <!-- ARCHIVE DOCK -->
+    <div class="dock-set" data-dockset="archive">
+      <div class="dock-quick dock-info">
+        <span class="dq-lbl">RECORDS</span>
+        <span class="dock-info-v" id="arDockInfo">4 RECORDS · 50% SUCCESS · NET +$125,150</span>
+      </div>
+      <button class="dock-btn" data-action="back-hq">BACK TO HQ</button>
+      <button class="dock-btn" data-action="ar-contracts">VIEW CONTRACTS</button>
+      <button class="dock-btn" data-action="ar-lore">LORE ARCHIVE</button>
+      <button class="dock-btn deploy" data-action="ar-stats"><span>OPEN STATISTICS</span></button>
+    </div>
+
+    <!-- MULTIPLAYER DOCK -->
+    <div class="dock-set" data-dockset="multiplayer">
+      <div class="dock-quick dock-info">
+        <span class="dq-lbl">SHARED WORLD</span>
+        <span class="dock-info-v" id="mpDockInfo">SIMULATED · 6 COMPANIES · RANK #6</span>
+      </div>
+      <button class="dock-btn" data-action="back-hq">BACK TO HQ</button>
+      <button class="dock-btn" data-action="mp-market">OPEN MARKET</button>
+      <button class="dock-btn" data-action="mp-activity">ACTIVITY FEED</button>
+      <button class="dock-btn deploy" data-action="mp-coop"><span>CO-OP CONTRACTS</span></button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
