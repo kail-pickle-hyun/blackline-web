@@ -6324,6 +6324,12 @@
   }
 
   document.addEventListener('click', (e) => {
+    /* system settings · save data popover */
+    if (e.target.closest('#btnSettings')) { toggleSaveMenu(); return; }
+    if (e.target.closest('#btnResetSave')) { onResetSaveClick(); return; }
+    if (e.target.closest('#btnResetCancel')) { closeSaveMenu(); return; }
+    if (e.target.closest('#saveMenu')) return;
+    if (saveMenuIsOpen()) closeSaveMenu();
     const hqTab = e.target.closest('.ctx-set-hq .ctx-tab[data-tab]');
     if (hqTab) { setTab(hqTab.dataset.tab); return; }
     const mTab = e.target.closest('.ctx-set-monitor .ctx-tab[data-mtab]');
@@ -6537,11 +6543,225 @@
   $('#btnGoDeeper').addEventListener('click', doGoDeeper);
   $('#btnReturnHQ').addEventListener('click', returnToHQ);
 
-  /* initial paint */
+  /* ══════════════════════════════════════════════════════════
+     PROGRESS PERSISTENCE — localStorage auto-save (v1)
+     ══════════════════════════════════════════════════════════ */
+  const SAVE_KEY = 'blackline.web.save.v1';
+  const SAVE_VERSION = 1;
+  const PERSIST_SCREENS = ['hq', 'contracts', 'prepare', 'personnel', 'inventory', 'market', 'intel', 'company', 'archive', 'multiplayer', 'debrief'];
+  const PREP_TABS = ['team', 'loadout', 'tactics', 'review'];
+  /* pristine copy of the initial state (captured before any restore / interaction) */
+  const INITIAL_STATE_JSON = JSON.stringify(state);
+  const INITIAL_MAIN = MAIN.slice();
+  let saveTimer = null;
+  let lastSavedCore = '';
+  let lastSavedAt = null;
+  let persistReady = false;
+  let resetArmed = false;
+
+  function isPlainObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function cloneJson(v) { return JSON.parse(JSON.stringify(v)); }
+
+  /* deep-merge a saved state over the default state: default schema wins on
+     type mismatch, saved-only map keys (upgrades, salvage, contractStatus …) survive */
+  function mergeSaved(def, sav) {
+    if (Array.isArray(def)) return Array.isArray(sav) ? cloneJson(sav) : cloneJson(def);
+    if (isPlainObj(def)) {
+      if (!isPlainObj(sav)) return cloneJson(def);
+      const out = {};
+      Object.keys(def).forEach(function (k) {
+        out[k] = Object.prototype.hasOwnProperty.call(sav, k) ? mergeSaved(def[k], sav[k]) : cloneJson(def[k] === undefined ? null : def[k]);
+      });
+      Object.keys(sav).forEach(function (k) { if (!(k in out)) out[k] = cloneJson(sav[k]); });
+      return out;
+    }
+    if (def === null) return sav === undefined ? null : cloneJson(sav);
+    if (typeof def === 'number') return (typeof sav === 'number' && isFinite(sav)) ? sav : def;
+    if (typeof def === 'string') return typeof sav === 'string' ? sav : def;
+    if (typeof def === 'boolean') return typeof sav === 'boolean' ? sav : def;
+    return def;
+  }
+
+  /* an in-flight 04 OPERATION MONITOR sortie owns live rng/timers/DOM and is not
+     serialisable — the save stores screen 'hq' so a reload lands safely on 01 HQ */
+  function normScreenName() {
+    const s = state.screen;
+    if (s === 'monitor') return 'hq';
+    return PERSIST_SCREENS.indexOf(s) >= 0 ? s : 'hq';
+  }
+
+  function buildSnapshot() {
+    const scr = normScreenName();
+    const st = cloneJson(state);
+    st.screen = scr;
+    return { v: SAVE_VERSION, screen: scr, prepTab: prepTab, state: st };
+  }
+
+  function checkAndSave() {
+    saveTimer = null;
+    if (!persistReady) return false;
+    try {
+      const snap = buildSnapshot();
+      const core = JSON.stringify(snap);
+      if (core === lastSavedCore) return false;
+      const full = JSON.stringify({ v: snap.v, savedAt: new Date().toISOString(), screen: snap.screen, prepTab: snap.prepTab, state: snap.state });
+      window.localStorage.setItem(SAVE_KEY, full);
+      lastSavedCore = core;
+      lastSavedAt = new Date();
+      if (saveMenuIsOpen()) paintSaveMenu();
+      return true;
+    } catch (err) { return false; }
+  }
+
+  function scheduleSave(ms) {
+    if (!persistReady || saveTimer !== null) return;
+    saveTimer = setTimeout(checkAndSave, ms == null ? 180 : ms);
+  }
+
+  function loadSave() {
+    let raw = null;
+    try { raw = window.localStorage.getItem(SAVE_KEY); } catch (err) { return null; }
+    if (!raw) return null;
+    let data = null;
+    try { data = JSON.parse(raw); } catch (err) { return null; }
+    if (!isPlainObj(data) || data.v !== SAVE_VERSION || !isPlainObj(data.state)) return null;
+    try {
+      const merged = mergeSaved(JSON.parse(INITIAL_STATE_JSON), data.state);
+      Object.keys(state).forEach(function (k) { delete state[k]; });
+      Object.assign(state, merged);
+      /* re-link runtime pointers */
+      if (!contractById(state.activeContractId)) state.activeContractId = CONTRACTS_DEF[0].id;
+      CONTRACT = contractById(state.activeContractId) || CONTRACTS_DEF[0];
+      if (state.lastMission) {
+        if (!isPlainObj(state.lastMission) || !state.lastMission.outcome || !Array.isArray(state.lastMission.roster)) state.lastMission = null;
+        else if (state.lastMission.contractId && contractById(state.lastMission.contractId)) state.lastMission.contract = contractById(state.lastMission.contractId);
+      }
+      recalcIntelMods();
+      recalcCapacity();
+      const screen = PERSIST_SCREENS.indexOf(data.screen) >= 0 ? data.screen : 'hq';
+      const tab = PREP_TABS.indexOf(data.prepTab) >= 0 ? data.prepTab : 'team';
+      state.screen = screen;
+      if (data.savedAt) { const d = new Date(data.savedAt); if (!isNaN(d.getTime())) lastSavedAt = d; }
+      return { screen: screen, prepTab: tab };
+    } catch (err) { return null; }
+  }
+
+  function applyBootScreen(screen, tab) {
+    if (screen === 'contracts') { openContracts(); return; }
+    if (screen === 'prepare') { openPrepare(tab); return; }
+    if (screen === 'personnel') { openPersonnel(); return; }
+    if (screen === 'inventory') { openInventory(); return; }
+    if (screen === 'market') { openMarket(); return; }
+    if (screen === 'intel') { openIntel(); return; }
+    if (screen === 'company') { openCompany(); return; }
+    if (screen === 'archive') { openArchive(); return; }
+    if (screen === 'multiplayer') { openMultiplayer(); return; }
+    if (screen === 'debrief' && state.lastMission && !state.lastMission.returnedToHq) {
+      paintDebrief(state.lastMission);
+      showScreen('debrief');
+      return;
+    }
+    state.screen = 'hq';
+    showScreen('hq');
+    paintHQ();
+  }
+
+  function resetSave() {
+    try { window.localStorage.removeItem(SAVE_KEY); } catch (err) {}
+    Object.keys(state).forEach(function (k) { delete state[k]; });
+    Object.assign(state, JSON.parse(INITIAL_STATE_JSON));
+    state.screen = 'hq';
+    CONTRACT = CONTRACTS_DEF[0];
+    mission = null;
+    prepTab = 'team';
+    hqContractKey = '';
+    MAIN.length = 0;
+    Array.prototype.push.apply(MAIN, INITIAL_MAIN);
+    lastSavedAt = null;
+    recalcIntelMods();
+    recalcCapacity();
+    buildChart();
+    showScreen('hq');
+    paintTopbar();
+    paintHQ();
+    paintContractsBadge();
+    /* a clean state has nothing new to persist until the player acts again */
+    lastSavedCore = JSON.stringify(buildSnapshot());
+    paintSaveMenu();
+    return true;
+  }
+
+  /* ── system settings · save data popover ─────────────────── */
+  function saveMenuEl() { return $('#saveMenu'); }
+  function saveMenuIsOpen() { const m = saveMenuEl(); return !!(m && m.classList.contains('is-open')); }
+  function paintSaveMenu() {
+    const el = $('#saveLast');
+    if (el) {
+      if (lastSavedAt) {
+        const d = lastSavedAt;
+        el.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+      } else {
+        let stored = null;
+        try { stored = window.localStorage.getItem(SAVE_KEY); } catch (err) { stored = null; }
+        el.textContent = stored ? 'SAVED' : 'NO SAVE YET';
+      }
+    }
+    const dot = $('#saveDot'); if (dot) dot.classList.toggle('is-off', !lastSavedAt && !saveHasData());
+  }
+  function saveHasData() {
+    try { return !!window.localStorage.getItem(SAVE_KEY); } catch (err) { return false; }
+  }
+  function resetResetButton() {
+    resetArmed = false;
+    const b = $('#btnResetSave');
+    if (b) { b.classList.remove('is-confirm'); b.textContent = 'RESET SAVE'; }
+    const c = $('#btnResetCancel'); if (c) c.hidden = true;
+  }
+  function openSaveMenu() {
+    const m = saveMenuEl(); if (!m) return;
+    resetResetButton();
+    paintSaveMenu();
+    m.classList.add('is-open');
+    const g = $('#btnSettings'); if (g) { g.setAttribute('aria-expanded', 'true'); g.classList.add('is-on'); }
+  }
+  function closeSaveMenu() {
+    const m = saveMenuEl(); if (!m) return;
+    m.classList.remove('is-open');
+    resetResetButton();
+    const g = $('#btnSettings'); if (g) { g.setAttribute('aria-expanded', 'false'); g.classList.remove('is-on'); }
+  }
+  function toggleSaveMenu() { saveMenuIsOpen() ? closeSaveMenu() : openSaveMenu(); }
+  function onResetSaveClick() {
+    if (!resetArmed) {
+      resetArmed = true;
+      const b = $('#btnResetSave');
+      if (b) { b.classList.add('is-confirm'); b.textContent = 'CONFIRM RESET — ERASE PROGRESS'; }
+      const c = $('#btnResetCancel'); if (c) c.hidden = false;
+      return;
+    }
+    resetSave();
+    closeSaveMenu();
+    toast('SAVE DATA CLEARED — PROGRESS RESET');
+  }
+
+  document.addEventListener('click', function () { scheduleSave(160); });
+  document.addEventListener('input', function () { scheduleSave(160); });
+  document.addEventListener('change', function () { scheduleSave(160); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && saveMenuIsOpen()) closeSaveMenu(); });
+  window.addEventListener('pagehide', checkAndSave);
+  window.addEventListener('beforeunload', checkAndSave);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') checkAndSave(); });
+
+  /* initial paint + restore */
   initContractBoard();
-  paintTopbar();
-  paintHQActiveContract();
-  paintContractsBadge();
+  const restoredSave = loadSave();
+  if (restoredSave) { applyBootScreen(restoredSave.screen, restoredSave.prepTab); paintTopbar(); paintContractsBadge(); }
+  else { paintTopbar(); paintHQActiveContract(); paintContractsBadge(); }
+  lastSavedCore = JSON.stringify(buildSnapshot());
+  persistReady = true;
+  paintSaveMenu();
+  /* heartbeat catches state changes that do not come from a DOM event */
+  setInterval(function () { if (persistReady && saveTimer === null) checkAndSave(); }, 600);
 
   /* debug / test hook */
   window.BLACKLINE = {
@@ -6566,6 +6786,7 @@
     INTEL_REGIONS, FACILITY_DEFS, RESEARCH_DEFS, MILESTONES,
     openArchive, paintArchive, setArchiveSection, setArchiveCtxTab, archiveStats, archiveFiltered, archiveSelected, loreEntries, archiveRecordFromResult, ARCHIVE_SEED,
     openMultiplayer, paintMultiplayer, setMpSection, setMpCtxTab, mpLeaderboard, mpOurRank, mpCoopStatus, mpOrderStatus, mpBuyShared, mpJoinOrder, mpJoinCoop, mpPlaceBid, mpPing, mpMessage, mpTrackEvent, mpLotBids, mpOpenContract,
-    MP_COMPANIES, MP_MARKET, MP_JOINT_ORDERS, MP_COOP, MP_LOTS, MP_SYNDICATES, MP_EVENTS, MP_FEED_SEED
+    MP_COMPANIES, MP_MARKET, MP_JOINT_ORDERS, MP_COOP, MP_LOTS, MP_SYNDICATES, MP_EVENTS, MP_FEED_SEED,
+    SAVE_KEY, saveNow: checkAndSave, resetSave, toggleSaveMenu, closeSaveMenu
   };
 })();

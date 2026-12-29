@@ -91,7 +91,20 @@
       <button class="tool-btn" data-tip="Message inbox"><svg class="ic"><use href="#i-inbox"/></svg></button>
       <button class="tool-btn" data-tip="Active objectives"><svg class="ic"><use href="#i-target"/></svg></button>
       <button class="tool-btn" data-tip="Squad comms"><svg class="ic"><use href="#i-chat"/></svg></button>
-      <button class="tool-btn" data-tip="System settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+      <button class="tool-btn" id="btnSettings" data-tip="System settings" aria-haspopup="true" aria-expanded="false" aria-controls="saveMenu"><svg class="ic"><use href="#i-gear"/></svg></button>
+      <div class="save-menu" id="saveMenu" role="dialog" aria-label="System settings · save data">
+        <div class="sm-head"><b>SYSTEM // SAVE DATA</b><span class="sm-dot" id="saveDot"></span></div>
+        <dl class="sm-rows">
+          <dt>STORAGE</dt><dd>LOCAL · THIS BROWSER</dd>
+          <dt>AUTO-SAVE</dt><dd>ON</dd>
+          <dt>LAST SAVE</dt><dd id="saveLast">—</dd>
+        </dl>
+        <p class="sm-note">Progress saves automatically on this device. Resetting erases all BLACKLINE progress.</p>
+        <div class="sm-actions">
+          <button class="sm-btn sm-reset" id="btnResetSave" type="button">RESET SAVE</button>
+          <button class="sm-btn sm-cancel" id="btnResetCancel" type="button" hidden>CANCEL</button>
+        </div>
+      </div>
     </div>
   </header>
 
