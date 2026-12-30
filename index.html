@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BLACKLINE // HQ DASHBOARD</title>
+<meta name="description" content="BLACKLINE — mercenary company operations console: contract board, squad prep, live operation monitor, debrief, personnel, inventory & workshop, market, intel and company progression across the Karsk Corridor.">
+<meta name="theme-color" content="#050d11">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BLACKLINE // MERCENARY OPERATIONS CONSOLE">
+<meta property="og:description" content="Run a mercenary company across the Karsk Corridor — 12 screens, a full contract → deploy → debrief loop and local save in this browser.">
+<meta property="og:image" content="https://kail-pickle-hyun.github.io/blackline-web/assets/active_ops_map.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23050d11'/%3E%3Cpath d='M32 6 55 19v26L32 58 9 45V19z' fill='none' stroke='%23f29a2e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f29a2e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -112,10 +120,10 @@
     </div>
 
     <div class="top-tools">
-      <button class="tool-btn" data-tip="Surveillance feed"><svg class="ic"><use href="#i-intel"/></svg></button>
-      <button class="tool-btn" data-tip="Message inbox"><svg class="ic"><use href="#i-inbox"/></svg></button>
-      <button class="tool-btn" data-tip="Active objectives"><svg class="ic"><use href="#i-target"/></svg></button>
-      <button class="tool-btn" data-tip="Squad comms"><svg class="ic"><use href="#i-chat"/></svg></button>
+      <button class="tool-btn" data-tip="Surveillance feed · opens INTEL" data-tool="intel"><svg class="ic"><use href="#i-intel"/></svg></button>
+      <button class="tool-btn" data-tip="Message inbox · HQ notifications" data-tool="inbox"><svg class="ic"><use href="#i-inbox"/></svg></button>
+      <button class="tool-btn" data-tip="Active objectives · CONTRACT BOARD" data-tool="objectives"><svg class="ic"><use href="#i-target"/></svg></button>
+      <button class="tool-btn" data-tip="Squad comms · PERSONNEL" data-tool="squad"><svg class="ic"><use href="#i-chat"/></svg></button>
       <button class="tool-btn" id="btnSettings" data-tip="System settings" aria-haspopup="true" aria-expanded="false" aria-controls="saveMenu"><svg class="ic"><use href="#i-gear"/></svg></button>
       <div class="save-menu" id="saveMenu" role="dialog" aria-label="System settings · save data">
         <div class="sm-head"><b>SYSTEM // SAVE DATA</b><span class="sm-dot" id="saveDot"></span></div>
@@ -170,7 +178,7 @@
           <span class="head-meta" id="opsHeadMeta">OP-114</span>
         </div>
         <div class="map-wrap" id="opsMap">
-          <img class="map-img" src="assets/active_ops_map.webp" alt="Port Karsk aerial night reconnaissance">
+          <img class="map-img" id="opsMapImg" src="assets/active_ops_map.webp" alt="Port Karsk aerial night reconnaissance">
           <div class="map-tint"></div>
           <svg class="map-svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
@@ -241,7 +249,7 @@
           <div class="map-hud tl">
             <span class="rec-dot"></span><span class="rec-lbl">LIVE FEED</span><span class="rec-code" id="hqMapCam">PK-114 / CAM 04</span>
           </div>
-          <div class="map-hud tr">54.32°N · 18.65°E</div>
+          <div class="map-hud tr" id="hqMapCoords">54.32°N · 18.65°E</div>
           <div class="map-hud bl" id="opsMapLoc">PORT KARSK · SHED 4-B</div>
           <div class="map-hud br">ALT 120M · IR-ON</div>
           <div class="map-tooltip" id="mapTip" role="tooltip"></div>
@@ -909,6 +917,7 @@
             <div class="inv-sets">
               <div class="inv-rhead"><span>GEAR SETS</span><em id="invSetsMeta">3 PRESETS</em></div>
               <div class="inv-set-list" id="invSets"></div>
+              <div class="inv-sets-note">Presets load into the lead kit in 03 PREPARE. FIELD FEES are charged per deployment — 07 stock is never consumed.</div>
             </div>
           </aside>
         </div>
@@ -1392,8 +1401,8 @@
     <div class="dock-actions dock-set is-active" data-dockset="hq">
       <div class="dock-quick">
         <span class="dq-lbl">QUICK ACTIONS</span>
-        <button class="dq-btn" data-tip="Scan sector"><svg class="ic"><use href="#i-radar"/></svg></button>
-        <button class="dq-btn" data-tip="Open objectives"><svg class="ic"><use href="#i-target"/></svg></button>
+        <button class="dq-btn" data-tip="Scan sector · INTEL" data-quick="scan"><svg class="ic"><use href="#i-radar"/></svg></button>
+        <button class="dq-btn" data-tip="Open objectives · CONTRACT BOARD" data-quick="objectives"><svg class="ic"><use href="#i-target"/></svg></button>
       </div>
       <button class="dock-btn" data-action="intel">VIEW INTEL</button>
       <button class="dock-btn" data-action="open-personnel">MANAGE TEAM</button>

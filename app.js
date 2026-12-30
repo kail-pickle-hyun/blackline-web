@@ -307,6 +307,22 @@
   /* active contract — reassigned by acceptContract() */
   let CONTRACT = CONTRACTS_DEF[0];
 
+  /* M3 — per-contract map art + coordinate readout. Every contract shows its own region's
+     reconnaissance image (Port Karsk keeps the corridor map; the other regions use their own
+     site art) instead of the Port Karsk harbour map everywhere. */
+  const CONTRACT_MAP_ART = {
+    'CT-0924-K': { src: 'assets/active_ops_map.webp', alt: 'Port Karsk aerial night reconnaissance', coords: '54.32°N · 18.65°E' },
+    'CT-0926-I': { src: 'assets/thumb_iron_mile.webp', alt: 'Iron Mile wagon graveyard night reconnaissance', coords: '53.94°N · 18.42°E' },
+    'CT-0928-L': { src: 'assets/thumb_low_district.webp', alt: 'Low District flooded street night reconnaissance', coords: '54.10°N · 18.55°E' },
+    'CT-0931-N': { src: 'assets/thumb_north_relay.webp', alt: 'North Relay ridge repeater station night reconnaissance', coords: '54.48°N · 18.83°E' },
+    'CT-0934-R': { src: 'assets/thumb_red_basin.webp', alt: 'Red Basin refinery line night reconnaissance', coords: '54.21°N · 19.02°E' },
+    'CT-0936-K': { src: 'assets/thumb_bonded_warehouse.webp', alt: 'Bonded Warehouse customs yard night reconnaissance', coords: '54.29°N · 18.61°E' }
+  };
+  function contractMapArt(C) {
+    C = C || CONTRACT;
+    return CONTRACT_MAP_ART[C.id] || CONTRACT_MAP_ART['CT-0924-K'];
+  }
+
   /* route archetypes; names / descriptions come from the active contract */
   const ROUTE_DEFS = {
     water:    { id: 'water', riskMod: -5, stealth: 2, lootBonus: 0 },
@@ -856,7 +872,7 @@
   const MP_MARKET = [
     { id: 'SM-01', name: 'BULWARK RIG', item: 'bulwark', icon: 'i-shield', seller: 'VSG SURPLUS', sellerKey: 'vsg', region: 'North Relay', price: 990, qty: 2, tag: 'SURPLUS', cond: 'SERVICEABLE',
       note: 'Decommissioned VSG breaching rigs. Plates refinished, harness straps replaced; one scuff on the left shoulder.' },
-    { id: 'SM-02', name: 'LONGSHOT DMR', item: 'dmr', icon: 'i-reticle', seller: 'GREYHOOK', sellerKey: 'greyhook', region: 'Iron Mile', price: 410, qty: 3, tag: 'BROKERED', cond: 'WELL USED',
+    { id: 'SM-02', name: 'LONGSHOT DMR', item: 'dmr', icon: 'i-reticle', seller: 'GREYHOOK', sellerKey: 'greyhook', region: 'Iron Mile', price: 920, qty: 3, tag: 'BROKERED', cond: 'WELL USED',
       note: 'Recovered from a dead freight wagon on Siding 3. Zeroed before listing; barrel wear within tolerance.' },
     { id: 'SM-03', name: 'RECON DRONE', item: 'drone', icon: 'i-radar', seller: 'ORAM FIELD OPS', sellerKey: 'oram', region: 'Low District', price: 330, qty: 4, tag: 'RELIEF LOT', cond: 'NEW',
       note: 'Donor-funded reconnaissance drones shipped with the ORAM relief mission. Surplus units offered at cost.' },
@@ -864,9 +880,13 @@
       note: 'SML security inventory release from the bonded warehouse annex. Locks out CCTV and patrol radios.' },
     { id: 'SM-05', name: 'TRAUMA MEDKIT', item: 'medkit', icon: 'i-medic', seller: 'ORAM FIELD OPS', sellerKey: 'oram', region: 'Low District', price: 210, qty: 5, tag: 'RELIEF LOT', cond: 'NEW',
       note: 'Sealed trauma kits from the Clinic Nine resupply. Each carries one field charge (+40 HP).' },
-    { id: 'SM-06', name: 'RAPTOR .44', item: 'raptor', icon: 'i-reticle', seller: 'KCDL ARMORY', sellerKey: 'kcdl', region: 'Low District', price: 260, qty: 2, tag: 'MILITIA', cond: 'SERVICEABLE',
+    { id: 'SM-06', name: 'RAPTOR .44', item: 'raptor', icon: 'i-reticle', seller: 'KCDL ARMORY', sellerKey: 'kcdl', region: 'Low District', price: 330, qty: 2, tag: 'MILITIA', cond: 'SERVICEABLE',
       note: 'Militia armory trade-in. Heavy stopping power at close range; kicks like a mule.' }
   ];
+  /* M1 — no Shared Market → 08 MARKET arbitrage: every Shared listing price sits above the highest
+     possible 08 resale for that item (ITEM_BASE × 0.55 × 1.05 at rep 100), so reselling a Shared
+     purchase can never turn a profit. mpResaleCeiling() is the per-item resale ceiling used below. */
+  function mpResaleCeiling(item) { return Math.round((ITEM_BASE[item] || 0) * 0.55 * 1.05); }
   const MP_JOINT_ORDERS = [
     { id: 'JO-01', name: '5.56 BULK LOT · 24 CRATES', seller: 'SML LOGISTICS', have: 4, need: 6, unit: 1240, disc: 980,
       note: 'Joint resupply order. The unit price drops from $1,240 to $980 once all six companies commit to the lot.' },
@@ -973,6 +993,9 @@
     selectedContractId: 'CT-0924-K',
     contractStatus: { 'CT-0924-K': 'ACTIVE' },
     contractResult: {},
+    /* M2 — replay counter per contract: a completed contract re-accepted for replay keeps its
+       COMPLETED history (contractResult stays) and records how many replays were started */
+    contractReplays: {},
     cbFilter: { type: 'ALL', region: 'ALL', risk: 'ALL', sort: 'recommended' },
     cbChecklist: {},
     /* 07 INVENTORY & WORKSHOP + 08 MARKET & PROCUREMENT runtime */
@@ -1310,7 +1333,7 @@
         '<div><dt>OPERATIVES</dt><dd>' + prep.ops.length + ' / 4</dd></div>' +
         '<div><dt>AVG CONDITION</dt><dd>' + prep.avgHp + '%</dd></div>' +
         '<div><dt>SYNERGY</dt><dd>+' + prep.synergy + '</dd></div>' +
-        '<div><dt>GEAR COST</dt><dd class="mono">' + fmtM(prep.gearCost) + '</dd></div>' +
+        '<div><dt>KIT FIELD FEES</dt><dd class="mono">' + fmtM(prep.gearCost) + '</dd></div>' +
         '<div><dt>INSURANCE</dt><dd class="mono">' + (prep.insuranceCost ? fmtM(prep.insuranceCost) : '—') + '</dd></div>' +
         '<div class="pv-total"><dt>DUE AT DEPLOY</dt><dd class="mono">' + fmtM(prep.totalCost) + '</dd></div>' +
         '<div><dt>EST. PAYOUT</dt><dd class="mono v-amber">' + fmtM(prep.estPayout) + '</dd></div>' +
@@ -1334,7 +1357,7 @@
           '<span class="gc-name">' + w.name + '</span>' +
           '<span class="gc-chips"><i>PWR +' + w.power + '</i>' + (w.stealth ? '<i>STL ' + (w.stealth > 0 ? '+' : '') + w.stealth + '</i>' : '') + '<i>' + w.weight.toFixed(1) + ' KG</i>' + (w.lv ? '<i class="gc-mk">MK ' + invRoman(w.lv) + '</i>' : '') + '</span>' +
           '<span class="gc-desc">' + w.desc + '</span>' +
-          '<span class="gc-foot"><span class="gc-cost">' + (w.cost ? fmtM(w.cost) : 'OWNED') + '</span><span class="gc-sel"><svg class="ic"><use href="#i-check"/></svg></span></span>' +
+          '<span class="gc-foot"><span class="gc-cost">' + (w.cost ? 'FIELD FEE ' + fmtM(w.cost) : 'ISSUED · NO FEE') + '</span><span class="gc-sel"><svg class="ic"><use href="#i-check"/></svg></span></span>' +
         '</span>' +
       '</button>';
     }).join('');
@@ -1349,7 +1372,7 @@
           '<span class="gc-name">' + a.name + '</span>' +
           '<span class="gc-chips"><i>PROT ' + a.protection + '</i>' + (a.stealth ? '<i>STL ' + (a.stealth > 0 ? '+' : '') + a.stealth + '</i>' : '') + '<i>' + a.weight.toFixed(1) + ' KG</i>' + (a.lv ? '<i class="gc-mk">MK ' + invRoman(a.lv) + '</i>' : '') + '</span>' +
           '<span class="gc-desc">' + a.desc + '</span>' +
-          '<span class="gc-foot"><span class="gc-cost">' + (a.cost ? fmtM(a.cost) : 'OWNED') + '</span><span class="gc-sel"><svg class="ic"><use href="#i-check"/></svg></span></span>' +
+          '<span class="gc-foot"><span class="gc-cost">' + (a.cost ? 'FIELD FEE ' + fmtM(a.cost) : 'ISSUED · NO FEE') + '</span><span class="gc-sel"><svg class="ic"><use href="#i-check"/></svg></span></span>' +
         '</span>' +
       '</button>';
     }).join('');
@@ -1358,6 +1381,7 @@
       const u = effectiveItem(raw.id);
       const sel = P.utilities.includes(u.id);
       return '<button class="gear-card u-card' + (sel ? ' is-sel' : '') + '" data-gear="util:' + u.id + '" aria-pressed="' + sel + '">' +
+        '<span class="u-fee-tag" title="Field fee — per-deployment use &amp; maintenance; 07 stock is not consumed">FIELD FEE</span>' +
         '<span class="gc-art"><img src="' + u.img + '" alt="' + u.name + '"></span>' +
         '<span class="gc-body">' +
           '<span class="gc-cls">' + u.cls + '</span>' +
@@ -1386,7 +1410,7 @@
       '<div class="ps-item"><span>PROTECTION</span><b>' + prep.protection + '</b></div>' +
       '<div class="ps-item"><span>STEALTH</span><b>' + (prep.stealth > 0 ? '+' : '') + prep.stealth + '</b></div>' +
       '<div class="ps-item"><span>FIREPOWER</span><b>' + prep.firepower + '</b></div>' +
-      '<div class="ps-item"><span>GEAR &amp; FEES</span><b class="mono v-amber">' + fmtM(prep.totalCost) + '</b></div>' +
+      '<div class="ps-item"><span>FIELD FEES</span><b class="mono v-amber">' + fmtM(prep.totalCost) + '</b></div>' +
       '<div class="ps-item is-risk"><span>EST. RISK</span><b class="' + rc + '">' + prep.risk + '%</b></div>';
   }
 
@@ -1480,12 +1504,12 @@
       '<div class="rd-rule"></div>' +
       '<dl class="rd-rows">' +
         '<div><dt>DEPLOY FEE</dt><dd class="mono">' + fmtM(prep.deployFee) + '</dd></div>' +
-        '<div><dt>GEAR</dt><dd class="mono">' + fmtM(prep.gearCost) + '</dd></div>' +
+        '<div><dt>FIELD FEES</dt><dd class="mono">' + fmtM(prep.gearCost) + '</dd></div>' +
         '<div><dt>INSURANCE</dt><dd class="mono">' + (prep.insuranceCost ? fmtM(prep.insuranceCost) : '—') + '</dd></div>' +
         '<div class="rd-total"><dt>DUE NOW</dt><dd class="mono">' + fmtM(prep.totalCost) + '</dd></div>' +
       '</dl>' +
       '<button class="deploy-big" id="btnDeployReview"><span>DEPLOY OPERATION</span></button>' +
-      '<p class="rd-note">Fees are deducted on deployment. You can abort any time from the monitor.</p>';
+      '<p class="rd-note">Fees are deducted on deployment. DEPLOY FEE is the contract insertion cost; FIELD FEES are the per-sortie use &amp; maintenance charge for the issued kit — they do not consume your 07 INVENTORY stock. You can abort any time from the monitor.</p>';
   }
 
   function setPrepTab(name) {
@@ -1559,9 +1583,16 @@
     const t = $('#pageTitle'); if (t) t.textContent = 'HQ DASHBOARD';
     const c = $('#pageCrumb'); if (c) c.innerHTML = 'HUB <i>/</i> OVERVIEW';
   }
+  /* L6 — per-screen document title (the tab reflects the current section) */
+  const SCREEN_TITLES = {
+    hq: 'HQ DASHBOARD', contracts: 'CONTRACT BOARD', prepare: 'PREPARE OPERATION', monitor: 'OPERATION MONITOR',
+    debrief: 'DEBRIEF', personnel: 'PERSONNEL', inventory: 'INVENTORY & WORKSHOP', market: 'MARKET & PROCUREMENT',
+    intel: 'INTEL / REGIONS', company: 'COMPANY', archive: 'ARCHIVE', multiplayer: 'MULTIPLAYER SYSTEMS · SIMULATED'
+  };
   function showScreen(name) {
     state.screen = name;
     if (name === 'hq') resetHQHead();
+    document.title = 'BLACKLINE // ' + (SCREEN_TITLES[name] || String(name).toUpperCase());
     $$('.screen').forEach(s => s.classList.toggle('is-active', s.dataset.screen === name));
     const ctxName = ({ monitor: 'monitor', debrief: 'debrief', personnel: 'personnel', contracts: 'contracts', inventory: 'inventory', market: 'market', intel: 'intel', company: 'company', archive: 'archive', multiplayer: 'multiplayer' })[name] || 'hq';
     $$('.ctx-set').forEach(s => s.classList.toggle('is-active', s.classList.contains('ctx-set-' + ctxName)));
@@ -1840,6 +1871,12 @@
     const oid = $('#monOpId'); if (oid) oid.textContent = C.opId + ' LIVE';
     const otg = $('#monOpTgt'); if (otg) otg.textContent = (C.title + ' · ' + C.siteShort).toUpperCase();
     const cam = $('#monCamCode'); if (cam) cam.textContent = C.opId + ' / CAM 04';
+    /* M3 — monitor map art + coordinates follow the contract's region */
+    const mart = contractMapArt(C);
+    const mimg = document.querySelector('.mon-map .map-img');
+    if (mimg) { if (mimg.getAttribute('src') !== mart.src) mimg.setAttribute('src', mart.src); mimg.alt = mart.alt.replace('reconnaissance', 'tactical live map'); }
+    const mcoords = document.querySelector('.mon-map .map-hud.tr');
+    if (mcoords) mcoords.textContent = mart.coords;
     $$('#monStages .ms-pill').forEach((el, i) => {
       const sp = el.querySelector('span');
       if (sp && C.stages[i]) sp.textContent = C.stages[i].name;
@@ -2206,7 +2243,8 @@
     const risk = clamp(stageRiskNow() - 12, 5, 95);
     const clean = m.rng() * 100 >= risk;
     m.extractionClean = clean;
-    addEvent('DECISION', 'Command: EXTRACT NOW — heli extraction called from ' + (m.stageIndex === 0 ? 'Dock Sector 4' : 'the container yard') + '.');
+    const C = m.contract || CONTRACT;
+    addEvent('DECISION', 'Command: EXTRACT NOW — heli extraction called from ' + C.stages[Math.min(m.stageIndex, 1)].loc + '.');
     if (clean) addEvent('OK', 'Helicopter pickup clean — squad pulled out ahead of patrol.');
     else { addEvent('CONTACT', 'Extraction contested — QRF fires on the pickup zone.'); injureRandom('early extraction', 10, 26); }
     addComms('HANDLER', clean ? 'Pickup confirmed. Medics on standby at HQ.' : 'Pickup is hot — get them aboard!');
@@ -2414,7 +2452,7 @@
     if (res.cleanBonus > 0) add('EXFIL BONUS · 10%', '+' + fmtC(res.cleanBonus), 'pos');
     if (res.lossCover > 0) add(res.lossCoverFullRate ? 'INSURANCE PAYOUT' : 'INSURANCE PAYOUT · REAL-COST CAP', '+' + fmtC(res.lossCover), 'pos');
     add('DEPLOY FEE', '−' + fmtC(res.deployFee), 'neg');
-    add('GEAR', '−' + fmtC(res.gearCost), 'neg');
+    add('FIELD FEES', '−' + fmtC(res.gearCost), 'neg');
     if (res.insuranceCost > 0) add('INSURANCE', '−' + fmtC(res.insuranceCost), 'neg');
     add('MEDICAL' + (res.medicalCover > 0 ? ' · AFTER 65% COVER' : ''), '−' + fmtC(res.medicalUncovered), res.medicalUncovered ? 'neg' : '');
     rows += '<div class="pt-row sub"><dt>MEDICAL GROSS / COVERED</dt><dd>' + fmtC(res.medicalGross) + ' / ' + fmtC(res.medicalCover) + '</dd></div>';
@@ -2585,6 +2623,7 @@
     const latchFoot = hiredOps().length + ' OP · ' + readyCount + ' READY';
     const mapCam = $('#hqMapCam');
     if (mapCam) mapCam.textContent = C.regionKey.toUpperCase() + '-' + C.opId.replace(/^OP-/, '') + ' / CAM 04';
+    paintHQMap(C);
     if (completed) {
       opTimer.textContent = 'COMPLETE';
       opTimer.classList.remove('warn');
@@ -2629,6 +2668,43 @@
     paintTimers();
   }
 
+  /* M3 — bind the 01 HQ map to the active contract: region art, coordinates, pin positions,
+     routes and tooltips all come from the contract definition (no fixed Port Karsk labels) */
+  function paintHQMap(C) {
+    C = C || CONTRACT;
+    const art = contractMapArt(C);
+    const img = $('#opsMapImg');
+    if (img) { if (img.getAttribute('src') !== art.src) img.setAttribute('src', art.src); img.alt = art.alt; }
+    const coords = $('#hqMapCoords'); if (coords) coords.textContent = art.coords;
+    const svg = document.querySelector('#opsMap .map-svg');
+    if (!svg) return;
+    const g = C.geo;
+    /* positions the static SVG was drawn at (Port Karsk · CT-0924-K) — pins move by the delta */
+    const BASE = { infil: [700, 732], target: [432, 558], patrol: [742, 330], exfil: [1008, 468] };
+    const pos = { infil: g.m0, target: g.m1, patrol: [g.threats[0].x, g.threats[0].y], exfil: g.m2 };
+    ['infil', 'target', 'patrol', 'exfil'].forEach(function (k) {
+      const el = svg.querySelector('.pin[data-pin="' + k + '"]');
+      if (el) el.setAttribute('transform', 'translate(' + (pos[k][0] - BASE[k][0]) + ',' + (pos[k][1] - BASE[k][1]) + ')');
+    });
+    const zones = svg.querySelectorAll('ellipse');
+    if (zones.length >= 2) {
+      zones[0].setAttribute('transform', 'translate(' + (g.m1[0] - BASE.target[0]) + ',' + (g.m1[1] - BASE.target[1]) + ')');
+      zones[1].setAttribute('transform', 'translate(' + (g.m2[0] - BASE.exfil[0]) + ',' + (g.m2[1] - BASE.exfil[1]) + ')');
+    }
+    const rc = svg.querySelector('.route-cyan'); if (rc) rc.setAttribute('d', g.route0);
+    const ra = svg.querySelector('.route-amber'); if (ra) ra.setAttribute('d', g.route1);
+    const rp = svg.querySelector('.route-pulse'); if (rp) rp.setAttribute('d', g.route0 + ' ' + g.route1.replace(/^M/, 'L'));
+    const rt = routeDefs(C).find(function (r) { return r.id === state.prep.tactics.route; }) || routeDefs(C)[0];
+    const setTip = function (k, title, tip) {
+      const el = svg.querySelector('.pin[data-pin="' + k + '"]'); if (!el) return;
+      el.setAttribute('data-tip-title', title); el.setAttribute('data-tip', tip);
+    };
+    setTip('infil', 'INFIL — ' + C.stages[0].short, 'Insertion point · ' + C.stages[0].loc + '. ' + (rt ? rt.desc : ''));
+    setTip('target', C.objectiveLoot, 'Retrieval objective. ' + C.stages[1].loc + '. ' + C.risks[0] + '.');
+    setTip('patrol', 'PATROL CONTACT — ' + g.threats[0].label, C.risks[0] + '.');
+    setTip('exfil', 'EXFIL — ' + C.exfilName.toUpperCase(), 'Extraction LZ. ' + C.stages[2].intro);
+  }
+
   /* ══════════════════════════════════════════════════════════
      02 CONTRACT BOARD — find & select missions
      ══════════════════════════════════════════════════════════ */
@@ -2640,10 +2716,13 @@
 
   function contractStatusOf(id) { return state.contractStatus[id] || 'OPEN'; }
   function contractResultOf(id) { return state.contractResult[id] || null; }
+  function contractReplayCount(id) { return state.contractReplays[id] || 0; }
   function contractOpenCount() { return CONTRACTS_DEF.filter(c => contractStatusOf(c.id) === 'OPEN').length; }
   function contractActiveCount() { return CONTRACTS_DEF.filter(c => contractStatusOf(c.id) === 'ACTIVE').length; }
   function activeOpsCount() { return Math.min(state.opsMax, contractActiveCount()); }
-  function contractCompletedCount() { return CONTRACTS_DEF.filter(c => contractStatusOf(c.id) === 'COMPLETED').length; }
+  /* M2 — COMPLETED counts contracts cleared at least once: a contract re-accepted for replay is
+     ACTIVE again on the board, but it stays in the COMPLETED count and keeps its last result. */
+  function contractCompletedCount() { return CONTRACTS_DEF.filter(c => contractStatusOf(c.id) === 'COMPLETED' || !!contractResultOf(c.id)).length; }
   function contractListingCount() { return CONTRACTS_DEF.filter(c => contractStatusOf(c.id) !== 'COMPLETED').length; }
   function catIcon(cat) { return cat === 'RECOVERY' ? 'i-crate' : cat === 'EXTRACTION' ? 'i-flag' : 'i-radar'; }
 
@@ -2657,6 +2736,9 @@
     const prev = state.activeContractId;
     const prevStatus = contractStatusOf(id);
     if (prev && prev !== id && contractStatusOf(prev) === 'ACTIVE') state.contractStatus[prev] = 'OPEN';
+    /* M2 — re-accepting a completed contract starts a REPLAY: the previous result stays on record
+       (contractResult) and the replay counter moves up, so COMPLETED never drops back to 0 */
+    if (prevStatus === 'COMPLETED') state.contractReplays[id] = (state.contractReplays[id] || 0) + 1;
     state.contractStatus[id] = 'ACTIVE';
     state.activeContractId = id;
     state.selectedContractId = id;
@@ -2667,7 +2749,7 @@
     paintHQ();
     paintContractsBadge();
     if (state.screen === 'contracts') paintContracts();
-    if (!silent) toast('CONTRACT ACCEPTED — ' + c.id + ' · ' + c.opId + ' ASSIGNED');
+    if (!silent) toast(prevStatus === 'COMPLETED' ? ('CONTRACT RE-ACCEPTED — ' + c.id + ' · ' + c.opId + ' REPLAY ' + contractReplayCount(id)) : ('CONTRACT ACCEPTED — ' + c.id + ' · ' + c.opId + ' ASSIGNED'));
     return true;
   }
 
@@ -2707,8 +2789,9 @@
     const status = contractStatusOf(c.id);
     const result = contractResultOf(c.id);
     const sel = c.id === state.selectedContractId;
-    const statusLbl = status === 'COMPLETED' ? 'COMPLETED' : status === 'ACTIVE' ? 'ACTIVE' : 'OPEN';
-    const statusCls = status === 'COMPLETED' ? ('st-complete out-' + (result ? result.outcome.toLowerCase() : 'success')) : status === 'ACTIVE' ? 'st-active' : 'st-open';
+    const replay = status === 'ACTIVE' && !!result;
+    const statusLbl = status === 'COMPLETED' ? 'COMPLETED' : replay ? 'REPLAY · ACTIVE' : status === 'ACTIVE' ? 'ACTIVE' : 'OPEN';
+    const statusCls = status === 'COMPLETED' ? ('st-complete out-' + (result ? result.outcome.toLowerCase() : 'success')) : replay ? 'st-active' : status === 'ACTIVE' ? 'st-active' : 'st-open';
     return '<button class="cb-card ' + rt.cls + (sel ? ' is-sel' : '') + (status === 'ACTIVE' ? ' is-active' : '') + (status === 'COMPLETED' ? ' is-complete' : '') + '" data-contract="' + c.id + '" aria-pressed="' + sel + '">' +
       '<span class="cb-card-ico"><svg class="ic"><use href="#' + catIcon(c.cat) + '"/></svg></span>' +
       '<span class="cb-card-main">' +
@@ -2793,7 +2876,7 @@
     const fac = FACTIONS[C.issuer] || FACTIONS.kta;
     const chk = state.cbChecklist[C.id] || [false, false, false];
     const isActive = C.id === state.activeContractId && status === 'ACTIVE';
-    const statusLbl = status === 'COMPLETED' ? 'COMPLETED' + (result ? ' · ' + result.outcome : '') : status === 'ACTIVE' ? 'ACTIVE CONTRACT' : 'OPEN · AVAILABLE';
+    const statusLbl = status === 'COMPLETED' ? 'COMPLETED' + (result ? ' · ' + result.outcome : '') : status === 'ACTIVE' ? (result ? 'ACTIVE CONTRACT · REPLAY ' + contractReplayCount(C.id) : 'ACTIVE CONTRACT') : 'OPEN · AVAILABLE';
     const statusCls = status === 'COMPLETED' ? 'st-complete out-' + (result ? result.outcome.toLowerCase() : 'success') : status === 'ACTIVE' ? 'st-active' : 'st-open';
     const doneCount = chk.filter(Boolean).length;
     const estNet = Math.max(0, C.basePay - C.deployFee);
@@ -2835,9 +2918,11 @@
           '<div class="cb-sum-cell"><span>EST. NET</span><b class="mono">+' + fmtCash(estNet) + '</b></div>' +
           '<div class="cb-sum-risk"><div class="cb-sr-top"><span>THREAT INDEX</span><b class="' + rt.cls + '">' + contractRisk(C) + ' / 100</b></div><div class="risk-bar"><i class="' + rt.cls + '" style="width:' + contractRisk(C) + '%"></i></div></div>' +
         '</div>' +
+        /* L7 — spell out what EST. NET covers (base pay − deploy fee only) */
+        '<div class="cb-sum-note">EST. NET = PAYOUT − DEPLOY FEE only. Excludes 03 PREPARE kit field fees, insurance premium, medical cover and stage loot.</div>' +
       '</div>' +
       '<div class="cb-actions">' +
-        '<button class="cb-btn' + (isActive ? ' is-active' : '') + '" id="cbAcceptBtn" data-action="cb-accept"' + (isActive ? ' disabled' : '') + '>' + (isActive ? 'CONTRACT ACTIVE' : (status === 'COMPLETED' ? 'REACCEPT CONTRACT' : 'ACCEPT CONTRACT')) + '</button>' +
+        '<button class="cb-btn' + (isActive ? ' is-active' : '') + '" id="cbAcceptBtn" data-action="cb-accept"' + (isActive ? ' disabled' : '') + '>' + (isActive ? (result ? 'REPLAY ACTIVE' : 'CONTRACT ACTIVE') : (status === 'COMPLETED' ? 'REACCEPT CONTRACT' : 'ACCEPT CONTRACT')) + '</button>' +
         '<button class="cb-btn cb-btn-primary" id="cbPrepareBtn" data-action="cb-prepare"><span>PREPARE OPERATION</span></button>' +
       '</div>';
   }
@@ -2865,7 +2950,7 @@
         '<div class="kv-row"><dt>RISK LEVEL</dt><dd class="' + rt.cls + '">' + rt.key + ' · ' + contractRisk(C) + '</dd></div>' +
       '</dl>' +
       '<div class="ctx-rule"></div>' +
-      '<div class="ctx-sec-head">ACTIVE OPERATION <span class="sec-count">' + (aStatus === 'COMPLETED' ? 'COMPLETED' : 'LIVE') + '</span></div>' +
+      '<div class="ctx-sec-head">ACTIVE OPERATION <span class="sec-count">' + (aStatus === 'COMPLETED' ? 'COMPLETED' : (aResult ? 'REPLAY ' + contractReplayCount(active.id) : 'LIVE')) + '</span></div>' +
       '<dl class="kv">' +
         '<div class="kv-row"><dt>OPERATION</dt><dd class="mono">' + active.opId + ' · ' + active.id + '</dd></div>' +
         '<div class="kv-row"><dt>TARGET</dt><dd>' + esc(active.title) + '</dd></div>' +
@@ -2898,7 +2983,7 @@
       '<div class="ctx-sec-head">CHECKLIST / OBJECTIVES</div>' +
       '<ul class="obj-list cbctx-objs">' + C.objectives.map((o, i) => '<li class="obj-item' + (chk[i] ? ' is-done' : '') + '"><span class="chk"></span><span class="obj-txt">' + esc(o) + '</span></li>').join('') + '</ul>' +
       '<div class="ctx-spacer"></div>' +
-      '<div class="ctx-stage"><div class="ctx-stage-head"><span>LISTING STATUS</span><span class="mono">' + (status === 'COMPLETED' ? 'COMPLETED' : status === 'ACTIVE' ? 'ACTIVE' : 'OPEN') + '</span></div>' +
+      '<div class="ctx-stage"><div class="ctx-stage-head"><span>LISTING STATUS</span><span class="mono">' + (status === 'COMPLETED' ? 'COMPLETED' : status === 'ACTIVE' ? (result ? 'ACTIVE · REPLAY' : 'ACTIVE') : 'OPEN') + '</span></div>' +
       '<p class="ctx-note">' + (result ? 'Last outcome: ' + result.outcome + ' · DAY ' + result.day + ' · ' + result.opId : 'No operation logged on this contract yet.') + '</p></div>';
   }
 
@@ -2910,7 +2995,8 @@
     const acc = $('#cbDockAccept');
     if (acc) {
       const isActive = C.id === state.activeContractId && contractStatusOf(C.id) === 'ACTIVE';
-      acc.textContent = isActive ? 'CONTRACT ACTIVE' : (contractStatusOf(C.id) === 'COMPLETED' ? 'REACCEPT CONTRACT' : 'ACCEPT CONTRACT');
+      const hadResult = !!contractResultOf(C.id);
+      acc.textContent = isActive ? (hadResult ? 'REPLAY ACTIVE' : 'CONTRACT ACTIVE') : (contractStatusOf(C.id) === 'COMPLETED' ? 'REACCEPT CONTRACT' : 'ACCEPT CONTRACT');
       acc.classList.toggle('is-done', isActive);
     }
   }
@@ -3240,10 +3326,10 @@
       '<div class="tp-grid">' + TRAINING_PROGRAMS.map(p =>
         '<button class="tp-card' + (p.id === sel.id ? ' is-sel' : '') + '" data-program="' + p.id + '" aria-pressed="' + (p.id === sel.id) + '">' +
           '<span class="tp-name">' + p.name + '</span>' +
-          '<span class="tp-meta"><span class="tp-gain">+' + p.gain + ' ' + p.skill.toUpperCase() + '</span><span class="tp-cost">' + fmtC(p.cost) + ' · FAT +' + p.fatigue + '</span></span>' +
+          '<span class="tp-meta"><span class="tp-gain">+' + p.gain + ' ' + p.skill.toUpperCase() + '</span><span class="tp-cost">' + fmtC(p.cost) + ' · FAT+' + p.fatigue + '</span></span>' +
         '</button>').join('') + '</div>' +
       '<div class="train-foot">' +
-        '<span class="train-info">' + (op.training ? ('IN TRAINING: ' + op.training + ' — REST TO RESET') : (sel.name + ' · +' + sel.gain + ' ' + sel.skill.toUpperCase() + ' · FAT +' + sel.fatigue)) + '</span>' +
+        '<span class="train-info">' + (op.training ? ('TRAINING: ' + op.training + ' — REST TO RESET') : (sel.name + ' · +' + sel.gain + ' ' + sel.skill.toUpperCase() + ' · FAT+' + sel.fatigue)) + '</span>' +
         '<button class="train-btn" id="perTrainBtn"' + (canTrain ? '' : ' disabled') + '>' + (isRecruit ? 'HIRE TO TRAIN' : op.training ? 'IN TRAINING' : 'START · ' + fmtC(sel.cost)) + '</button>' +
       '</div>';
 
@@ -3771,7 +3857,7 @@
               '<button class="inv-btn inv-upg-btn" id="invUpgradeBtn" data-inv-act="upgrade"' + (canUpg ? '' : ' disabled') + '>UPGRADE · ' + next.parts + ' PARTS + ' + fmtC(next.funds) + '</button></div>') +
           '<div class="inv-mods">' + modsHtml + '</div>' +
         '</div>' +
-        '<div class="inv-sec"><div class="inv-sec-head"><span>EQUIPPED BY</span><em>' + eqOps.length + ' UNIT' + (eqOps.length === 1 ? '' : 'S') + '</em></div>' + eqHtml + '</div>' +
+        '<div class="inv-sec"><div class="inv-sec-head"><span>EQUIPPED BY</span><em>' + eqOps.length + ' UNIT' + (eqOps.length === 1 ? '' : 'S') + ' · ' + (base.cost ? 'FIELD FEE ' + fmtM(base.cost) + ' / DEPLOY' : 'NO FIELD FEE') + '</em></div>' + eqHtml + '</div>' +
       '</div>' +
       '<div class="inv-actions"><button class="inv-btn inv-link-btn" data-inv-act="market">VIEW ON MARKET →</button><span class="inv-act-note">' + (eq ? 'SERVING IN ' + eq + ' KIT' + (eq > 1 ? 'S' : '') : free + ' READY IN STORAGE') + '</span></div>';
   }
@@ -4285,7 +4371,7 @@
         '<div class="mkt-d-sub">' + esc(base.cls || rec.cat) + ' · <b>' + fac.name + '</b> ' + esc(fac.full) + (it.lv ? ' · OWNED MK ' + invRoman(it.lv) : '') + '</div>' +
         '<div class="mkt-price-row"><div class="mkt-price-big"><small>UNIT PRICE</small><b class="mono">' + fmtC(price) + '</b></div>' +
           '<div class="mkt-price-side"><b style="color:' + tcol + '">' + (change > 0 ? '+' : '') + change + '%</b><small>14D CHANGE</small></div></div>' +
-        '<div class="mkt-chart-head"><span>PRICE TRENDS</span><em>14 DAY · LOW ' + fmtC(mn) + ' · HIGH ' + fmtC(mx) + '</em></div>' +
+        '<div class="mkt-chart-head"><span>PRICE TRENDS</span><em>14D · LOW ' + fmtC(mn) + ' · HIGH ' + fmtC(mx) + '</em></div>' +
         '<div class="mkt-chart">' + trendChartSvg(l, 300, 76) + '</div>' +
         '<div class="mkt-stats">' +
           '<div><span>AVG</span><b class="mono">' + fmtC(avg) + '</b></div>' +
@@ -4896,6 +4982,18 @@
     const kpi = (label, value, sub, cls) => '<div class="co-kpi"><span>' + label + '</span><b class="' + (cls || '') + '">' + value + '</b><small>' + sub + '</small></div>';
     const effRows = FACILITY_DEFS.map(f => '<li class="co-eff-row"><span class="co-eff-ic"><svg class="ic"><use href="#' + f.icon + '"/></svg></span><b>' + f.name + '</b><em>LV ' + facLv(f.id) + '</em><span>' + (facLv(f.id) ? f.eff(facLv(f.id)) : 'BASE — not upgraded') + '</span></li>').join('');
     const recent = state.finance.log.slice(0, 4).map(ledgerRow).join('');
+    /* L5 — fill the two overview panels with live detail instead of blank space: what each
+       facility upgrade buys next, and what the ledger adds up to */
+    const nextRows = FACILITY_DEFS.map(f => {
+      const lv = facLv(f.id), maxed = lv >= f.maxLv;
+      return '<li class="co-up-row' + (maxed ? ' is-max' : '') + '"><div class="co-up-top"><b>' + f.name + '</b><em>' + (maxed ? 'MAX' : 'LV ' + lv + ' → ' + (lv + 1)) + '</em><i class="mono co-up-cost">' + (maxed ? '—' : fmtM(f.costs[lv])) + '</i></div>' +
+        '<div class="co-up-tx">' + (maxed ? 'Max level reached' : f.next(lv)) + '</div></li>';
+    }).join('');
+    const nextSpend = FACILITY_DEFS.reduce((acc, f) => acc + (facLv(f.id) >= f.maxLv ? 0 : f.costs[facLv(f.id)]), 0);
+    const totalsHtml =
+      '<div class="co-tot-row"><span>TOTAL INCOME</span><b class="mono v-green">+' + fmtC(s.income) + '</b></div>' +
+      '<div class="co-tot-row"><span>TOTAL EXPENSES</span><b class="mono v-red">−' + fmtC(s.expense) + '</b></div>' +
+      '<div class="co-tot-row is-net"><span>NET LEDGER</span><b class="mono ' + (s.net >= 0 ? 'v-green' : 'v-red') + '">' + fmtDelta(s.net) + '</b></div>';
     return '<div class="co-overview">' +
       '<div class="co-hero">' +
         '<div class="co-hero-art"><img src="assets/thumb_bonded_warehouse.webp" alt="BLACKLINE forward operating base"><div class="co-hero-grad"></div><span class="co-hero-tag">FOB KARSK · DAY ' + state.day + '</span></div>' +
@@ -4915,8 +5013,10 @@
         kpi('RESEARCH', researchCount() + ' / ' + RESEARCH_DEFS.length, 'projects unlocked', '') +
       '</div>' +
       '<div class="co-low">' +
-        '<section class="co-sub"><div class="co-sub-head"><span>ACTIVE FACILITY EFFECTS</span><em data-co-tab="facilities">FACILITIES TAB →</em></div><ul class="co-eff-list">' + effRows + '</ul></section>' +
-        '<section class="co-sub"><div class="co-sub-head"><span>RECENT LEDGER</span><em data-co-tab="finances">NET ' + fmtDelta(s.net) + ' →</em></div><ul class="co-ledger">' + recent + '</ul></section>' +
+        '<section class="co-sub"><div class="co-sub-head"><span>ACTIVE FACILITY EFFECTS</span><em data-co-tab="facilities">FACILITIES TAB →</em></div><ul class="co-eff-list">' + effRows + '</ul>' +
+          '<div class="co-sub-foot"><div class="co-sub-head"><span>NEXT UPGRADE</span><em>' + fmtM(nextSpend) + ' TO MAX</em></div><ul class="co-up-list">' + nextRows + '</ul></div></section>' +
+        '<section class="co-sub"><div class="co-sub-head"><span>RECENT LEDGER</span><em data-co-tab="finances">NET ' + fmtDelta(s.net) + ' →</em></div><ul class="co-ledger">' + recent + '</ul>' +
+          '<div class="co-sub-foot"><div class="co-sub-head"><span>LEDGER TOTALS</span><em>' + state.finance.log.length + ' ENTRIES</em></div><div class="co-tot-list">' + totalsHtml + '</div></div></section>' +
       '</div>' +
     '</div>';
   }
@@ -5328,7 +5428,7 @@
     return list.map(o =>
       '<button class="ar-row' + (sel && o.id === sel.id ? ' is-sel' : '') + '" data-ar-op="' + o.id + '" aria-pressed="' + (sel && o.id === sel.id) + '">' +
         '<span class="ar-row-ico ' + archiveOutcomeCls(o.outcome) + '"><svg class="ic"><use href="#' + archiveOutcomeIcon(o.outcome) + '"/></svg></span>' +
-        '<span class="ar-row-main"><b>' + esc(o.opId + ' · ' + o.title) + '</b><small>' + esc((o.type || '').toUpperCase() + ' · ' + o.day + ' · ' + o.date + ' · ' + (o.regionKey || '').toUpperCase()) + '</small></span>' +
+        '<span class="ar-row-main"><b>' + esc(o.opId + ' · ' + o.title) + '</b><small>' + esc((o.type || '').toUpperCase() + ' · ' + String(o.day || '').replace(/^DAY\s+/, 'D') + ' · ' + o.date + ' · ' + (o.regionKey || '').toUpperCase()) + '</small></span>' +
         '<span class="ar-row-out ' + archiveOutcomeCls(o.outcome) + '">' + o.outcome + '</span>' +
         '<span class="ar-row-net mono ' + (o.net >= 0 ? 'pos' : 'neg') + '">' + fmtDelta(o.net) + '</span>' +
       '</button>').join('');
@@ -5824,7 +5924,9 @@
   function mpPing(id) {
     const s = MP_SYNDICATES.find(x => x.id === id) || MP_SYNDICATES.find(x => x.id === state.mp.syndSel);
     if (!s) return false;
-    state.mp.pings[s.id] = (state.mp.pings[s.id] || 0) + 1;
+    /* M5 — one ping per faction per cycle: a repeat click can never farm standing (and market discounts) */
+    if ((state.mp.pings[s.id] || 0) >= 1) { toast('PING COOLDOWN — ' + s.name + ' ALREADY CONTACTED · 1 PING PER FACTION'); return false; }
+    state.mp.pings[s.id] = 1;
     state.rep[s.repKey] = Math.min(100, state.rep[s.repKey] + 1);
     mpFeed('DIPLOMACY', 'BLACKLINE', 'pinged ' + s.name + ' on ' + s.channel + ' · standing ' + state.rep[s.repKey] + '.');
     paintTopbar();
@@ -5906,7 +6008,7 @@
       '</div>' +
       '<div class="mp-pane-scroll">' +
         '<div class="mp-bhead"><b>SHARED MARKET</b><span>' + esc(it.seller) + ' · SIMULATED</span></div>' +
-        '<p class="mp-desc">Buying adds the item to 07 INVENTORY and raises ' + esc(it.seller) + ' standing by +1. Listings are a local deterministic simulation of other mercenary companies.</p>' +
+        '<p class="mp-desc">Buying adds the item to 07 INVENTORY and raises ' + esc(it.seller) + ' standing by +1. Listings are a local deterministic simulation of other mercenary companies. 08 MARKET resale for this item caps at ' + fmtC(mpResaleCeiling(it.item)) + ' — Shared prices sit above it, so resale never profits.</p>' +
       '</div>';
   }
   function markupMpMarket() {
@@ -6062,7 +6164,7 @@
         '<div class="mp-kv"><span>CHANNEL</span><b class="' + (threads.length ? 'is-green' : '') + '">' + (threads.length ? 'OPEN' : 'CLOSED') + '</b></div>' +
       '</div>' +
       '<div class="mp-btn-row">' +
-        '<button class="mp-btn" data-mp-ping="' + s.id + '">SEND PING · +1</button>' +
+        '<button class="mp-btn' + (pinged >= 1 ? ' is-done' : '') + '" data-mp-ping="' + s.id + '"' + (pinged >= 1 ? ' disabled' : '') + '>' + (pinged >= 1 ? 'PING SENT · COOLDOWN' : 'SEND PING · +1') + '</button>' +
         '<button class="mp-btn is-cyan' + (threads.length ? ' is-done' : '') + '" data-mp-message="' + s.id + '"' + (threads.length ? ' disabled' : '') + '>' + (threads.length ? 'CHANNEL OPEN' : 'SEND MESSAGE') + '</button>' +
       '</div>' +
       '<div class="mp-pane-scroll"><div class="mp-thread">' + msgs + '</div></div>';
@@ -6192,8 +6294,12 @@
       '<div class="ctx-rule"></div>' +
       '<div class="ctx-sec-head">TOP RIVAL <span class="sec-count">' + esc(lb[0].name) + ' · ' + lb[0].pts.toLocaleString('en-US') + ' PTS</span></div>' +
       '<div class="ar-ctx-mix">' + lb.slice(0, 3).map(r => '<div class="ar-ctx-row' + (r.player ? ' is-me' : '') + '"><span>#' + r.rank + ' · ' + esc(r.name) + (r.player ? ' · YOU' : '') + '</span><b>' + r.pts.toLocaleString('en-US') + '</b></div>').join('') + '</div>' +
+      /* L5 — the right panel no longer leaves a blank gap: latest Shared World moves sit above the handler note */
+      '<div class="ctx-rule"></div>' +
+      '<div class="ctx-sec-head">LATEST MOVES <span class="sec-count">' + mp.feed.length + ' LOGGED</span></div>' +
+      '<div class="mp-ctx-sub">' + mp.feed.slice(0, 2).map(f => '<div class="mp-ctx-act"><span>' + esc(f.t) + '</span><b>' + esc(f.actor) + '</b><em>' + esc(f.text.length > 62 ? f.text.slice(0, 60) + '…' : f.text) + '</em></div>').join('') + '</div>' +
       '<div class="ctx-spacer"></div>' +
-      '<div class="ctx-handler"><b>LOCAL SIMULATION</b><span>State is held in page memory only. Refreshing the page resets the shared world to its deterministic seed.</span></div>';
+      '<div class="ctx-handler"><b>LOCAL SIMULATION</b><span>Saved automatically in this browser — Shared Market buys, pings and standings persist across refreshes (07 INVENTORY is shared). Rival companies, bids and events re-seed identically from the same deterministic seed.</span></div>';
     const r = $('#mpCtxRivals');
     if (r) r.innerHTML =
       '<div class="ctx-sec-head" style="margin-top:2px">RIVAL COMPANIES <span class="sec-count">' + MP_COMPANIES.length + ' ON INDEX</span></div>' +
@@ -6265,6 +6371,28 @@
   /* ══════════════════════════════════════════════════════════
      EVENTS / ACTIONS
      ══════════════════════════════════════════════════════════ */
+  /* L1 — top-bar tools and HQ quick actions now open the screen they name (no STANDBY / QUEUED stubs) */
+  function inFlightOperation() {
+    return state.screen === 'monitor' && mission && mission.phase !== 'resolved';
+  }
+  function onToolAction(kind) {
+    if (inFlightOperation()) { toast('OPERATION IN PROGRESS — RESOLVE OR ABORT FROM THE DOCK'); return; }
+    if (kind === 'intel') { openIntel(CONTRACT.regionKey); toast('SURVEILLANCE FEED — 09 INTEL / REGIONS · ' + CONTRACT.region.toUpperCase()); return; }
+    if (kind === 'inbox') {
+      if (state.screen === 'debrief' && state.lastMission && !state.lastMission.returnedToHq) applyReturnState();
+      showScreen('hq'); setTab('intel'); paintHQ();
+      toast('MESSAGE INBOX — ' + state.notifications.length + ' HQ NOTIFICATIONS');
+      return;
+    }
+    if (kind === 'objectives') { openContracts(state.activeContractId); toast('ACTIVE OBJECTIVES — ' + CONTRACT.opId + ' · ' + CONTRACT.id); return; }
+    if (kind === 'squad') { openPersonnel(state.prep.squad[0] || undefined); toast('SQUAD COMMS — 06 PERSONNEL'); return; }
+  }
+  function onQuickAction(kind) {
+    if (inFlightOperation()) { toast('OPERATION IN PROGRESS — RESOLVE OR ABORT FROM THE DOCK'); return; }
+    if (kind === 'scan') { openIntel(CONTRACT.regionKey); toast('SCAN SECTOR — INTEL SCAN ' + CONTRACT.region.toUpperCase() + ' IN 09'); return; }
+    if (kind === 'objectives') { openContracts(state.activeContractId); toast('ACTIVE OBJECTIVES — ' + CONTRACT.opId + ' · ' + CONTRACT.id); return; }
+  }
+
   function onRail(rail) {
     const sec = rail.dataset.section;
     if (state.screen === 'monitor' && mission && mission.phase !== 'resolved') {
@@ -6571,9 +6699,9 @@
     const actBtn = e.target.closest('[data-action]');
     if (actBtn) { onAction(actBtn.dataset.action); return; }
     const qb = e.target.closest('.dq-btn');
-    if (qb) { toast(qb.dataset.tip ? qb.dataset.tip.toUpperCase() + ' — QUEUED' : 'QUICK ACTION QUEUED'); return; }
+    if (qb) { onQuickAction(qb.dataset.quick); return; }
     const tb = e.target.closest('.tool-btn');
-    if (tb) { toast((tb.dataset.tip || 'TOOL').toUpperCase() + ' — STANDBY'); return; }
+    if (tb) { onToolAction(tb.dataset.tool); return; }
     const ni = e.target.closest('.note-item');
     if (ni) { const t = ni.querySelector('.note-txt'); toast('NOTIFICATION — ' + (t ? t.textContent.toUpperCase() : '')); return; }
   });
@@ -6615,6 +6743,7 @@
   let lastSavedAt = null;
   let persistReady = false;
   let resetArmed = false;
+  let saveIssue = null;   /* L4 — 'corrupt' | 'version' when the stored save could not be loaded */
 
   function isPlainObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function cloneJson(v) { return JSON.parse(JSON.stringify(v)); }
@@ -6665,6 +6794,7 @@
       window.localStorage.setItem(SAVE_KEY, full);
       lastSavedCore = core;
       lastSavedAt = new Date();
+      if (saveIssue) saveIssue = null;
       if (saveMenuIsOpen()) paintSaveMenu();
       return true;
     } catch (err) { return false; }
@@ -6680,8 +6810,8 @@
     try { raw = window.localStorage.getItem(SAVE_KEY); } catch (err) { return null; }
     if (!raw) return null;
     let data = null;
-    try { data = JSON.parse(raw); } catch (err) { return null; }
-    if (!isPlainObj(data) || data.v !== SAVE_VERSION || !isPlainObj(data.state)) return null;
+    try { data = JSON.parse(raw); } catch (err) { return { issue: 'corrupt' }; }
+    if (!isPlainObj(data) || data.v !== SAVE_VERSION || !isPlainObj(data.state)) return { issue: 'version' };
     try {
       const merged = mergeSaved(JSON.parse(INITIAL_STATE_JSON), data.state);
       Object.keys(state).forEach(function (k) { delete state[k]; });
@@ -6699,8 +6829,8 @@
       const tab = PREP_TABS.indexOf(data.prepTab) >= 0 ? data.prepTab : 'team';
       state.screen = screen;
       if (data.savedAt) { const d = new Date(data.savedAt); if (!isNaN(d.getTime())) lastSavedAt = d; }
-      return { screen: screen, prepTab: tab };
-    } catch (err) { return null; }
+      return { screen: screen, prepTab: tab, issue: null };
+    } catch (err) { return { issue: 'corrupt' }; }
   }
 
   function applyBootScreen(screen, tab) {
@@ -6726,6 +6856,7 @@
   function resetSave() {
     try { window.localStorage.removeItem(SAVE_KEY); } catch (err) {}
     clearMonitorFlag();
+    saveIssue = null;
     Object.keys(state).forEach(function (k) { delete state[k]; });
     Object.assign(state, JSON.parse(INITIAL_STATE_JSON));
     state.screen = 'hq';
@@ -6752,12 +6883,16 @@
   /* ── system settings · save data popover ─────────────────── */
   function saveMenuEl() { return $('#saveMenu'); }
   function saveMenuIsOpen() { const m = saveMenuEl(); return !!(m && m.classList.contains('is-open')); }
+  function setSaveIssue(issue) { saveIssue = issue || null; paintSaveMenu(); }
   function paintSaveMenu() {
     const el = $('#saveLast');
     if (el) {
-      if (lastSavedAt) {
+      if (lastSavedAt && !saveIssue) {
         const d = lastSavedAt;
-        el.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+        /* L4 — LAST SAVE carries the date as well as the time */
+        el.textContent = pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+      } else if (saveIssue) {
+        el.textContent = saveIssue === 'version' ? 'MISMATCH · NOT LOADED' : 'CORRUPT · NOT LOADED';
       } else {
         let stored = null;
         try { stored = window.localStorage.getItem(SAVE_KEY); } catch (err) { stored = null; }
@@ -6869,11 +7004,18 @@
   initContractBoard();
   const restoredSave = loadSave();
   const monitorRecovery = recoverInterruptedMonitor();
-  if (restoredSave) { applyBootScreen(restoredSave.screen, restoredSave.prepTab); paintTopbar(); paintHQ(); paintContractsBadge(); }
+  if (restoredSave && !restoredSave.issue) { applyBootScreen(restoredSave.screen, restoredSave.prepTab); paintTopbar(); paintHQ(); paintContractsBadge(); }
   else { paintTopbar(); paintHQ(); paintContractsBadge(); }
   lastSavedCore = JSON.stringify(buildSnapshot());
   persistReady = true;
   paintSaveMenu();
+  /* L4 — a corrupt or version-mismatched save falls back to defaults, but never silently */
+  if (restoredSave && restoredSave.issue) {
+    setSaveIssue(restoredSave.issue);
+    toast(restoredSave.issue === 'version'
+      ? 'SAVE VERSION MISMATCH — STARTED FROM DEFAULT PROGRESS · OLD SAVE NOT LOADED'
+      : 'SAVE DATA CORRUPT — STARTED FROM DEFAULT PROGRESS · RESET SAVE TO CLEAR IT');
+  }
   if (monitorRecovery && monitorRecovery.refunded > 0) {
     toast('OPERATION CANCELLED — reload during 04 MONITOR · ' + fmtM(monitorRecovery.refunded) + ' REFUNDED');
     checkAndSave();
@@ -6906,6 +7048,9 @@
     openMultiplayer, paintMultiplayer, setMpSection, setMpCtxTab, mpLeaderboard, mpOurRank, mpCoopStatus, mpOrderStatus, mpBuyShared, mpJoinOrder, mpJoinCoop, mpPlaceBid, mpPing, mpMessage, mpTrackEvent, mpLotBids, mpOpenContract,
     MP_COMPANIES, MP_MARKET, MP_JOINT_ORDERS, MP_COOP, MP_LOTS, MP_SYNDICATES, MP_EVENTS, MP_FEED_SEED,
     SAVE_KEY, MONITOR_FLAG_KEY, saveNow: checkAndSave, resetSave, toggleSaveMenu, closeSaveMenu, readMonitorFlag,
-    lastOpNet, activeOpsCount
+    lastOpNet, activeOpsCount,
+    /* C bundle (M1–M5, L1–L7) helpers exposed for verification */
+    mpResaleCeiling, contractReplayCount, contractCompletedCount, contractMapArt, CONTRACT_MAP_ART,
+    SCREEN_TITLES, inFlightOperation, onToolAction, onQuickAction, paintHQMap
   };
 })();
