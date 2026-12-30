@@ -4485,8 +4485,8 @@ body::before{
 
 /* ═══════════════════════════════════════════════════════════════
    L2 follow-up — layouts for the raised (min 9px) labels at ≥1361px.
-   The ≤1360 / ≤780 (1280×720) dense breakpoints keep their original
-   micro sizes: see the section note in the report.
+   The ≤1360 / ≤780 (1280×720) compact breakpoints are lifted to the same
+   9px floor and reflowed in the "1280 COMPACT" section at the end of this file.
    ═══════════════════════════════════════════════════════════════ */
 @media (min-width:1361px) and (max-width:1500px){
   /* 06 PERSONNEL */
@@ -4520,3 +4520,340 @@ body::before{
   .ar-srv-row{grid-template-columns:24px minmax(0,1fr) 46px 52px}
   .ar-lore-item .lc{width:36px}
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   1280 COMPACT · 9px TEXT FLOOR + REFLOW (<=1360 wide or <=780 high) — BEGIN
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width:1360px), (max-height:780px){
+  .map-hud{font-size:9px} /* 8 */
+  .feed-item .fi-k{font-size:9px} /* 8 */
+  .rb>span{font-size:9px} /* 8 */
+  .gc-cls{font-size:9px} /* 7.5 */
+  .gc-chips i{font-size:9px} /* 8 */
+  .rc-mod{font-size:9px} /* 8 */
+  .ps-item span{font-size:9px} /* 8.5 */
+  .hud-k{font-size:9px} /* 8 */
+  .hud-loot small{font-size:9px} /* 8 */
+  .feed-next{font-size:9px} /* 8 */
+  .cpb-sub{font-size:9px} /* 8.5 */
+  .map-legend{font-size:9px} /* 8 */
+  .deb-outcome-sub{font-size:9px} /* 7.5 */
+  .deb-meta-row span{font-size:9px} /* 8 */
+  .aar-stat span{font-size:9px} /* 8 */
+  .so-hp .mono{font-size:9px} /* 8.5 */
+  .deb-log li .dl-k{font-size:9px} /* 7.5 */
+  .feed-head .mono{font-size:9px} /* 8 */
+  .hero-code{font-size:9px} /* 7 */
+  .hkv dt{font-size:9px} /* 6.5 */
+  .hg-row span{font-size:9px} /* 8 */
+  .hg-row em{font-size:9px} /* 8 */
+  .per-state{font-size:9px} /* 8.5 */
+  .hero-loadmet{font-size:9px} /* 6 */
+  .hh-note{font-size:9px} /* 6 */
+  .per-ph .head-meta{font-size:9px} /* 7 */
+  .sk-lbl{font-size:9px} /* 8 */
+  .sk-d{font-size:9px} /* 7 */
+  .trait-chip{font-size:9px} /* 7.5 */
+  .trait-detail{font-size:9px} /* 8 */
+  .trait-detail b{font-size:9px} /* 8 */
+  .cond-row>span:first-child{font-size:9px} /* 7.5 */
+  .cond-val{font-size:9px} /* 7 */
+  .cond-btn{font-size:9px} /* 8.5 */
+  .eq-slot{font-size:9px} /* 6 */
+  .eq-name{font-size:9px} /* 8 */
+  .eq-sub{font-size:9px} /* 5.5 */
+  .edr-h{font-size:9px} /* 6 */
+  .edr-l{font-size:9px} /* 7 */
+  .edr-v{font-size:9px} /* 8 */
+  .ed-body small{font-size:9px} /* 6 */
+  .ed-eff{font-size:9px} /* 6.5 */
+  .ed-mark{font-size:9px} /* 6 */
+  .ed-none{font-size:9px} /* 7.5 */
+  .tp-meta span{font-size:9px} /* 5.5 */
+  .train-info{font-size:9px} /* 6.5 */
+  .train-btn{font-size:9px} /* 8 */
+  .sr-top b,.sr-title{font-size:9px} /* 8 */
+  .sr-out{font-size:9px} /* 6 */
+  .sr-sub{font-size:9px} /* 5.5 */
+  .pco-st{font-size:9px} /* 7.5 */
+  .pfb-sub{font-size:9px} /* 7 */
+  .pfb-live{font-size:9px} /* 7 */
+  .roster.is-many .rb em{font-size:9px} /* 8 */
+  .roster.is-many .roster-pick small{font-size:9px} /* 7.5 */
+  .cb-sel>span{font-size:9px} /* 7 */
+  .cb-sel select{font-size:9px} /* 8.5 */
+  .cb-req-chip{font-size:9px} /* 8.5 */
+  .cb-map-legend{font-size:9px} /* 7 */
+  .cb-map .map-hud.tl{font-size:9px} /* 7 */
+  .cb-ms-row em{font-size:9px} /* 8 */
+  .inv-cat{font-size:9px} /* 8.5 */
+  .iv-class,.iv-cls{font-size:9px} /* 8 */
+  .iv-mk{font-size:9px} /* 7 */
+  .inv-hero-chips .inv-chip{font-size:9px} /* 8.5 */
+  .inv-upg-btn{font-size:9px} /* 8.5 */
+  .mkt-fac{font-size:9px} /* 8 */
+  .mkt-type{font-size:9px} /* 8 */
+  .mr-nm small{font-size:9px} /* 8.5 */
+  .mr-tag{font-size:9px} /* 7.5 */
+  .mr-stock small{font-size:9px} /* 7 */
+  .mkt-delta{font-size:9px} /* 7 */
+  .mkt-hold{font-size:9px} /* 7 */
+  .iv-meta{font-size:9px} /* 7.5 */
+  .inv-sec-head em{font-size:9px} /* 7 */
+  .inv-stat .is-l{font-size:9px} /* 8.5 */
+  .inv-mod .inv-btn{font-size:9px} /* 8.5 */
+  .inv-mod-on{font-size:9px} /* 8.5 */
+  .inv-act-note{font-size:9px} /* 7.5 */
+  .inv-craft-btn,.inv-set-btn{font-size:9px} /* 8.5 */
+  .is-main small{font-size:9px} /* 8.5 */
+  .inv-set-on{font-size:9px} /* 8.5 */
+  .inv-set-save-btn{font-size:9px} /* 8 */
+  .mkt-thead{font-size:9px} /* 8.5 */
+  .mkt-stats span{font-size:9px} /* 8 */
+  .mkt-total-row b{font-size:9px} /* 8.5 */
+  .mkt-chart-head em{font-size:9px} /* 7.5 */
+  .ir-code{font-size:9px} /* 8 */
+  .ir-main small{font-size:9px} /* 6.5 */
+  .ir-state{font-size:9px} /* 6 */
+  .intel-lh .inv-lh-count{font-size:9px} /* 7.5 */
+  .ilf-row{font-size:9px} /* 7 */
+  .irp-main small{font-size:9px} /* 6.5 */
+  .irp-tag{font-size:9px} /* 6.5 */
+  .irp-d-head span{font-size:9px} /* 6.5 */
+  .irp-d-empty{font-size:9px} /* 7 */
+  .intel-d-code{font-size:9px} /* 7 */
+  .intel-thumb-tag{font-size:9px} /* 6.5 */
+  .intel-thumb-st{font-size:9px} /* 6.5 */
+  .intel-block-head span{font-size:9px} /* 8.5 */
+  .intel-block-head em{font-size:9px} /* 6 */
+  .intel-threat-foot{font-size:9px} /* 6 */
+  .if-name{font-size:9px} /* 8.5 */
+  .if-rep{font-size:9px} /* 7 */
+  .intel-locked.sm{font-size:9px} /* 8.5 */
+  .ic-code{font-size:9px} /* 6.5 */
+  .ic-main small{font-size:9px} /* 6 */
+  .ic-st{font-size:9px} /* 6 */
+  .intel-btn{font-size:9px} /* 8 */
+  .intel-done-tag{font-size:9px} /* 7.5 */
+  .co-nav-item .co-n{font-size:9px} /* 7 */
+  .cnf-row{font-size:9px} /* 7 */
+  .cnf-row b{font-size:9px} /* 7 */
+  .co-sec-head span{font-size:9px} /* 7 */
+  .co-sec-head em{font-size:9px} /* 7 */
+  .co-hero-k{font-size:9px} /* 6.5 */
+  .co-hn-top span{font-size:9px} /* 6.5 */
+  .co-hn-top em{font-size:9px} /* 6.5 */
+  .co-kpi span{font-size:9px} /* 6 */
+  .co-kpi small{font-size:9px} /* 8 */
+  .co-sub-head em{font-size:9px} /* 7 */
+  .co-eff-row em{font-size:9px} /* 6.5 */
+  .co-led-main small{font-size:9px} /* 6.5 */
+  .co-led-amt{font-size:9px} /* 8 */
+  .co-card-nm small{font-size:9px} /* 7 */
+  .co-pips em{font-size:9px} /* 6.5 */
+  .co-fac-eff span,.co-res-fx span{font-size:9px} /* 6 */
+  .co-fac-next em{font-size:9px} /* 8 */
+  .co-fac-up{font-size:9px} /* 6.5 */
+  .co-btn{font-size:9px} /* 8.5 */
+  .co-max{font-size:9px} /* 8.5 */
+  .co-res-st{font-size:9px} /* 7 */
+  .co-res-req{font-size:9px} /* 6.5 */
+  .co-res-cost em{font-size:9px} /* 7 */
+  .co-rep-id b em{font-size:9px} /* 8.5 */
+  .co-rep-top b{font-size:9px} /* 7 */
+  .co-rep-fx b{font-size:9px} /* 8.5 */
+  .co-rep-fx small{font-size:9px} /* 6.5 */
+  .co-fin-kpi span{font-size:9px} /* 6.5 */
+  .co-ms-top em{font-size:9px} /* 7.5 */
+  .cfl-step i{font-size:9px} /* 6 */
+  .cfl-step b{font-size:9px} /* 8.5 */
+  .co-res-top small{font-size:9px} /* 6.5 */
+  .ar-chip{font-size:9px} /* 8 */
+  .ar-sort{font-size:9px} /* 7.5 */
+  .ar-row-main small{font-size:9px} /* 6 */
+  .ar-row-out{font-size:9px} /* 7 */
+  .ar-row-net{font-size:9px} /* 7.5 */
+  .ar-det-title small{font-size:9px} /* 6 */
+  .ar-det-sum{font-size:9px} /* 8.5 */
+  .ar-det-obj{font-size:9px} /* 6.5 */
+  .ar-det-obj .ic{font-size:9px} /* 7 */
+  .ar-fin-b span{font-size:9px} /* 5.5 */
+  .ar-fin-b b{font-size:9px} /* 8.5 */
+  .ar-sq-chip b{font-size:9px} /* 7.5 */
+  .ar-sq-chip small{font-size:9px} /* 5.5 */
+  .ar-det-loghead{font-size:9px} /* 8 */
+  .ar-det-loghead span{font-size:9px} /* 6 */
+  .ar-log-row .lt{font-size:9px} /* 6 */
+  .ar-log-row .lk{font-size:9px} /* 6.5 */
+  .ar-log-row .lx{font-size:9px} /* 8.5 */
+  .ar-rep-row small{font-size:9px} /* 8 */
+  .ar-lore-item .lc{font-size:9px} /* 5.5 */
+  .ar-lore-item b{font-size:9px} /* 8 */
+  .ar-kpi span{font-size:9px} /* 5.5 */
+  .ar-kpi small{font-size:9px} /* 7 */
+  .ar-chart-head b{font-size:9px} /* 8 */
+  .ar-chart-head em{font-size:9px} /* 6.5 */
+  .ar-fac-main small{font-size:9px} /* 7.5 */
+  .ar-fac-rep{font-size:9px} /* 8 */
+  .ar-srv-n{font-size:9px} /* 5.5 */
+  .ar-srv-n em{font-size:9px} /* 8 */
+  .ar-rep-stat span{font-size:9px} /* 5.5 */
+  .ar-note{font-size:9px} /* 8 */
+  .mp-row-main small{font-size:9px} /* 5.5 */
+  .mp-row-price{font-size:9px} /* 7.5 */
+  .mj-main small{font-size:9px} /* 5.5 */
+  .mj-fill{font-size:9px} /* 7 */
+  .mj-st{font-size:9px} /* 6.5 */
+  .mp-bhead b{font-size:9px} /* 8.5 */
+  .mp-bhead span{font-size:9px} /* 6 */
+  .mp-kicker{font-size:9px} /* 6 */
+  .mp-kv>span{font-size:9px} /* 5.5 */
+  .mp-btn{font-size:9px} /* 8 */
+  .mp-tag{font-size:9px} /* 6.5 */
+  .mp-slot-txt{font-size:9px} /* 6.5 */
+  .mc-sub{font-size:9px} /* 5.5 */
+  .mc-foot em{font-size:9px} /* 6 */
+  .mp-lb-main small{font-size:9px} /* 5.5 */
+  .mp-lb-pts{font-size:9px} /* 7.5 */
+  .mp-lot-main small{font-size:9px} /* 5.5 */
+  .mp-lot-side em{font-size:9px} /* 6.5 */
+  .mp-lot-side small{font-size:9px} /* 5 */
+  .mp-bid-row{font-size:9px} /* 6.5 */
+  .mp-syn-rel{font-size:9px} /* 6.5 */
+  .mp-ev-top em{font-size:9px} /* 6.5 */
+  .mp-ev-sub{font-size:9px} /* 5.5 */
+  .mp-feed-row .ft{font-size:9px} /* 6.5 */
+  .mp-feed-row .fa{font-size:9px} /* 8 */
+  .mp-feed-row .fk{font-size:9px} /* 6.5 */
+}
+
+/* ═══ REFLOW · 01–12 at 1280×720 — fit the 9px floor without clipping ═══ */
+@media (max-width:1360px), (max-height:780px){
+  /* 02 CONTRACTS */
+  .cb-sel>span,.cb-sel-wide>span{width:36px;letter-spacing:0}
+
+  /* 03 PREPARE */
+  .rb>span{width:38px;letter-spacing:.04em}
+
+  /* 06 PERSONNEL */
+  .trait-list{gap:2px}
+  .trait-chip{padding:0 2px;letter-spacing:0;gap:2px}
+  .per-upper{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+  .eq-name{padding:2px 2px 0;letter-spacing:0}
+  .tp-meta{flex-direction:column;gap:0}
+  .sr-title{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.12}
+  .sr-sub{flex-wrap:wrap;white-space:normal;row-gap:0}
+  .sr-note{overflow:visible;text-overflow:clip;white-space:normal}
+
+  /* 08 MARKET */
+  .mkt-qty-row{gap:4px}
+  .mkt-qty-lbl{letter-spacing:.05em}
+  .mkt-stepper button{width:18px}
+  .mkt-stepper b{width:22px}
+  .mkt-hold{letter-spacing:0}
+
+  /* 09 INTEL */
+  .intel-body{grid-template-columns:196px minmax(0,1fr) 228px}
+  .ir-main small{letter-spacing:0}
+  .ir-state{padding:0 2px;letter-spacing:.02em}
+
+  /* 10 COMPANY */
+  .co-rep-row{grid-template-columns:24px minmax(0,1.05fr) minmax(0,1fr) 96px}
+
+  /* 11 ARCHIVE */
+  .ar-row-main small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.12}
+  .ar-log-row{grid-template-columns:46px 42px minmax(0,1fr)}
+  .ar-kpi span{letter-spacing:0}
+  .ar-srv-row{grid-template-columns:20px minmax(0,1fr) 46px 46px}
+  .ar-lore-item .lc{width:36px}
+
+  /* 12 MULTIPLAYER */
+  .mp-fbar .pfb-l{gap:6px}
+  .mp-fbar .pfb-sub{letter-spacing:0}
+  .mp-lb-row{grid-template-columns:18px minmax(0,1fr) 54px}
+  .mp-row-main small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.12}
+  .mp-lot-main small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.12}
+  .mp-kicker{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
+}
+
+/* ═══ REFLOW · 06 trait chip padding + 11 LORE list width ═══ */
+@media (max-width:1360px), (max-height:780px){
+  .trait-chip{padding:0 1px}
+  .ar-lore{grid-template-columns:168px minmax(0,1fr)}
+  .ar-lore-item b{letter-spacing:.02em}
+}
+
+/* ═══ FIX · toast at ≤780 height: the legacy bottom offset stretched it to full height ═══ */
+@media (max-width:1360px), (max-height:780px){
+  .toast{bottom:auto}
+}
+
+/* ═══ 9px floor · wrap fallbacks so long dynamic labels never clip at 1440 / 1600 ═══ */
+@media (min-width:1361px){
+  .ar-row-main small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.12}
+  .dock-hint{font-size:9px;letter-spacing:0}
+}
+@media (min-width:1361px) and (max-width:1500px){
+  .dock-hint{padding-right:0;letter-spacing:-.01em}
+}
+
+/* ═══ REFLOW · 02 completed-contract card row (pay + time + COMPLETED chip) ═══ */
+@media (max-width:1360px), (max-height:780px){
+  .cb-card-r3{gap:4px}
+  .cb-card-r3 .cb-status{padding:0 3px;letter-spacing:.04em}
+  .cb-card-r3 .cb-time .ic{font-size:9px}
+}
+
+/* ═══ REFLOW · 06 PERSONNEL variants (other operatives, recruit hire box, training states) ═══ */
+@media (max-width:1360px), (max-height:780px){
+  /* equipment delta column: WEIGHT 10.1kg / CARRY +6 need 66px at 9px */
+  .equip-wrap{grid-template-columns:minmax(0,1fr) 72px}
+  .per-upper{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)}
+  /* trait chips: let the row wrap instead of squeezing chips into ellipsis */
+  .trait-list{flex-wrap:wrap;row-gap:2px}
+  .trait-chip{flex:0 0 auto}
+  /* recruit hire note wraps under the fee row */
+  .hh-note{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.1}
+  /* panel header: lighter title tracking so the right-hand meta (IN TRAINING · …) fits */
+  .per-ph h3{letter-spacing:.04em}
+  /* training foot: tighter button so the live training info fits on one line */
+  .train-body{padding:3px 4px 4px}
+  .train-foot{gap:3px}
+  .train-btn{letter-spacing:0;padding:0 4px}
+}
+
+/* ═══ REFLOW · 06 recruit hire box grew (wrapped note) → lift hero-foot; health action buttons ═══ */
+@media (max-width:1360px), (max-height:780px){
+  .hero-foot.has-hire{bottom:101px}
+  .cond-btn{padding:0 2px;letter-spacing:0}
+}
+
+/* ═══ REFLOW · 02 filter selects (REGION/RISK/SORT) text room; 08 price-trend header ═══ */
+@media (max-width:1360px), (max-height:780px){
+  .cb-body{grid-template-columns:250px minmax(0,1fr) 296px}
+  .mkt-chart-head{gap:4px}
+  .mkt-chart-head span{letter-spacing:.06em}
+  .mkt-chart-head em{letter-spacing:0}
+}
+
+/* ═══ REFLOW · 10 company hero block height; 09 available-contract row ═══ */
+@media (max-width:1360px), (max-height:780px){
+  .co-hero{height:94px}
+  .co-hero-info{gap:2px}
+  .co-hero-next{margin-top:0}
+  .intel-contract{grid-template-columns:46px minmax(0,1fr) auto}
+  .ic-main small{letter-spacing:0}
+}
+@media (max-width:1360px), (max-height:780px){
+  .ic-code{letter-spacing:0}
+  .intel-contract{grid-template-columns:50px minmax(0,1fr) auto}
+}
+
+/* ═══ REFLOW · 12 activity feed kind tag (DIPLOMACY) ═══ */
+@media (max-width:1360px), (max-height:780px){
+  .mp-feed-row{grid-template-columns:28px 54px 56px minmax(0,1fr)}
+  .mp-feed-row .fk{letter-spacing:0;padding:1px 3px}
+}
+/* ═══════════════════════════════════════════════════════════════
+   1280 COMPACT · 9px TEXT FLOOR + REFLOW — END
+   ═══════════════════════════════════════════════════════════════ */
