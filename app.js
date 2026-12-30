@@ -57,7 +57,7 @@
       objectiveItem: 'sealed container C-7', objectiveLoot: 'SEALED CONTAINER C-7', objectiveShort: 'C-7',
       exfilName: 'Helipad North', qrf: 'KTA QRF',
       basePay: 54800, baseRisk: 58, deployFee: 900, limitSec: 4324, lootBase: 9200,
-      thumb: 'assets/port_karsk_thumb.png', issuer: 'kta',
+      thumb: 'assets/port_karsk_thumb.webp', issuer: 'kta',
       brief: 'A sealed container sits in shed 4-B of the Port Karsk container yard at the centre of a three-way ownership dispute. KTA wants it off the quay before the morning shift — quietly.',
       handler: 'Night crew on the quay. Keep it quiet — Port Authority rotates its patrol at 02:00 and the dock mouth goes blind for three minutes.',
       requirements: ['2+ OPERATIVES', 'BREACH CHARGE ADVISED', 'EXFIL BEFORE 04:00'],
@@ -99,7 +99,7 @@
       objectiveItem: 'SML priority crate', objectiveLoot: 'SML PRIORITY CRATE', objectiveShort: 'CRATE',
       exfilName: 'East Viaduct', qrf: 'KCDL QRF',
       basePay: 46000, baseRisk: 49, deployFee: 800, limitSec: 3480, lootBase: 7800,
-      thumb: 'assets/thumb_iron_mile.png', issuer: 'sml',
+      thumb: 'assets/thumb_iron_mile.webp', issuer: 'sml',
       brief: 'A sealed SML priority crate has been sitting in a dead freight wagon at the Wagon Graveyard since the LATTICE outage. Two parties have filed claims; SML wants the crate in its own hands before KCDL impounds the line.',
       handler: 'The yard lights are still on a timer. A KCDL toll post watches the west fence — they log every truck but nobody walks the sidings after midnight.',
       requirements: ['2+ OPERATIVES', 'CARRY GEAR ADVISED', 'AVOID KCDL TOLL POST'],
@@ -141,7 +141,7 @@
       objectiveItem: 'field triage log', objectiveLoot: 'CLINIC NINE TRIAGE LOG', objectiveShort: 'TRIAGE LOG',
       exfilName: 'South Canal', qrf: 'KCDL QRF',
       basePay: 39500, baseRisk: 41, deployFee: 700, limitSec: 3900, lootBase: 6400,
-      thumb: 'assets/thumb_low_district.png', issuer: 'oram',
+      thumb: 'assets/thumb_low_district.webp', issuer: 'oram',
       brief: 'An ORAM medical team went silent inside Clinic Nine four days ago. Recover their field triage log and confirm whether anyone is still alive — then bring them out through South Canal.',
       handler: 'Water is thigh-deep on Flood Street. KCDL checkpoints hold the dry corners and they know the ORAM medics by name — tell them you are there to help.',
       requirements: ['2+ OPERATIVES', 'MEDICAL GEAR ADVISED', 'SOFT CONTACT PREFERRED'],
@@ -183,7 +183,7 @@
       objectiveItem: 'unauthorised signal log', objectiveLoot: 'SIGNAL INTERCEPT LOG', objectiveShort: 'SIGNAL LOG',
       exfilName: 'Ridge Extraction', qrf: 'VSG QRF',
       basePay: 63200, baseRisk: 67, deployFee: 1100, limitSec: 3180, lootBase: 10500,
-      thumb: 'assets/thumb_north_relay.png', issuer: 'greyhook',
+      thumb: 'assets/thumb_north_relay.webp', issuer: 'greyhook',
       brief: 'For forty-three minutes during the LATTICE outage someone ran a second signal route through North Relay. The log that proves it still sits on Repeater Alpha. Greyhook will pay in advance for the raw copy.',
       handler: 'The service road is watched from the relay bunker. Red beacons are your clock — the watcher changes shift when the tower light cycles twice.',
       requirements: ['3 OPERATIVES ADVISED', 'TECH / RECON GEAR', 'ZERO SKYLINE EXPOSURE'],
@@ -225,7 +225,7 @@
       objectiveItem: 'sealed document case', objectiveLoot: 'SEALED DOCUMENT CASE', objectiveShort: 'DOC CASE',
       exfilName: 'West Service Gate', qrf: 'VSG QRF',
       basePay: 88400, baseRisk: 81, deployFee: 1500, limitSec: 4200, lootBase: 14800,
-      thumb: 'assets/thumb_red_basin.png', issuer: 'vsg',
+      thumb: 'assets/thumb_red_basin.webp', issuer: 'vsg',
       brief: 'VSG has an inside line on a sealed document case locked in the Corporate Vault beneath the Red Basin refinery. They cannot be seen entering the plant themselves — BLACKLINE can.',
       handler: 'Vault B is covered by camera with no blind angle. The guard patrol loops every seven minutes; the refinery flare test blacks out the monitors when it fires.',
       requirements: ['3+ OPERATIVES', 'JAMMER / DRONE ADVISED', 'ARMOR ADVISED · EXTREME RISK'],
@@ -267,7 +267,7 @@
       objectiveItem: 'customs ledger copy', objectiveLoot: 'CUSTOMS LEDGER COPY', objectiveShort: 'LEDGER',
       exfilName: 'Breakwater', qrf: 'KTA QRF',
       basePay: 35800, baseRisk: 26, deployFee: 600, limitSec: 2700, lootBase: 5200,
-      thumb: 'assets/thumb_bonded_warehouse.png', issuer: 'kcdl',
+      thumb: 'assets/thumb_bonded_warehouse.webp', issuer: 'kcdl',
       brief: 'KCDL claims KTA has been quietly rewriting seizure records in the Bonded Warehouse archive. A single ledger copy would prove it — and KCDL has scraped together the fee to get one.',
       handler: 'The archive floor is staffed by one night clerk and a camera pointed at the wrong door. Keep it clean and walk out with the ledger — no shots, no sirens.',
       requirements: ['1+ OPERATIVE', 'STEALTH GEAR ADVISED', 'LOW PROFILE · QUIET EXFIL'],
@@ -361,34 +361,34 @@
 
   const GEAR = {
     weapons: [
-      { id: 'carbine', name: 'MK-18 CARBINE', cls: 'ASSAULT RIFLE', img: 'assets/gear_weapon_carbine.png', weight: 3.2, power: 2, stealth: 0, cost: 0, skill: { combat: 6, carry: -2 }, desc: 'Balanced 5.56 carbine. Reliable in every breach.' },
-      { id: 'smg', name: 'VECTOR-9 SMG', cls: 'SUPPRESSED SMG', img: 'assets/gear_weapon_smg.png', weight: 2.3, power: 1, stealth: 2, cost: 0, skill: { combat: 3, stealth: 2, carry: -1 }, desc: 'Quiet, compact. Favours stealth insertion.' },
-      { id: 'dmr', name: 'LONGSHOT DMR', cls: 'MARKSMAN RIFLE', img: 'assets/gear_weapon_dmr.png', weight: 4.4, power: 4, stealth: -1, cost: 450, skill: { combat: 10, stealth: -1, recon: 2, carry: -4 }, desc: 'Long-range overwatch. Heavy and loud.' }
+      { id: 'carbine', name: 'MK-18 CARBINE', cls: 'ASSAULT RIFLE', img: 'assets/gear_weapon_carbine.webp', weight: 3.2, power: 2, stealth: 0, cost: 0, skill: { combat: 6, carry: -2 }, desc: 'Balanced 5.56 carbine. Reliable in every breach.' },
+      { id: 'smg', name: 'VECTOR-9 SMG', cls: 'SUPPRESSED SMG', img: 'assets/gear_weapon_smg.webp', weight: 2.3, power: 1, stealth: 2, cost: 0, skill: { combat: 3, stealth: 2, carry: -1 }, desc: 'Quiet, compact. Favours stealth insertion.' },
+      { id: 'dmr', name: 'LONGSHOT DMR', cls: 'MARKSMAN RIFLE', img: 'assets/gear_weapon_dmr.webp', weight: 4.4, power: 4, stealth: -1, cost: 450, skill: { combat: 10, stealth: -1, recon: 2, carry: -4 }, desc: 'Long-range overwatch. Heavy and loud.' }
     ],
     armors: [
-      { id: 'liner', name: 'GHOST LINER', cls: 'LIGHT ARMOR', img: 'assets/gear_armor_light.png', weight: 1.8, protection: 2, stealth: 2, cost: 0, skill: { stealth: 2, carry: 2 }, desc: 'Low-profile liner. Movement stays silent.' },
-      { id: 'plate', name: 'SENTINEL PLATE', cls: 'MEDIUM ARMOR', img: 'assets/gear_armor_plate.png', weight: 3.6, protection: 5, stealth: 0, cost: 600, skill: { carry: -1 }, desc: 'Standard plate carrier. Solid protection.' },
-      { id: 'bulwark', name: 'BULWARK RIG', cls: 'HEAVY ARMOR', img: 'assets/gear_armor_heavy.png', weight: 6.1, protection: 8, stealth: -2, cost: 1100, skill: { stealth: -2, carry: -4 }, desc: 'Full exo-rig. Heavy, absorbs hits.' }
+      { id: 'liner', name: 'GHOST LINER', cls: 'LIGHT ARMOR', img: 'assets/gear_armor_light.webp', weight: 1.8, protection: 2, stealth: 2, cost: 0, skill: { stealth: 2, carry: 2 }, desc: 'Low-profile liner. Movement stays silent.' },
+      { id: 'plate', name: 'SENTINEL PLATE', cls: 'MEDIUM ARMOR', img: 'assets/gear_armor_plate.webp', weight: 3.6, protection: 5, stealth: 0, cost: 600, skill: { carry: -1 }, desc: 'Standard plate carrier. Solid protection.' },
+      { id: 'bulwark', name: 'BULWARK RIG', cls: 'HEAVY ARMOR', img: 'assets/gear_armor_heavy.webp', weight: 6.1, protection: 8, stealth: -2, cost: 1100, skill: { stealth: -2, carry: -4 }, desc: 'Full exo-rig. Heavy, absorbs hits.' }
     ],
     utilities: [
-      { id: 'medkit', name: 'TRAUMA MEDKIT', cls: 'UTILITY', img: 'assets/gear_util_medkit.png', weight: 0.8, cost: 250, skill: { medical: 2 }, desc: 'Unlocks USE MEDKIT in the field (+40 HP, 1 charge).' },
-      { id: 'breach', name: 'BREACH CHARGE', cls: 'UTILITY', img: 'assets/gear_util_breach.png', weight: 0.6, cost: 300, skill: { tech: 1, combat: 2 }, desc: 'Forces container C-7 even if retrieval is contested.' },
-      { id: 'jammer', name: 'SIGNAL JAMMER', cls: 'UTILITY', img: 'assets/gear_util_jammer.png', weight: 0.9, cost: 350, skill: { stealth: 3, tech: 1 }, desc: 'Blocks CCTV and patrol radios. +3 stealth, −3 risk.' },
-      { id: 'drone', name: 'RECON DRONE', cls: 'UTILITY', img: 'assets/gear_util_drone.png', weight: 1.1, cost: 400, skill: { recon: 4, tech: 1 }, desc: 'Pre-marks contacts. −5 risk, extra loot chance.' }
+      { id: 'medkit', name: 'TRAUMA MEDKIT', cls: 'UTILITY', img: 'assets/gear_util_medkit.webp', weight: 0.8, cost: 250, skill: { medical: 2 }, desc: 'Unlocks USE MEDKIT in the field (+40 HP, 1 charge).' },
+      { id: 'breach', name: 'BREACH CHARGE', cls: 'UTILITY', img: 'assets/gear_util_breach.webp', weight: 0.6, cost: 300, skill: { tech: 1, combat: 2 }, desc: 'Forces container C-7 even if retrieval is contested.' },
+      { id: 'jammer', name: 'SIGNAL JAMMER', cls: 'UTILITY', img: 'assets/gear_util_jammer.webp', weight: 0.9, cost: 350, skill: { stealth: 3, tech: 1 }, desc: 'Blocks CCTV and patrol radios. +3 stealth, −3 risk.' },
+      { id: 'drone', name: 'RECON DRONE', cls: 'UTILITY', img: 'assets/gear_util_drone.webp', weight: 1.1, cost: 400, skill: { recon: 4, tech: 1 }, desc: 'Pre-marks contacts. −5 risk, extra loot chance.' }
     ],
     sidearms: [
-      { id: 'p9', name: 'P-9 SIDEARM', cls: '9MM PISTOL', img: 'assets/gear_sidearm_p9.png', weight: 0.9, cost: 0, skill: { combat: 2 }, desc: 'Suppressed 9mm sidearm — quiet backup.' },
-      { id: 'raptor', name: 'RAPTOR .44', cls: 'HEAVY REVOLVER', img: 'assets/gear_sidearm_raptor.png', weight: 1.4, cost: 300, skill: { combat: 4, stealth: -1 }, desc: 'Heavy stopping power at close range.' }
+      { id: 'p9', name: 'P-9 SIDEARM', cls: '9MM PISTOL', img: 'assets/gear_sidearm_p9.webp', weight: 0.9, cost: 0, skill: { combat: 2 }, desc: 'Suppressed 9mm sidearm — quiet backup.' },
+      { id: 'raptor', name: 'RAPTOR .44', cls: 'HEAVY REVOLVER', img: 'assets/gear_sidearm_raptor.webp', weight: 1.4, cost: 300, skill: { combat: 4, stealth: -1 }, desc: 'Heavy stopping power at close range.' }
     ],
     rigs: [
-      { id: 'assault', name: 'ASSAULT RIG', cls: 'MAG CARRIER', img: 'assets/gear_rig_assault.png', weight: 1.1, prot: 1, cost: 0, skill: { carry: 4, combat: 1 }, desc: 'Six-mag chest rig with radio pouch.' },
-      { id: 'med', name: 'MED RIG', cls: 'TRAUMA RIG', img: 'assets/gear_rig_med.png', weight: 1.0, prot: 0, cost: 350, skill: { medical: 5, carry: 2 }, desc: 'Trauma kit and tourniquets on the chest line.' }
+      { id: 'assault', name: 'ASSAULT RIG', cls: 'MAG CARRIER', img: 'assets/gear_rig_assault.webp', weight: 1.1, prot: 1, cost: 0, skill: { carry: 4, combat: 1 }, desc: 'Six-mag chest rig with radio pouch.' },
+      { id: 'med', name: 'MED RIG', cls: 'TRAUMA RIG', img: 'assets/gear_rig_med.webp', weight: 1.0, prot: 0, cost: 350, skill: { medical: 5, carry: 2 }, desc: 'Trauma kit and tourniquets on the chest line.' }
     ],
     optics: [
-      { id: 'nvg', name: 'NVG-7 OPTICS', cls: 'NIGHT VISION', img: 'assets/gear_optics_nvg.png', weight: 0.5, cost: 0, skill: { recon: 4, stealth: 1 }, desc: 'Dual-tube night vision for dark lanes.' },
-      { id: 'mono', name: 'RECON MONOCLE', cls: 'THERMAL SCOPE', img: 'assets/gear_optics_mono.png', weight: 0.4, cost: 250, skill: { recon: 3, combat: 2 }, desc: 'Thermal monocular for spotting contacts.' }
+      { id: 'nvg', name: 'NVG-7 OPTICS', cls: 'NIGHT VISION', img: 'assets/gear_optics_nvg.webp', weight: 0.5, cost: 0, skill: { recon: 4, stealth: 1 }, desc: 'Dual-tube night vision for dark lanes.' },
+      { id: 'mono', name: 'RECON MONOCLE', cls: 'THERMAL SCOPE', img: 'assets/gear_optics_mono.webp', weight: 0.4, cost: 250, skill: { recon: 3, combat: 2 }, desc: 'Thermal monocular for spotting contacts.' }
     ],
-    insurance: { id: 'insurance', name: 'EXTRACTION INSURANCE', cls: 'COVER', img: 'assets/gear_insurance.png', cost: 1200, desc: 'Covers 65% medical costs · $10k if exfil fails.' }
+    insurance: { id: 'insurance', name: 'EXTRACTION INSURANCE', cls: 'COVER', img: 'assets/gear_insurance.webp', cost: 1200, desc: 'Covers 65% medical costs · $10k if exfil fails.' }
   };
 
   const EQUIP_SLOTS = [
@@ -430,7 +430,7 @@
 
   const OPERATIVES_INIT = [
     { id: 'latch', name: 'V. LATCH', callsign: 'LATCH', realName: 'Viktor "Latch" Dane', code: 'SIG-001', role: 'Team Lead · Assault', roleKey: 'assault',
-      img: 'assets/op_latch.png', power: 3, stealth: 0, hp: 100, maxHp: 100, fatigue: 22, morale: 88, status: 'In Operation', stCls: 'st-green',
+      img: 'assets/op_latch.webp', power: 3, stealth: 0, hp: 100, maxHp: 100, fatigue: 22, morale: 88, status: 'In Operation', stCls: 'st-green',
       tier: 'TIER II · VETERAN', tierNum: 2, rank: 'RANK III', wage: 800, fee: 0, hired: true, preferred: 'AGGRESSIVE · BREACH LEAD', training: null,
       trait: 'Commands the line · −2 risk when attached',
       skills: { stealth: 38, recon: 44, combat: 84, carry: 76, tech: 34, medical: 28 },
@@ -445,7 +445,7 @@
         seedRecord('DAY 19', 'OP-108', 'IRON MILE · CARGO RECOVERY', 'PARTIAL', 100, 86, 'Covered withdrawal under fire')
       ] },
     { id: 'silen', name: 'N. SOLEN', callsign: 'SOLEN', realName: 'Nika "Thread" Solen', code: 'SIG-002', role: 'Recon · Marksman', roleKey: 'recon',
-      img: 'assets/op_silen.png', power: 2, stealth: 2, hp: 64, maxHp: 100, fatigue: 48, morale: 66, status: 'Resting', stCls: 'st-cyan',
+      img: 'assets/op_silen.webp', power: 2, stealth: 2, hp: 64, maxHp: 100, fatigue: 48, morale: 66, status: 'Resting', stCls: 'st-cyan',
       tier: 'TIER II · SCOUT', tierNum: 2, rank: 'RANK II', wage: 700, fee: 0, hired: true, preferred: 'STEALTH · OVERWATCH', training: null,
       trait: 'Recon optics · +2 stealth, −2 risk',
       skills: { stealth: 82, recon: 88, combat: 54, carry: 46, tech: 50, medical: 26 },
@@ -460,7 +460,7 @@
         seedRecord('DAY 18', 'OP-105', 'PORT KARSK · ROUTE RECON', 'SUCCESS', 100, 100, 'Mapped the dock blind spot')
       ] },
     { id: 'rami', name: 'O. RAMI', callsign: 'RAMI', realName: 'Omar "Patch" Rami', code: 'SIG-003', role: 'Heavy · Demolitions', roleKey: 'heavy',
-      img: 'assets/op_rami.png', power: 3, stealth: -1, hp: 38, maxHp: 100, fatigue: 71, morale: 52, status: 'Injured', stCls: 'st-red',
+      img: 'assets/op_rami.webp', power: 3, stealth: -1, hp: 38, maxHp: 100, fatigue: 71, morale: 52, status: 'Injured', stCls: 'st-red',
       tier: 'TIER II · DEMOLITIONS', tierNum: 2, rank: 'RANK III', wage: 750, fee: 0, hired: true, preferred: 'BALANCED · BREACH SUPPORT', training: null,
       trait: 'Wounded · +10 risk until recovered',
       skills: { stealth: 24, recon: 32, combat: 78, carry: 88, tech: 66, medical: 24 },
@@ -473,7 +473,7 @@
         seedRecord('DAY 22', 'OP-113', 'PORT KARSK · BREACH SUPPORT', 'PARTIAL', 100, 38, 'Wounded in the yard firefight')
       ] },
     { id: 'min', name: 'H. MIN', callsign: 'MIN', realName: 'Hana "Gauge" Min', code: 'SIG-004', role: 'Medic · Technical', roleKey: 'medic',
-      img: 'assets/op_min.png', power: 1, stealth: 0, hp: 100, maxHp: 100, fatigue: 12, morale: 92, status: 'Healthy', stCls: 'st-green',
+      img: 'assets/op_min.webp', power: 1, stealth: 0, hp: 100, maxHp: 100, fatigue: 12, morale: 92, status: 'Healthy', stCls: 'st-green',
       tier: 'TIER II · FIELD MEDIC', tierNum: 2, rank: 'RANK II', wage: 700, fee: 0, hired: true, preferred: 'BALANCED · MEDICAL', training: null,
       trait: 'Field medic · −2 risk, injuries −20%',
       skills: { stealth: 38, recon: 50, combat: 48, carry: 44, tech: 76, medical: 84 },
@@ -488,7 +488,7 @@
         seedRecord('DAY 17', 'OP-103', 'LOW DISTRICT · CLINIC ESCORT', 'SUCCESS', 100, 100, 'No casualties')
       ] },
     { id: 'anvil', name: 'D. OKAFOR', callsign: 'ANVIL', realName: 'Dax "Anvil" Okafor', code: 'CND-001', role: 'Heavy Breacher · Assault', roleKey: 'heavy',
-      img: 'assets/op_anvil.png', power: 3, stealth: -1, hp: 100, maxHp: 100, fatigue: 14, morale: 80, status: 'Recruitable', stCls: 'st-cyan',
+      img: 'assets/op_anvil.webp', power: 3, stealth: -1, hp: 100, maxHp: 100, fatigue: 14, morale: 80, status: 'Recruitable', stCls: 'st-cyan',
       tier: 'TIER I · BREACHER', tierNum: 1, rank: 'RANK II', wage: 750, fee: 22000, hired: false, preferred: 'AGGRESSIVE · BREACH', training: null,
       trait: 'Heavy breacher · +8 combat on breach',
       skills: { stealth: 22, recon: 30, combat: 82, carry: 90, tech: 34, medical: 22 },
@@ -499,7 +499,7 @@
       ],
       record: [] },
     { id: 'loom', name: 'P. VARGA', callsign: 'LOOM', realName: 'Priya "Loom" Varga', code: 'CND-002', role: 'Tech Scout · Recon', roleKey: 'tech',
-      img: 'assets/op_loom.png', power: 1, stealth: 3, hp: 100, maxHp: 100, fatigue: 10, morale: 84, status: 'Recruitable', stCls: 'st-cyan',
+      img: 'assets/op_loom.webp', power: 1, stealth: 3, hp: 100, maxHp: 100, fatigue: 10, morale: 84, status: 'Recruitable', stCls: 'st-cyan',
       tier: 'TIER I · TECH SCOUT', tierNum: 1, rank: 'RANK II', wage: 800, fee: 26000, hired: false, preferred: 'STEALTH · SIGNALS', training: null,
       trait: 'Signal scout · +2 stealth with jammer',
       skills: { stealth: 78, recon: 74, combat: 36, carry: 38, tech: 86, medical: 28 },
@@ -510,7 +510,7 @@
       ],
       record: [] },
     { id: 'cinder', name: 'T. REYES', callsign: 'CINDER', realName: 'Tomas "Cinder" Reyes', code: 'CND-003', role: 'Field Medic · Support', roleKey: 'medic',
-      img: 'assets/op_cinder.png', power: 1, stealth: 0, hp: 100, maxHp: 100, fatigue: 12, morale: 82, status: 'Recruitable', stCls: 'st-cyan',
+      img: 'assets/op_cinder.webp', power: 1, stealth: 0, hp: 100, maxHp: 100, fatigue: 12, morale: 82, status: 'Recruitable', stCls: 'st-cyan',
       tier: 'TIER I · FIELD MEDIC', tierNum: 1, rank: 'RANK I', wage: 780, fee: 24000, hired: false, preferred: 'BALANCED · MEDICAL', training: null,
       trait: 'Trauma medic · injuries −15%',
       skills: { stealth: 34, recon: 38, combat: 52, carry: 60, tech: 44, medical: 86 },
@@ -621,7 +621,7 @@
      ══════════════════════════════════════════════════════════ */
   const INTEL_REGIONS = [
     { key: 'pk', code: 'PK', name: 'Port Karsk', sub: 'Container terminal · customs gate',
-      pin: [356, 420], thumb: 'assets/port_karsk_thumb.png', clearance: 0,
+      pin: [356, 420], thumb: 'assets/port_karsk_thumb.webp', clearance: 0,
       desc: 'Container terminal and bonded warehouse district — the corridor\'s main customs gate. KTA holds the quay, SML owns the cargo, and Greyhook owns the price of a secret.',
       sites: 'SHED 4-B · BONDED WAREHOUSE · PIER 7',
       factions: { kta: 34, sml: 28, greyhook: 20, vsg: 18 },
@@ -635,7 +635,7 @@
           text: 'Three parties are filing claims on the same containers. KTA will move first to seize the ledger — expect the QRF window to tighten after any seizure.' }
       ] },
     { key: 'im', code: 'IM', name: 'Iron Mile', sub: 'Dead rail yard · freight corridor',
-      pin: [500, 250], thumb: 'assets/thumb_iron_mile.png', clearance: 0,
+      pin: [500, 250], thumb: 'assets/thumb_iron_mile.webp', clearance: 0,
       desc: 'A dead rail yard where freight trains stopped when the LATTICE grid fell. KCDL and SML still contest the toll rights along the line.',
       sites: 'WAGON GRAVEYARD · SIDING 3 · SIGNAL HOUSE',
       factions: { kcdl: 30, sml: 26, vsg: 22, greyhook: 22 },
@@ -649,7 +649,7 @@
           text: 'Both claim holders will converge on siding 3 by morning. Move the crate before the first inspection train rolls through at 05:30.' }
       ] },
     { key: 'ld', code: 'LD', name: 'Low District', sub: 'Half-drowned housing · levee breach',
-      pin: [742, 545], thumb: 'assets/thumb_low_district.png', clearance: 0,
+      pin: [742, 545], thumb: 'assets/thumb_low_district.webp', clearance: 0,
       desc: 'A half-drowned residential district behind the broken levee. ORAM and KCDL are holding the remaining residents together while supplies run out.',
       sites: 'CLINIC NINE · FLOOD STREET · SCHOOL SHELTER',
       factions: { kcdl: 32, oram: 28, greyhook: 18, kta: 12, sml: 10 },
@@ -663,7 +663,7 @@
           text: 'Water recedes after 04:00 and civilians move at first light. Any extraction that starts after dawn will draw a crowd and a KCDL response.' }
       ] },
     { key: 'nr', code: 'NR', name: 'North Relay', sub: 'Mountain relay station · military bunker',
-      pin: [905, 130], thumb: 'assets/thumb_north_relay.png', clearance: 0,
+      pin: [905, 130], thumb: 'assets/thumb_north_relay.webp', clearance: 0,
       desc: 'The mountain relay station every signal in the corridor passes through. It is also where the unauthorized transmissions were caught during the LATTICE outage.',
       sites: 'RELAY SPINE · ARCHIVE ROOM · BUNKER ACCESS',
       factions: { kta: 30, vsg: 28, sml: 16, greyhook: 14, kcdl: 12 },
@@ -677,7 +677,7 @@
           text: 'The burst pattern matches VSG encrypted handsets. A second transmission is likely within 24 hours — intercept before the archive is wiped.' }
       ] },
     { key: 'rb', code: 'RB', name: 'Red Basin', sub: 'Refinery · chemical · power complex',
-      pin: [1110, 342], thumb: 'assets/thumb_red_basin.png', clearance: 14000,
+      pin: [1110, 342], thumb: 'assets/thumb_red_basin.webp', clearance: 14000,
       desc: 'Refinery, chemical and power complex on the corridor edge. SML and VSG split facility security and thin smoke covers the sky every night.',
       sites: 'CORPORATE VAULT · REFINERY LINE · TANK FARM',
       factions: { sml: 34, vsg: 26, kta: 16, greyhook: 14, kcdl: 10 },
@@ -762,14 +762,14 @@
   const ARCHIVE_SEED = [
     {
       id: 'AR-01', opId: 'OP-109', contractId: 'CT-0918-N', title: 'Signal Intercept', type: 'Signal Intercept',
-      region: 'North Relay', regionKey: 'nr', thumb: 'assets/thumb_north_relay.png',
+      region: 'North Relay', regionKey: 'nr', thumb: 'assets/thumb_north_relay.webp',
       outcome: 'SUCCESS', day: 'DAY 23', date: '09:15',
       reward: 94200, net: 79400, basePay: 72000, loot: 15200, bonus: 7000, costs: 14800,
       objDone: 3, objTotal: 3, contacts: 0, injured: 0, critical: 0,
       objectives: { retrieve: true, extract: true, casualties: true },
       squad: [
-        { id: 'latch', name: 'V. LATCH', role: 'Team Lead · Assault', img: 'assets/op_latch.png', hp: '100→100', delta: 0, status: 'Healthy', stCls: 'st-green' },
-        { id: 'silen', name: 'N. SOLEN', role: 'Recon · Marksman', img: 'assets/op_silen.png', hp: '88→88', delta: 0, status: 'Healthy', stCls: 'st-green' }
+        { id: 'latch', name: 'V. LATCH', role: 'Team Lead · Assault', img: 'assets/op_latch.webp', hp: '100→100', delta: 0, status: 'Healthy', stCls: 'st-green' },
+        { id: 'silen', name: 'N. SOLEN', role: 'Recon · Marksman', img: 'assets/op_silen.webp', hp: '88→88', delta: 0, status: 'Healthy', stCls: 'st-green' }
       ],
       summary: 'OP-109 inserted via Service Road and completed the intercept at North Relay. RELAY SPINE BURST LOG recovered from Repeater Alpha and the squad extracted clean through Ridge Extraction.',
       aar: 'Squad of 2 (V. LATCH, N. SOLEN) deployed via Service Road at 62% estimated risk. The relay burst log was secured from Repeater Alpha. Extraction via Ridge Extraction was clean. No hostile contacts. No casualties — all operatives fit for duty.',
@@ -782,14 +782,14 @@
     },
     {
       id: 'AR-02', opId: 'OP-106', contractId: 'CT-0907-L', title: 'Clinic Nine Evac', type: 'Medical Extraction',
-      region: 'Low District', regionKey: 'ld', thumb: 'assets/thumb_low_district.png',
+      region: 'Low District', regionKey: 'ld', thumb: 'assets/thumb_low_district.webp',
       outcome: 'PARTIAL', day: 'DAY 22', date: '21:40',
       reward: 28600, net: 11450, basePay: 21000, loot: 7600, bonus: 0, costs: 17150,
       objDone: 2, objTotal: 3, contacts: 1, injured: 1, critical: 0,
       objectives: { retrieve: true, extract: true, casualties: false },
       squad: [
-        { id: 'rami', name: 'O. RAMI', role: 'Heavy · Demolitions', img: 'assets/op_rami.png', hp: '100→52', delta: -48, status: 'Injured', stCls: 'st-red' },
-        { id: 'min', name: 'H. MIN', role: 'Medic · Technical', img: 'assets/op_min.png', hp: '100→100', delta: 0, status: 'Healthy', stCls: 'st-green' }
+        { id: 'rami', name: 'O. RAMI', role: 'Heavy · Demolitions', img: 'assets/op_rami.webp', hp: '100→52', delta: -48, status: 'Injured', stCls: 'st-red' },
+        { id: 'min', name: 'H. MIN', role: 'Medic · Technical', img: 'assets/op_min.webp', hp: '100→100', delta: 0, status: 'Healthy', stCls: 'st-green' }
       ],
       summary: 'OP-106 inserted via Rooftop Walk and extracted the Clinic Nine patients from Low District, but the operation closed short of a clean result. Contract paid at the 35% retainer rate; medical and gear costs applied.',
       aar: 'Squad of 2 (O. RAMI, H. MIN) deployed via Rooftop Walk at 44% estimated risk. Clinic Nine patients were secured and moved above the flood line. Extraction via South Canal was contested. 1 hostile contact logged. Casualties: O. RAMI (100→52).',
@@ -802,14 +802,14 @@
     },
     {
       id: 'AR-03', opId: 'OP-101', contractId: 'CT-0899-I', title: 'Siding 3 Haul', type: 'Cargo Recovery',
-      region: 'Iron Mile', regionKey: 'im', thumb: 'assets/thumb_iron_mile.png',
+      region: 'Iron Mile', regionKey: 'im', thumb: 'assets/thumb_iron_mile.webp',
       outcome: 'SUCCESS', day: 'DAY 22', date: '13:10',
       reward: 58300, net: 46700, basePay: 48200, loot: 10100, bonus: 0, costs: 11600,
       objDone: 3, objTotal: 3, contacts: 1, injured: 0, critical: 0,
       objectives: { retrieve: true, extract: true, casualties: true },
       squad: [
-        { id: 'latch', name: 'V. LATCH', role: 'Team Lead · Assault', img: 'assets/op_latch.png', hp: '100→100', delta: 0, status: 'Healthy', stCls: 'st-green' },
-        { id: 'loom', name: 'P. VARGA', role: 'Tech Scout · Recon', img: 'assets/op_loom.png', hp: '100→100', delta: 0, status: 'Healthy', stCls: 'st-green' }
+        { id: 'latch', name: 'V. LATCH', role: 'Team Lead · Assault', img: 'assets/op_latch.webp', hp: '100→100', delta: 0, status: 'Healthy', stCls: 'st-green' },
+        { id: 'loom', name: 'P. VARGA', role: 'Tech Scout · Recon', img: 'assets/op_loom.webp', hp: '100→100', delta: 0, status: 'Healthy', stCls: 'st-green' }
       ],
       summary: 'OP-101 inserted via West Embankment and recovered the SML priority crate from Siding 3. The squad extracted clean through East Viaduct.',
       aar: 'Squad of 2 (V. LATCH, P. VARGA) deployed via West Embankment at 47% estimated risk. The SML priority crate was pulled from the dead freight wagon. Extraction via East Viaduct was clean. 1 hostile contact logged. No casualties — all operatives fit for duty.',
@@ -822,14 +822,14 @@
     },
     {
       id: 'AR-04', opId: 'OP-094', contractId: 'CT-0884-R', title: 'Vault B Run', type: 'Corporate Vault Hit',
-      region: 'Red Basin', regionKey: 'rb', thumb: 'assets/thumb_red_basin.png',
+      region: 'Red Basin', regionKey: 'rb', thumb: 'assets/thumb_red_basin.webp',
       outcome: 'FAILED', day: 'DAY 21', date: '23:30',
       reward: 0, net: -12400, basePay: 0, loot: 0, bonus: 0, costs: 12400,
       objDone: 0, objTotal: 3, contacts: 2, injured: 2, critical: 0,
       objectives: { retrieve: false, extract: false, casualties: false },
       squad: [
-        { id: 'silen', name: 'N. SOLEN', role: 'Recon · Marksman', img: 'assets/op_silen.png', hp: '100→61', delta: -39, status: 'Injured', stCls: 'st-red' },
-        { id: 'cinder', name: 'T. REYES', role: 'Field Medic · Support', img: 'assets/op_cinder.png', hp: '100→42', delta: -58, status: 'Injured', stCls: 'st-red' }
+        { id: 'silen', name: 'N. SOLEN', role: 'Recon · Marksman', img: 'assets/op_silen.webp', hp: '100→61', delta: -39, status: 'Injured', stCls: 'st-red' },
+        { id: 'cinder', name: 'T. REYES', role: 'Field Medic · Support', img: 'assets/op_cinder.webp', hp: '100→42', delta: -58, status: 'Injured', stCls: 'st-red' }
       ],
       summary: 'OP-094 failed to secure the corporate vault ledger and extracted without contract payment. Fees were spent; the squad came back empty-handed.',
       aar: 'Squad of 2 (N. SOLEN, T. REYES) deployed via Waste Channel at 81% estimated risk. The vault ledger was not secured — the vault door was lost. Extraction via West Service was contested. 2 hostile contacts logged. Casualties: N. SOLEN (100→61), T. REYES (100→42).',
@@ -1033,6 +1033,15 @@
   }
   paintClock();
 
+  /* H2 — desktop-only gate: live viewport readout (shown below 1024px) */
+  function paintDesktopGate() {
+    const el = $('#dgRes');
+    if (el) el.textContent = window.innerWidth + ' × ' + window.innerHeight;
+  }
+  paintDesktopGate();
+  window.addEventListener('resize', paintDesktopGate);
+  window.addEventListener('orientationchange', paintDesktopGate);
+
   const timers = $$('[data-seconds]').map(el => ({ el, left: parseInt(el.dataset.seconds, 10), stopped: false }));
   function fmtTimer(sec) {
     sec = Math.max(0, sec);
@@ -1053,16 +1062,25 @@
     paintTimers();
   }, 1000);
 
+  /* H5 — top bar reads live state only (no blueprint placeholders):
+     OPERATIONS = ACTIVE contracts / ops cap · LAST OP = net of the latest
+     archived operation · daily upkeep = wages + facility rates. */
+  function lastOpNet() {
+    const ops = (state.archive && state.archive.ops) || [];
+    if (ops.length && typeof ops[0].net === 'number') return ops[0].net;
+    return (state.lastMission && typeof state.lastMission.netProfit === 'number') ? state.lastMission.netProfit : 0;
+  }
   function paintTopbar() {
     $('#dayVal').textContent = String(state.day);
     $('#fundsVal').textContent = state.funds.toLocaleString('en-US');
     const upEl = $('#fundsUp');
+    state.upDelta = lastOpNet();
     upEl.textContent = (state.upDelta >= 0 ? '+' : '-') + Math.abs(Math.round(state.upDelta)).toLocaleString('en-US');
     upEl.style.color = state.upDelta >= 0 ? '' : '#f26a55';
     state.downDelta = -dailyUpkeep();
     const downEl = $('#fundsDown');
     if (downEl) downEl.innerHTML = '<svg class="ic"><use href="#i-arrow-down"/></svg>-' + Math.abs(Math.round(state.downDelta)).toLocaleString('en-US') + ' <i>/ day</i>';
-    $('#opsCount').textContent = state.opsActive + '/' + state.opsMax;
+    $('#opsCount').textContent = activeOpsCount() + '/' + state.opsMax;
   }
   paintTopbar();
 
@@ -1792,6 +1810,8 @@
       deployCost: prep.totalCost, gearCost: prep.gearCost, insuranceCost: prep.insuranceCost, deployFee: prep.deployFee,
       startedAt: Date.now(), lastTs: 0, resolved: null
     };
+    /* H3 — remember the in-flight sortie so an accidental reload can be refunded */
+    setMonitorFlag(mission);
 
     /* reset monitor DOM */
     $('#feedList').innerHTML = '';
@@ -2251,7 +2271,17 @@
     const insured = m.insuranceCost > 0;
     const medicalCover = insured ? Math.min(medicalGross, Math.round(medicalGross * 0.65)) : 0;
     const medicalUncovered = medicalGross - medicalCover;
-    const lossCover = (insured && outcome === 'FAILED') ? 10000 : 0;
+    /* H1 — Insurance loss cover is a real-cost ceiling, never a cash machine:
+       - a voluntary ABORT (or any abort) forfeits the loss cover entirely (0).
+       - on any other FAILED sortie, cover is capped at the actual spend
+         (deployment + uncovered medical − any loot banked) and never above
+         $10,000, so a FAILED/ABORT can never close in net profit. */
+    let lossCover = 0;
+    if (insured && outcome === 'FAILED' && !m.aborted) {
+      const realCostCeiling = Math.max(0, m.deployCost + medicalUncovered - lootTotal);
+      lossCover = Math.min(10000, realCostCeiling);
+    }
+    const lossCoverFullRate = lossCover >= 10000;
 
     const gross = basePay + cleanBonus + lootTotal + lossCover;
     const costs = m.deployCost + medicalUncovered;
@@ -2277,7 +2307,7 @@
       objectFailed: m.objectiveFailed,
       objectives: { retrieve: m.retrieved, extract: m.extractionClean, casualties: criticalCount === 0 },
       objDone, contacts,
-      basePay, cleanBonus, lootTotal, lossCover, gross,
+      basePay, cleanBonus, lootTotal, lossCover, lossCoverFullRate, lossCoverForfeited: (insured && outcome === 'FAILED' && m.aborted), gross,
       deployFee: m.deployFee, gearCost: m.gearCost, insuranceCost: m.insuranceCost, deployCost: m.deployCost,
       medicalGross, medicalCover, medicalUncovered, insured,
       costs, netProfit, payoutDelta,
@@ -2289,6 +2319,7 @@
     };
     m.resolved = res;
     m.phase = 'resolved';
+    clearMonitorFlag();
     state.lastMission = res;
 
     paintMonitorAll();
@@ -2306,7 +2337,13 @@
       if (res.retrieved) return C.opId + ' recovered the ' + C.objectiveItem + ', but the operation closed short of a clean result. Contract paid at the 35% retainer rate; medical and gear costs applied.';
       return C.opId + ' did not secure the ' + C.objectiveItem + '. The squad extracted with recovered intel and banked stage loot. Contract paid at the 35% retainer rate.';
     }
-    return C.opId + ' failed to secure the ' + C.objectiveItem + ' and extracted without contract payment. Fees were spent; check squad status below.';
+    if (res.aborted) {
+      return C.opId + ' was aborted by command before the ' + C.objectiveItem + ' was secured. No contract payment; a voluntary ABORT forfeits the insurance loss cover. Deployment fees and medical costs stay charged — net profit is negative.';
+    }
+    let failTxt = C.opId + ' failed to secure the ' + C.objectiveItem + ' and extracted without contract payment. Fees were spent; check squad status below.';
+    if (res.lossCover > 0) failTxt += ' Insurance paid a real-cost loss cover of ' + fmtM(res.lossCover) + ' against deployment costs — it never exceeds what was spent, so the operation closes at or below zero net profit.';
+    else failTxt += ' No insurance loss cover applies — the operation closes at a net loss.';
+    return failTxt;
   }
   function buildAar(res) {
     const C = res.contract || CONTRACT, route = res.prep.route;
@@ -2375,7 +2412,7 @@
     add('CONTRACT BASE', '+' + fmtC(res.basePay), res.basePay ? 'pos' : '');
     add('STAGE LOOT', '+' + fmtC(res.lootTotal), res.lootTotal ? 'pos' : '');
     if (res.cleanBonus > 0) add('EXFIL BONUS · 10%', '+' + fmtC(res.cleanBonus), 'pos');
-    if (res.lossCover > 0) add('INSURANCE PAYOUT', '+' + fmtC(res.lossCover), 'pos');
+    if (res.lossCover > 0) add(res.lossCoverFullRate ? 'INSURANCE PAYOUT' : 'INSURANCE PAYOUT · REAL-COST CAP', '+' + fmtC(res.lossCover), 'pos');
     add('DEPLOY FEE', '−' + fmtC(res.deployFee), 'neg');
     add('GEAR', '−' + fmtC(res.gearCost), 'neg');
     if (res.insuranceCost > 0) add('INSURANCE', '−' + fmtC(res.insuranceCost), 'neg');
@@ -2392,7 +2429,7 @@
       '<dl class="db-row"><dt>PAYOUT RECEIVED</dt><dd class="mono">' + fmtDelta(res.payoutDelta) + '</dd></dl>' +
       '<dl class="db-row db-big"><dt>FUNDS AFTER</dt><dd class="' + (res.netProfit >= 0 ? 'pos' : 'neg') + '">' + fmtM(res.fundsAfter) + '</dd></dl>' +
       '<dl class="db-row"><dt>NET PROFIT</dt><dd class="mono ' + (res.netProfit >= 0 ? '' : 'v-red') + '">' + fmtDelta(res.netProfit) + '</dd></dl>' +
-      '<dl class="db-row"><dt>ACTIVE OPERATIONS</dt><dd class="mono">' + state.opsActive + ' → ' + Math.max(0, state.opsActive - 1) + ' / ' + state.opsMax + '</dd></dl>';
+      '<dl class="db-row"><dt>ACTIVE OPERATIONS</dt><dd class="mono">' + activeOpsCount() + ' → ' + Math.max(0, activeOpsCount() - 1) + ' / ' + state.opsMax + '</dd></dl>';
 
     // predicted squad status (deployed from outcome, standby unchanged)
     const merged = hiredOps().map(o => {
@@ -2455,7 +2492,7 @@
     });
     if (salvN) newNotifs.push({ icon: 'i-bag', text: 'Salvage logged — ' + salvN + (salvN === 1 ? ' item' : ' items') + ' to INVENTORY', time: 'just now' });
     if (res.insured && res.medicalCover > 0) newNotifs.push({ icon: 'i-shield', text: 'Insurance — 65% medical cover', time: 'just now' });
-    newNotifs.push({ icon: 'i-operations', text: 'Operation slot freed — ' + state.opsActive + '/' + state.opsMax + ' active ops', time: 'just now' });
+    newNotifs.push({ icon: 'i-operations', text: 'Operation slot freed — ' + activeOpsCount() + '/' + state.opsMax + ' active ops', time: 'just now' });
     state.notifications = newNotifs.concat(state.notifications).slice(0, 5);
 
     // chart: append the realized funds point
@@ -2468,14 +2505,23 @@
   }
 
   function paintHQ() {
-    // squad status panel
-    $$('.panel-squad .squad-row').forEach(row => {
-      const o = state.operatives.find(x => x.id === row.dataset.sq);
-      if (!o) return;
-      const st = row.querySelector('.squad-state');
-      st.className = 'squad-state ' + o.stCls;
-      st.innerHTML = esc(o.status) + '<i></i>';
-    });
+    // squad status panel — rendered from the actual contracted roster (H5)
+    const squadHost = $('.panel-squad .squad-list');
+    const hired = hiredOps();
+    if (squadHost) {
+      const sig = hired.map(o => o.id + ':' + o.status + ':' + o.stCls).join('|');
+      if (squadHost.dataset.sig !== sig) {
+        squadHost.innerHTML = hired.map(o =>
+          '<li class="squad-row" data-sq="' + o.id + '">' +
+            '<span class="squad-portrait"><img src="' + o.img + '" alt="' + esc(o.name) + '"></span>' +
+            '<span class="squad-name">' + esc(o.name) + '</span>' +
+            '<span class="squad-state ' + o.stCls + '">' + esc(o.status) + '<i></i></span>' +
+          '</li>').join('');
+        squadHost.dataset.sig = sig;
+      }
+    }
+    const squadHead = $('#squadHead');
+    if (squadHead) squadHead.textContent = hired.length + ' / ' + state.operatives.length;
     // context team pane
     $$('.ctx-set-hq .ctx-pane[data-pane="team"] .team-row').forEach(row => {
       const o = state.operatives.find(x => x.id === row.dataset.sq);
@@ -2484,14 +2530,18 @@
       st.className = 'team-st ' + o.stCls;
       st.textContent = o.status;
     });
-    // KPIs
+    // KPIs — Operatives mirrors 06 PERSONNEL / 10 COMPANY (contracted / on file)
     $('#kpiFunds').textContent = '$ ' + state.funds.toLocaleString('en-US');
+    const kpiOp = $('#kpiOperatives');
+    if (kpiOp) kpiOp.innerHTML = hired.length + ' <em>/</em> ' + state.operatives.length;
     $('#kpiReadiness').innerHTML = state.readiness + '<small>%</small>';
     // notifications
     $('#noteList').innerHTML = state.notifications.map(n =>
       '<li class="note-item"><span class="note-ico"><svg class="ic"><use href="#' + n.icon + '"/></svg></span>' +
       '<span class="note-txt">' + esc(n.text) + '</span><span class="note-time">' + esc(n.time) + '</span></li>').join('');
     $('#noteBadge').textContent = String(state.notifications.length);
+    const noteUnread = $('#noteUnread');
+    if (noteUnread) noteUnread.textContent = state.notifications.length + ' UNREAD';
     // active operations panel + contract context tab follow the active contract
     paintHQActiveContract();
     paintTopbar();
@@ -2530,6 +2580,11 @@
     const th = $('#opThreatVal'); if (th) th.textContent = 'RISK: ' + rt.short;
     const head = $('#opsHeadMeta'); if (head) head.textContent = C.opId + (completed ? ' · DONE' : '');
     const lead = state.prep.squad[0] ? state.prep.squad[0].toUpperCase() : 'LATCH';
+    /* H5 — live squad latch footer + map camera code tied to the selected contract */
+    const readyCount = hiredOps().filter(o => conditionKey(o) === 'READY').length;
+    const latchFoot = hiredOps().length + ' OP · ' + readyCount + ' READY';
+    const mapCam = $('#hqMapCam');
+    if (mapCam) mapCam.textContent = C.regionKey.toUpperCase() + '-' + C.opId.replace(/^OP-/, '') + ' / CAM 04';
     if (completed) {
       opTimer.textContent = 'COMPLETE';
       opTimer.classList.remove('warn');
@@ -2547,7 +2602,7 @@
       $('#opPct').textContent = '33%';
       $('#opBar').style.width = '33%';
       $('#opFootL').textContent = 'SQUAD ' + lead;
-      $('#opFootR').textContent = '4 OP · 2 READY';
+      $('#opFootR').textContent = latchFoot;
       if (tl) tl.stopped = false;
       if (limitEl) limitEl.textContent = fmtTimer(tl ? tl.left : C.limitSec);
     }
@@ -2587,6 +2642,7 @@
   function contractResultOf(id) { return state.contractResult[id] || null; }
   function contractOpenCount() { return CONTRACTS_DEF.filter(c => contractStatusOf(c.id) === 'OPEN').length; }
   function contractActiveCount() { return CONTRACTS_DEF.filter(c => contractStatusOf(c.id) === 'ACTIVE').length; }
+  function activeOpsCount() { return Math.min(state.opsMax, contractActiveCount()); }
   function contractCompletedCount() { return CONTRACTS_DEF.filter(c => contractStatusOf(c.id) === 'COMPLETED').length; }
   function contractListingCount() { return CONTRACTS_DEF.filter(c => contractStatusOf(c.id) !== 'COMPLETED').length; }
   function catIcon(cat) { return cat === 'RECOVERY' ? 'i-crate' : cat === 'EXTRACTION' ? 'i-flag' : 'i-radar'; }
@@ -4842,7 +4898,7 @@
     const recent = state.finance.log.slice(0, 4).map(ledgerRow).join('');
     return '<div class="co-overview">' +
       '<div class="co-hero">' +
-        '<div class="co-hero-art"><img src="assets/thumb_bonded_warehouse.png" alt="BLACKLINE forward operating base"><div class="co-hero-grad"></div><span class="co-hero-tag">FOB KARSK · DAY ' + state.day + '</span></div>' +
+        '<div class="co-hero-art"><img src="assets/thumb_bonded_warehouse.webp" alt="BLACKLINE forward operating base"><div class="co-hero-grad"></div><span class="co-hero-tag">FOB KARSK · DAY ' + state.day + '</span></div>' +
         '<div class="co-hero-info">' +
           '<span class="co-hero-k">BLACKLINE PRIVATE MILITARY COMPANY</span>' +
           '<h2>FORWARD OPERATING BASE · KARSK CORRIDOR</h2>' +
@@ -5052,7 +5108,7 @@
     const sum = $('#coCtxSummary');
     if (sum) sum.innerHTML =
       '<div class="ctx-sec-head" style="margin-top:2px">COMPANY PROFILE <span class="sec-count">BLACKLINE PMC</span></div>' +
-      '<div class="icx-thumb"><img src="assets/thumb_bonded_warehouse.png" alt="BLACKLINE forward operating base"><span class="icx-tag">FOB KARSK · DAY ' + state.day + '</span></div>' +
+      '<div class="icx-thumb"><img src="assets/thumb_bonded_warehouse.webp" alt="BLACKLINE forward operating base"><span class="icx-tag">FOB KARSK · DAY ' + state.day + '</span></div>' +
       '<div class="icx-title">BLACKLINE</div><div class="icx-sub">Private military company · Karsk Corridor</div>' +
       '<dl class="kv" style="margin-top:8px">' +
         '<div class="kv-row"><dt>FUNDS</dt><dd class="mono v-amber">' + fmtM(state.funds) + '</dd></div>' +
@@ -5610,7 +5666,7 @@
       const docs = loreDocs();
       world.innerHTML =
         '<div class="ctx-sec-head" style="margin-top:2px">LORE &amp; WORLD ENTRIES <span class="sec-count">' + (INTEL_REGIONS.length + Object.keys(FACTIONS).length + docs.length) + ' ENTRIES</span></div>' +
-        '<div class="icx-thumb"><img src="assets/karsk_corridor_map.png" alt="Karsk Corridor world map"><span class="icx-tag">KARSK CORRIDOR</span></div>' +
+        '<div class="icx-thumb"><img src="assets/karsk_corridor_map.webp" alt="Karsk Corridor world map"><span class="icx-tag">KARSK CORRIDOR</span></div>' +
         '<div class="icx-title">Karsk Corridor</div><div class="icx-sub">5 regions · 6 factions · ' + docs.length + ' world documents</div>' +
         '<dl class="kv" style="margin-top:8px">' +
           '<div class="kv-row"><dt>REGIONS</dt><dd class="mono">' + INTEL_REGIONS.length + '</dd></div>' +
@@ -6547,6 +6603,7 @@
      PROGRESS PERSISTENCE — localStorage auto-save (v1)
      ══════════════════════════════════════════════════════════ */
   const SAVE_KEY = 'blackline.web.save.v1';
+  const MONITOR_FLAG_KEY = 'blackline.web.monitor.v1';
   const SAVE_VERSION = 1;
   const PERSIST_SCREENS = ['hq', 'contracts', 'prepare', 'personnel', 'inventory', 'market', 'intel', 'company', 'archive', 'multiplayer', 'debrief'];
   const PREP_TABS = ['team', 'loadout', 'tactics', 'review'];
@@ -6668,6 +6725,7 @@
 
   function resetSave() {
     try { window.localStorage.removeItem(SAVE_KEY); } catch (err) {}
+    clearMonitorFlag();
     Object.keys(state).forEach(function (k) { delete state[k]; });
     Object.assign(state, JSON.parse(INITIAL_STATE_JSON));
     state.screen = 'hq';
@@ -6744,22 +6802,82 @@
     toast('SAVE DATA CLEARED — PROGRESS RESET');
   }
 
+  /* ── H3 · 04 OPERATION MONITOR reload guard ────────────────────
+     deployOperation drops a small flag before entering 04; a reload
+     mid-sortie is detected on the next boot, the deployment charge is
+     refunded (ledger correction entry included) and the contract stays
+     ACTIVE, so a refresh can never burn a deployment fee. */
+  function setMonitorFlag(m) {
+    try {
+      const topLog = state.finance.log[0] || null;
+      window.localStorage.setItem(MONITOR_FLAG_KEY, JSON.stringify({
+        contractId: m.contract.id, opId: m.contract.opId, title: m.contract.title,
+        cost: m.deployCost, deployFee: m.deployFee, gearCost: m.gearCost, insuranceCost: m.insuranceCost,
+        finId: topLog ? topLog.id : null, startedAt: m.startedAt
+      }));
+    } catch (err) {}
+  }
+  function clearMonitorFlag() {
+    try { window.localStorage.removeItem(MONITOR_FLAG_KEY); } catch (err) {}
+  }
+  function readMonitorFlag() {
+    try {
+      const raw = window.localStorage.getItem(MONITOR_FLAG_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      return isPlainObj(data) ? data : null;
+    } catch (err) { return null; }
+  }
+  function recoverInterruptedMonitor() {
+    const flag = readMonitorFlag();
+    if (!flag) return null;
+    clearMonitorFlag();
+    const log = (state.finance && state.finance.log) || [];
+    const charged = flag.finId ? log.some(e => e.id === flag.finId && e.kind === 'EXPENSE' && e.cat === 'DEPLOY') : false;
+    const c = contractById(flag.contractId);
+    const cost = Math.round(flag.cost || 0);
+    if (!charged || !c || contractStatusOf(flag.contractId) !== 'ACTIVE' || !(cost > 0)) {
+      return { refunded: 0, flag: flag };
+    }
+    /* ① refund the deployment + gear + premium charge and book the correction */
+    state.funds += cost;
+    finLog('INCOME', 'REFUND', 'REFUND · ' + flag.opId + ' · reload during 04 MONITOR', cost);
+    /* ② the contract returns to (stays) ACTIVE and becomes the active contract again */
+    state.activeContractId = flag.contractId;
+    CONTRACT = c;
+    hqContractKey = '';
+    state.notifications = [{ icon: 'i-operations', text: 'Operation cancelled — ' + flag.opId + ' reloaded in 04 MONITOR · ' + fmtM(cost) + ' deployment cost refunded', time: 'just now' }].concat(state.notifications).slice(0, 5);
+    return { refunded: cost, flag: flag };
+  }
+
   document.addEventListener('click', function () { scheduleSave(160); });
   document.addEventListener('input', function () { scheduleSave(160); });
   document.addEventListener('change', function () { scheduleSave(160); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && saveMenuIsOpen()) closeSaveMenu(); });
   window.addEventListener('pagehide', checkAndSave);
   window.addEventListener('beforeunload', checkAndSave);
+  window.addEventListener('beforeunload', function (e) {
+    if (state.screen === 'monitor' && mission && mission.phase !== 'resolved') {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') checkAndSave(); });
 
   /* initial paint + restore */
   initContractBoard();
   const restoredSave = loadSave();
-  if (restoredSave) { applyBootScreen(restoredSave.screen, restoredSave.prepTab); paintTopbar(); paintContractsBadge(); }
-  else { paintTopbar(); paintHQActiveContract(); paintContractsBadge(); }
+  const monitorRecovery = recoverInterruptedMonitor();
+  if (restoredSave) { applyBootScreen(restoredSave.screen, restoredSave.prepTab); paintTopbar(); paintHQ(); paintContractsBadge(); }
+  else { paintTopbar(); paintHQ(); paintContractsBadge(); }
   lastSavedCore = JSON.stringify(buildSnapshot());
   persistReady = true;
   paintSaveMenu();
+  if (monitorRecovery && monitorRecovery.refunded > 0) {
+    toast('OPERATION CANCELLED — reload during 04 MONITOR · ' + fmtM(monitorRecovery.refunded) + ' REFUNDED');
+    checkAndSave();
+  }
   /* heartbeat catches state changes that do not come from a DOM event */
   setInterval(function () { if (persistReady && saveTimer === null) checkAndSave(); }, 600);
 
@@ -6787,6 +6905,7 @@
     openArchive, paintArchive, setArchiveSection, setArchiveCtxTab, archiveStats, archiveFiltered, archiveSelected, loreEntries, archiveRecordFromResult, ARCHIVE_SEED,
     openMultiplayer, paintMultiplayer, setMpSection, setMpCtxTab, mpLeaderboard, mpOurRank, mpCoopStatus, mpOrderStatus, mpBuyShared, mpJoinOrder, mpJoinCoop, mpPlaceBid, mpPing, mpMessage, mpTrackEvent, mpLotBids, mpOpenContract,
     MP_COMPANIES, MP_MARKET, MP_JOINT_ORDERS, MP_COOP, MP_LOTS, MP_SYNDICATES, MP_EVENTS, MP_FEED_SEED,
-    SAVE_KEY, saveNow: checkAndSave, resetSave, toggleSaveMenu, closeSaveMenu
+    SAVE_KEY, MONITOR_FLAG_KEY, saveNow: checkAndSave, resetSave, toggleSaveMenu, closeSaveMenu, readMonitorFlag,
+    lastOpNet, activeOpsCount
   };
 })();

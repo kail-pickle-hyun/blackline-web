@@ -55,6 +55,31 @@
 
 <div class="scanlines" aria-hidden="true"></div>
 
+<!-- ══════════════ DESKTOP-ONLY GATE · H2 (<1024px) ══════════════ -->
+<div class="desktop-gate" id="desktopGate" role="alertdialog" aria-modal="true" aria-labelledby="dgTitle">
+  <div class="dg-frame">
+    <div class="dg-top">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 3.2 42.2 13.6v20.8L24 44.8 5.8 34.4V13.6z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="24" cy="24" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="24" cy="24" r="4.2" fill="currentColor"/>
+        <path d="M24 3.2v7M24 37.8v7M5.8 13.6l6 3.5M36.2 30.9l6 3.5M42.2 13.6l-6 3.5M11.8 30.9l-6 3.5" stroke="currentColor" stroke-width="1.6"/>
+      </svg>
+      <div class="dg-word">BLACKLINE</div>
+      <div class="dg-state"><i></i>DESKTOP TERMINAL ONLY</div>
+    </div>
+    <div class="dg-kicker">FIELD COMMAND CONSOLE · ACCESS RESTRICTED</div>
+    <h2 class="dg-title" id="dgTitle">DESKTOP <em>ONLY</em></h2>
+    <p class="dg-lead">BLACKLINE is a multi-panel command terminal built for a desktop display.<br><b>Recommended 1280×720 or larger</b> — open this in a PC browser.</p>
+    <div class="dg-res"><span>DETECTED VIEWPORT</span><b id="dgRes">— × —</b></div>
+    <ul class="dg-list">
+      <li>Mobile and tablet layouts are intentionally disabled — the 12-screen console cannot be read or operated at this width.</li>
+      <li>Progress is saved in this browser and stays safe on your PC.</li>
+    </ul>
+    <div class="dg-foot">BLACKLINE PRIVATE MILITARY COMPANY · KARSK CORRIDOR · HQ DASHBOARD</div>
+  </div>
+</div>
+
 <div class="app" id="app">
 
   <!-- ══════════════ TOP COMMAND BAR ══════════════ -->
@@ -70,19 +95,19 @@
     </div>
 
     <div class="top-meta">
-      <div class="meta-day"><span class="meta-k">DAY</span><span class="meta-v" id="dayVal">23</span></div>
+      <div class="meta-day" title="Demo build — day is fixed at 23 (no daily rollover is applied)."><span class="meta-k">DAY</span><span class="meta-v" id="dayVal">23</span></div>
       <div class="meta-rule"></div>
       <div class="meta-clock" id="clock">14:35</div>
       <div class="meta-rule"></div>
       <div class="meta-funds">
         <span class="funds-cur">$</span><span class="funds-val" id="fundsVal">2,145,700</span>
-        <span class="funds-up" id="fundsUp">+12,580</span>
+        <span class="funds-up" id="fundsUp">+79,400</span>
         <span class="funds-down" id="fundsDown"><svg class="ic"><use href="#i-arrow-down"/></svg>-48,300 <i>/ day</i></span>
       </div>
       <div class="meta-rule"></div>
       <div class="meta-ops">
         <svg class="ic"><use href="#i-user"/></svg>
-        <div class="meta-ops-t"><b id="opsCount">3/3</b><small>Operations</small></div>
+        <div class="meta-ops-t"><b id="opsCount">1/3</b><small>Operations</small></div>
       </div>
     </div>
 
@@ -145,7 +170,7 @@
           <span class="head-meta" id="opsHeadMeta">OP-114</span>
         </div>
         <div class="map-wrap" id="opsMap">
-          <img class="map-img" src="assets/active_ops_map.png" alt="Port Karsk aerial night reconnaissance">
+          <img class="map-img" src="assets/active_ops_map.webp" alt="Port Karsk aerial night reconnaissance">
           <div class="map-tint"></div>
           <svg class="map-svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
@@ -214,7 +239,7 @@
             </g>
           </svg>
           <div class="map-hud tl">
-            <span class="rec-dot"></span><span class="rec-lbl">LIVE FEED</span><span class="rec-code">KARK-3 / CAM 04</span>
+            <span class="rec-dot"></span><span class="rec-lbl">LIVE FEED</span><span class="rec-code" id="hqMapCam">PK-114 / CAM 04</span>
           </div>
           <div class="map-hud tr">54.32°N · 18.65°E</div>
           <div class="map-hud bl" id="opsMapLoc">PORT KARSK · SHED 4-B</div>
@@ -286,33 +311,33 @@
             <span class="note-time">1h ago</span>
           </li>
         </ul>
-        <div class="note-foot"><span>ALL CHANNELS</span><span class="mono">7 UNREAD</span></div>
+        <div class="note-foot"><span>ALL CHANNELS</span><span class="mono" id="noteUnread">4 UNREAD</span></div>
       </section>
 
       <!-- SQUAD STATUS -->
       <section class="panel panel-squad">
         <div class="panel-head">
           <h2>SQUAD STATUS</h2>
-          <span class="head-meta">4 / 4</span>
+          <span class="head-meta" id="squadHead">4 / 7</span>
         </div>
         <ul class="squad-list">
           <li class="squad-row" data-sq="latch">
-            <span class="squad-portrait"><img src="assets/op_latch.png" alt="V. Latch"></span>
+            <span class="squad-portrait"><img src="assets/op_latch.webp" alt="V. Latch"></span>
             <span class="squad-name">V. LATCH</span>
             <span class="squad-state st-green">In Operation<i></i></span>
           </li>
           <li class="squad-row" data-sq="silen">
-            <span class="squad-portrait"><img src="assets/op_silen.png" alt="N. Solen"></span>
+            <span class="squad-portrait"><img src="assets/op_silen.webp" alt="N. Solen"></span>
             <span class="squad-name">N. SOLEN</span>
             <span class="squad-state st-cyan">Resting<i></i></span>
           </li>
           <li class="squad-row" data-sq="rami">
-            <span class="squad-portrait"><img src="assets/op_rami.png" alt="O. Rami"></span>
+            <span class="squad-portrait"><img src="assets/op_rami.webp" alt="O. Rami"></span>
             <span class="squad-name">O. RAMI</span>
             <span class="squad-state st-red">Injured<i></i></span>
           </li>
           <li class="squad-row" data-sq="min">
-            <span class="squad-portrait"><img src="assets/op_min.png" alt="H. Min"></span>
+            <span class="squad-portrait"><img src="assets/op_min.webp" alt="H. Min"></span>
             <span class="squad-name">H. MIN</span>
             <span class="squad-state st-green">Healthy<i></i></span>
           </li>
@@ -331,7 +356,7 @@
             <div class="kpi-l">Total Funds</div>
           </div>
           <div class="kpi">
-            <div class="kpi-v">24 <em>/</em> 28</div>
+            <div class="kpi-v" id="kpiOperatives">4 <em>/</em> 7</div>
             <div class="kpi-l">Operatives</div>
           </div>
           <div class="kpi">
@@ -351,7 +376,7 @@
           <span class="head-meta">NORTH RELAY</span>
         </div>
         <div class="intel-map">
-          <img src="assets/regional_intel_map.png" alt="Regional tactical map">
+          <img src="assets/regional_intel_map.webp" alt="Regional tactical map">
           <div class="intel-tint"></div>
           <svg class="intel-svg" viewBox="0 0 640 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
@@ -437,7 +462,7 @@
           <!-- CENTER: tactical map -->
           <section class="cb-map" aria-label="Tactical map overview">
             <div class="cb-map-stage">
-              <img class="map-img" src="assets/karsk_corridor_map.png" alt="Karsk Corridor tactical overview">
+              <img class="map-img" src="assets/karsk_corridor_map.webp" alt="Karsk Corridor tactical overview" loading="lazy" decoding="async">
               <div class="map-tint"></div>
               <svg class="cb-map-svg" id="cbMapSvg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                 <defs>
@@ -646,7 +671,7 @@
           </div>
 
           <div class="mon-map" id="monMap">
-            <img class="map-img" src="assets/active_ops_map.png" alt="Port Karsk tactical live map">
+            <img class="map-img" src="assets/active_ops_map.webp" alt="Port Karsk tactical live map" loading="lazy" decoding="async">
             <div class="map-tint"></div>
             <svg class="mon-svg" id="monSvg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
@@ -972,7 +997,7 @@
                 <span class="head-meta" id="intelMapMeta">TACTICAL MAP · 0 / 5 SURVEYED</span>
               </div>
               <div class="intel-map-wrap" id="intelMapWrap">
-                <img class="map-img" src="assets/karsk_corridor_map.png" alt="Karsk Corridor regional tactical map">
+                <img class="map-img" src="assets/karsk_corridor_map.webp" alt="Karsk Corridor regional tactical map" loading="lazy" decoding="async">
                 <div class="map-tint"></div>
                 <svg class="intel-svg" id="intelSvg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                   <defs>
@@ -1115,7 +1140,7 @@
     <!-- CONTRACT TAB -->
     <div class="ctx-pane is-active" data-pane="contract">
       <div class="ctx-thumb">
-        <img src="assets/port_karsk_thumb.png" alt="Port Karsk container terminal" id="hqCtxThumb">
+        <img src="assets/port_karsk_thumb.webp" alt="Port Karsk container terminal" id="hqCtxThumb">
         <div class="thumb-tag" id="hqCtxCode">CT-0924-K</div>
         <div class="thumb-grad"></div>
       </div>
@@ -1154,22 +1179,22 @@
       <div class="ctx-sec-head" style="margin-top:14px">SQUAD LATCH <span class="sec-count">4 OPERATIVES</span></div>
       <ul class="team-list">
         <li class="team-row" data-sq="latch">
-          <span class="team-port"><img src="assets/op_latch.png" alt="V. Latch"></span>
+          <span class="team-port"><img src="assets/op_latch.webp" alt="V. Latch"></span>
           <div class="team-info"><b>V. LATCH</b><small>Team Lead · Assault</small></div>
           <span class="team-st st-green">In Operation</span>
         </li>
         <li class="team-row" data-sq="silen">
-          <span class="team-port"><img src="assets/op_silen.png" alt="N. Solen"></span>
+          <span class="team-port"><img src="assets/op_silen.webp" alt="N. Solen"></span>
           <div class="team-info"><b>N. SOLEN</b><small>Recon · Marksman</small></div>
           <span class="team-st st-cyan">Resting</span>
         </li>
         <li class="team-row" data-sq="rami">
-          <span class="team-port"><img src="assets/op_rami.png" alt="O. Rami"></span>
+          <span class="team-port"><img src="assets/op_rami.webp" alt="O. Rami"></span>
           <div class="team-info"><b>O. RAMI</b><small>Heavy · Demolitions</small></div>
           <span class="team-st st-red">Injured</span>
         </li>
         <li class="team-row" data-sq="min">
-          <span class="team-port"><img src="assets/op_min.png" alt="H. Min"></span>
+          <span class="team-port"><img src="assets/op_min.webp" alt="H. Min"></span>
           <div class="team-info"><b>H. MIN</b><small>Medic · Technical</small></div>
           <span class="team-st st-green">Healthy</span>
         </li>
