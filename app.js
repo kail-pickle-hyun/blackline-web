@@ -1056,14 +1056,20 @@
   }
   paintClock();
 
-  /* H2 — desktop-only gate: live viewport readout (shown below 1024px) */
-  function paintDesktopGate() {
-    const el = $('#dgRes');
-    if (el) el.textContent = window.innerWidth + ' × ' + window.innerHeight;
+  /* MOBILE (<=1023px) — slide-in navigation drawer: hamburger toggles the rail */
+  function navOpen() { return document.body.classList.contains('nav-open'); }
+  function setNav(open) {
+    document.body.classList.toggle('nav-open', open);
+    const btn = $('#btnNav');
+    if (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      const use = btn.querySelector('use');
+      if (use) use.setAttribute('href', open ? '#i-close' : '#i-menu');
+    }
   }
-  paintDesktopGate();
-  window.addEventListener('resize', paintDesktopGate);
-  window.addEventListener('orientationchange', paintDesktopGate);
+  function closeNav() { if (navOpen()) setNav(false); }
+  function toggleNav() { setNav(!navOpen()); }
 
   const timers = $$('[data-seconds]').map(el => ({ el, left: parseInt(el.dataset.seconds, 10), stopped: false }));
   function fmtTimer(sec) {
@@ -1591,6 +1597,8 @@
   };
   function showScreen(name) {
     state.screen = name;
+    closeNav();
+    if (window.matchMedia('(max-width: 1023.98px)').matches) { try { window.scrollTo(0, 0); } catch (_) {} }
     if (name === 'hq') resetHQHead();
     document.title = 'BLACKLINE // ' + (SCREEN_TITLES[name] || String(name).toUpperCase());
     $$('.screen').forEach(s => s.classList.toggle('is-active', s.dataset.screen === name));
@@ -6508,6 +6516,9 @@
   }
 
   document.addEventListener('click', (e) => {
+    /* mobile navigation drawer */
+    if (e.target.closest('#btnNav')) { toggleNav(); return; }
+    if (e.target.closest('#navBackdrop')) { closeNav(); return; }
     /* system settings · save data popover */
     if (e.target.closest('#btnSettings')) { toggleSaveMenu(); return; }
     if (e.target.closest('#btnResetSave')) { onResetSaveClick(); return; }
@@ -6660,7 +6671,7 @@
     const ctxTeam = e.target.closest('.ctx-set-hq .team-row[data-sq], .ctx-set-debrief .team-row[data-sq]');
     if (ctxTeam) { openPersonnel(ctxTeam.dataset.sq); return; }
     const rail = e.target.closest('.rail-item[data-section]');
-    if (rail) { onRail(rail); return; }
+    if (rail) { onRail(rail); closeNav(); return; }
     const ptab = e.target.closest('.prep-tab[data-ptab]');
     if (ptab) { setPrepTab(ptab.dataset.ptab); return; }
     const rr = e.target.closest('#rosterList .roster-row');
@@ -6988,7 +6999,7 @@
   document.addEventListener('click', function () { scheduleSave(160); });
   document.addEventListener('input', function () { scheduleSave(160); });
   document.addEventListener('change', function () { scheduleSave(160); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && saveMenuIsOpen()) closeSaveMenu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (saveMenuIsOpen()) closeSaveMenu(); closeNav(); } });
   window.addEventListener('pagehide', checkAndSave);
   window.addEventListener('beforeunload', checkAndSave);
   window.addEventListener('beforeunload', function (e) {

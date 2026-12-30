@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BLACKLINE // HQ DASHBOARD</title>
 <meta name="description" content="BLACKLINE — mercenary company operations console: contract board, squad prep, live operation monitor, debrief, personnel, inventory & workshop, market, intel and company progression across the Karsk Corridor.">
 <meta name="theme-color" content="#050d11">
@@ -28,6 +28,8 @@
   <symbol id="i-company" viewBox="0 0 24 24"><path d="M12 3.2 19.4 7.5v9L12 20.8 4.6 16.5v-9z"/><circle cx="12" cy="12" r="2.7"/></symbol>
   <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 6.8h16v4.4H4zM6.4 11.2v9h11.2v-9M10 15h4"/></symbol>
   <symbol id="i-multiplayer" viewBox="0 0 24 24"><rect x="4" y="4" width="6.4" height="6.4" rx="1.2"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.2"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.2"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13.2 6.6 4.8h10.8L20 13.2v6.3H4z"/><path d="M4 13.2h4.6l1.5 2.6h3.8l1.5-2.6H20"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.2h16v10.8H9.4L4.8 19.6V16H4z"/><path d="M8 9h8M8 12.2h5"/></symbol>
@@ -63,35 +65,11 @@
 
 <div class="scanlines" aria-hidden="true"></div>
 
-<!-- ══════════════ DESKTOP-ONLY GATE · H2 (<1024px) ══════════════ -->
-<div class="desktop-gate" id="desktopGate" role="alertdialog" aria-modal="true" aria-labelledby="dgTitle">
-  <div class="dg-frame">
-    <div class="dg-top">
-      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M24 3.2 42.2 13.6v20.8L24 44.8 5.8 34.4V13.6z" fill="none" stroke="currentColor" stroke-width="2"/>
-        <circle cx="24" cy="24" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
-        <circle cx="24" cy="24" r="4.2" fill="currentColor"/>
-        <path d="M24 3.2v7M24 37.8v7M5.8 13.6l6 3.5M36.2 30.9l6 3.5M42.2 13.6l-6 3.5M11.8 30.9l-6 3.5" stroke="currentColor" stroke-width="1.6"/>
-      </svg>
-      <div class="dg-word">BLACKLINE</div>
-      <div class="dg-state"><i></i>DESKTOP TERMINAL ONLY</div>
-    </div>
-    <div class="dg-kicker">FIELD COMMAND CONSOLE · ACCESS RESTRICTED</div>
-    <h2 class="dg-title" id="dgTitle">DESKTOP <em>ONLY</em></h2>
-    <p class="dg-lead">BLACKLINE is a multi-panel command terminal built for a desktop display.<br><b>Recommended 1280×720 or larger</b> — open this in a PC browser.</p>
-    <div class="dg-res"><span>DETECTED VIEWPORT</span><b id="dgRes">— × —</b></div>
-    <ul class="dg-list">
-      <li>Mobile and tablet layouts are intentionally disabled — the 12-screen console cannot be read or operated at this width.</li>
-      <li>Progress is saved in this browser and stays safe on your PC.</li>
-    </ul>
-    <div class="dg-foot">BLACKLINE PRIVATE MILITARY COMPANY · KARSK CORRIDOR · HQ DASHBOARD</div>
-  </div>
-</div>
-
 <div class="app" id="app">
 
   <!-- ══════════════ TOP COMMAND BAR ══════════════ -->
   <header class="topbar">
+    <button class="nav-toggle" id="btnNav" type="button" aria-label="Open navigation menu" aria-controls="primaryRail" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
         <path d="M24 3.2 42.2 13.6v20.8L24 44.8 5.8 34.4V13.6z" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -142,7 +120,7 @@
   </header>
 
   <!-- ══════════════ LEFT NAVIGATION RAIL ══════════════ -->
-  <nav class="rail panel" aria-label="Primary sections">
+  <nav class="rail panel" id="primaryRail" aria-label="Primary sections">
     <ul class="rail-list" id="railList">
       <li><button class="rail-item is-active" data-section="HQ"><svg class="ic"><use href="#i-hq"/></svg><span>HQ</span></button></li>
       <li><button class="rail-item" data-section="CONTRACTS"><svg class="ic"><use href="#i-contracts"/></svg><span>CONTRACTS</span><span class="rail-badge" id="railContractCount">6</span></button></li>
@@ -159,6 +137,7 @@
       <span class="dot"></span>UPLINK STABLE
     </div>
   </nav>
+  <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
 
   <!-- ══════════════ MAIN WORKSPACE ══════════════ -->
   <main class="workspace" id="workspace">
