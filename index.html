@@ -103,7 +103,31 @@
       <button class="tool-btn" data-tip="Active objectives · CONTRACT BOARD" data-tool="objectives"><svg class="ic"><use href="#i-target"/></svg></button>
       <button class="tool-btn" data-tip="Squad comms · PERSONNEL" data-tool="squad"><svg class="ic"><use href="#i-chat"/></svg></button>
       <button class="tool-btn" id="btnSettings" data-tip="System settings" aria-haspopup="true" aria-expanded="false" aria-controls="saveMenu"><svg class="ic"><use href="#i-gear"/></svg></button>
+      <button class="lang-chip" id="langChip" type="button" data-tip="Language settings" aria-label="Language settings" aria-haspopup="true" aria-controls="saveMenu"><span class="lang-chip-t">EN</span></button>
       <div class="save-menu" id="saveMenu" role="dialog" aria-label="System settings · save data">
+        <!-- LANGUAGE // TRANSLATION (user-language layer · i18n.js) -->
+        <div class="lang-sec" id="langSection">
+          <div class="sm-head sm-head-lang"><b>LANGUAGE // TRANSLATION</b><span class="lang-status" id="langStatus" aria-live="polite">EN</span></div>
+          <div class="lang-row" role="group" aria-label="Language mode">
+            <button class="lang-btn" type="button" data-lang-mode="auto" aria-pressed="false" title="System Auto">AUTO</button>
+            <button class="lang-btn" type="button" data-lang-mode="en" aria-pressed="true">ENGLISH</button>
+            <button class="lang-btn" type="button" data-lang-mode="ko" aria-pressed="false">한국어</button>
+            <button class="lang-btn" type="button" data-lang-mode="ja" aria-pressed="false">日本語</button>
+          </div>
+          <label class="lang-toggle" for="langKeepProper">
+            <input type="checkbox" id="langKeepProper" checked>
+            <span class="lang-toggle-t">Keep proper nouns &amp; codes in English</span>
+          </label>
+          <div class="gl-head"><span class="gl-title">Custom glossary</span><span class="gl-count" id="glCount">0</span></div>
+          <form class="gl-form" id="glForm" autocomplete="off">
+            <input class="gl-in" id="glFrom" type="text" maxlength="60" placeholder="Original term (EN)" aria-label="Original term (EN)" spellcheck="false">
+            <input class="gl-in" id="glTo" type="text" maxlength="80" placeholder="Display translation" aria-label="Display translation">
+            <button class="gl-add" id="glAdd" type="submit">ADD</button>
+          </form>
+          <ul class="gl-list" id="glList" data-i18n-ignore aria-label="Custom terms"></ul>
+          <div class="gl-foot"><span class="gl-hint">User terms override the default dictionary.</span><button class="gl-reset" id="glReset" type="button">RESET TERMS</button></div>
+        </div>
+        <div class="sm-divider" aria-hidden="true"></div>
         <div class="sm-head"><b>SYSTEM // SAVE DATA</b><span class="sm-dot" id="saveDot"></span></div>
         <dl class="sm-rows">
           <dt>STORAGE</dt><dd>LOCAL · THIS BROWSER</dd>
@@ -135,6 +159,7 @@
     </ul>
     <div class="rail-foot">
       <span class="dot"></span>UPLINK STABLE
+      <button class="lang-chip lang-chip-drawer" id="langChipDrawer" type="button" aria-label="Language settings" aria-controls="saveMenu"><span class="lang-chip-t">EN</span></button>
     </div>
   </nav>
   <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
@@ -1525,5 +1550,6 @@
 </div>
 
 <script src="app.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>
