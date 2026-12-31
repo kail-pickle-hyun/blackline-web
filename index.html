@@ -14,6 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23050d11'/%3E%3Cpath d='M32 6 55 19v26L32 58 9 45V19z' fill='none' stroke='%23f29a2e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f29a2e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="panoptyca.css">
 </head>
 <body>
 <!-- ══════════════ ICON SPRITE ══════════════ -->
@@ -134,7 +135,7 @@
           <dt>AUTO-SAVE</dt><dd>ON</dd>
           <dt>LAST SAVE</dt><dd id="saveLast">—</dd>
         </dl>
-        <p class="sm-note">Progress saves automatically on this device. Resetting erases all BLACKLINE progress.</p>
+        <p class="sm-note">Auto-saves on this device. Reset erases all progress.</p>
         <div class="sm-actions">
           <button class="sm-btn sm-reset" id="btnResetSave" type="button">RESET SAVE</button>
           <button class="sm-btn sm-cancel" id="btnResetCancel" type="button" hidden>CANCEL</button>
@@ -921,7 +922,7 @@
             <div class="inv-sets">
               <div class="inv-rhead"><span>GEAR SETS</span><em id="invSetsMeta">3 PRESETS</em></div>
               <div class="inv-set-list" id="invSets"></div>
-              <div class="inv-sets-note">Presets load into the lead kit in 03 PREPARE. FIELD FEES are charged per deployment — 07 stock is never consumed.</div>
+              <div class="inv-sets-note">Presets load into the lead kit in 03. FIELD FEES billed per deployment.</div>
             </div>
           </aside>
         </div>
@@ -1177,7 +1178,7 @@
         <li class="obj-item" data-obj="2"><span class="chk"></span><span class="obj-txt">Minimize casualties</span></li>
       </ul>
 
-      <div class="ctx-handler"><b>HANDLER NOTE</b><span id="hqCtxHandlerTxt">Night crew on the quay. Keep it quiet — Port Authority rotates its patrol at 02:00 and the dock mouth goes blind for three minutes.</span></div>
+      <div class="ctx-handler"><b>HANDLER NOTE</b><span id="hqCtxHandlerTxt">Quay is quiet. Patrol rotates 02:00 — dock mouth blind 3 min.</span></div>
       <div class="ctx-spacer"></div>
 
       <div class="ctx-stage">
@@ -1222,7 +1223,7 @@
       <div class="ctx-spacer"></div>
       <div class="ctx-stage">
         <div class="ctx-stage-head"><span>DEPLOYABLE FOR OP-114</span><span class="mono">2 / 4</span></div>
-        <p class="ctx-note">H. MIN will be combat-ready in 06:40. O. RAMI is on medical leave — request a substitute on the open market.</p>
+        <p class="ctx-note">H. MIN ready 06:40. O. RAMI on medical leave — hire a substitute.</p>
       </div>
     </div>
 
@@ -1236,10 +1237,10 @@
       <div class="ctx-rule"></div>
       <div class="ctx-sec-head">FIELD REPORTS</div>
       <ul class="intel-list">
-        <li><span class="il-ico amber"><svg class="ic"><use href="#i-radar"/></svg></span><div><b>Harbor patrol cycle</b><small>Security boat sweep every 11 min · gaps of 3 min at dock mouth</small></div></li>
-        <li><span class="il-ico cyan"><svg class="ic"><use href="#i-intel"/></svg></span><div><b>CCTV coverage</b><small>Partial — cameras live on docks 1–3, blind on shed 4-B</small></div></li>
-        <li><span class="il-ico cyan"><svg class="ic"><use href="#i-user"/></svg></span><div><b>Civilian presence</b><small>Low — night shift skeleton crew, 12–18 workers</small></div></li>
-        <li><span class="il-ico red"><svg class="ic"><use href="#i-warn"/></svg></span><div><b>Response force</b><small>Armed QRF on standby, ETA 6 min from North Relay post</small></div></li>
+        <li><span class="il-ico amber"><svg class="ic"><use href="#i-radar"/></svg></span><div><b>Harbor patrol cycle</b><small>Boat sweep 11 min · 3 min gap</small></div></li>
+        <li><span class="il-ico cyan"><svg class="ic"><use href="#i-intel"/></svg></span><div><b>CCTV coverage</b><small>Partial — docks 1–3 live, shed 4-B blind</small></div></li>
+        <li><span class="il-ico cyan"><svg class="ic"><use href="#i-user"/></svg></span><div><b>Civilian presence</b><small>Low — night skeleton crew</small></div></li>
+        <li><span class="il-ico red"><svg class="ic"><use href="#i-warn"/></svg></span><div><b>Response force</b><small>QRF standby · ETA 6 min</small></div></li>
       </ul>
       <div class="ctx-rule"></div>
       <div class="ctx-sec-head">SOURCES</div>
@@ -1247,7 +1248,7 @@
       <div class="ctx-spacer"></div>
       <div class="ctx-stage">
         <div class="ctx-stage-head"><span>INTEL FRESHNESS</span><span class="mono">T-2H</span></div>
-        <p class="ctx-note">Last updated 12:35 by N. SOLEN. Re-run a scan from the INTEL section before deployment.</p>
+        <p class="ctx-note">Updated 12:35 by N. SOLEN. Re-scan in 09 INTEL before deploying.</p>
       </div>
     </div>
     </div>
@@ -1270,7 +1271,7 @@
         <div class="ctx-sec-head">STAGE TIMELINE</div>
         <ul class="mon-stage-list" id="monStageList"></ul>
         <div class="ctx-spacer"></div>
-        <div class="ctx-handler"><b>HANDLER — OVERWATCH</b><span id="monHandlerNote">Night crew on the quay. Keep it quiet — Port Authority rotates its patrol at 02:00 and the dock mouth goes blind for three minutes.</span></div>
+        <div class="ctx-handler"><b>HANDLER — OVERWATCH</b><span id="monHandlerNote">Quay is quiet. Patrol rotates 02:00 — dock mouth blind 3 min.</span></div>
       </div>
       <div class="ctx-pane" data-mpane="squad">
         <div class="ctx-sec-head" style="margin-top:2px">SQUAD VITALS <span class="sec-count" id="monSquadCount">2 DEPLOYED</span></div>
@@ -1299,7 +1300,7 @@
         <div class="ctx-spacer"></div>
         <div class="ctx-stage">
           <div class="ctx-stage-head"><span>RETURN TO HQ</span><span class="mono">CONFIRM</span></div>
-          <p class="ctx-note">Returning applies squad status changes, updates active operations and posts the debrief to the HQ notification log.</p>
+          <p class="ctx-note">Applies squad status, updates operations, posts to the HQ log.</p>
         </div>
       </div>
     </div>
@@ -1428,7 +1429,7 @@
     <!-- MONITOR TRANSIT DOCK -->
     <div class="dock-set" data-dockset="mon-transit">
       <button class="dock-btn danger" data-action="abort">ABORT MISSION</button>
-      <div class="dock-hint">SIMULATION RUNNING · 12s PER STAGE AT 1× · SPEED IN PANEL HEADER</div>
+      <div class="dock-hint">SIM RUNNING · 12s/STAGE AT 1× · SPEED IN HEADER</div>
       <button class="dock-btn deploy" id="btnFastForward2"><span>NEXT CHECKPOINT</span></button>
     </div>
 
@@ -1551,5 +1552,6 @@
 
 <script src="app.js"></script>
 <script src="i18n.js"></script>
+<script src="panoptyca.js"></script>
 </body>
 </html>

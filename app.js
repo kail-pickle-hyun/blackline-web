@@ -36,17 +36,17 @@
      ══════════════════════════════════════════════════════════ */
   const FACTIONS = {
     kta:      { id: 'kta', name: 'KTA', full: 'Karsk Transitional Authority', role: 'Interim administration · customs · policing', icon: 'i-f-kta',
-                note: 'Holds customs authority and seizure warrants over every crate and ledger on the Karsk quay. Pays by the book — and audits the paperwork afterwards.' },
+                note: 'Customs authority over every crate on the Karsk quay. Pays by the book.' },
     sml:      { id: 'sml', name: 'SML', full: 'Sable Meridian Logistics', role: 'Multinational logistics', icon: 'i-f-sml',
-                note: 'Real owner of the port and rail logistics. Since the LATTICE outage it has pushed insurance claims and ownership recoveries through anyone who will carry them.' },
+                note: 'Owns port and rail logistics. Pushes recovery claims through any carrier.' },
     oram:     { id: 'oram', name: 'ORAM', full: 'Orison Relief & Monitoring Mission', role: 'International relief · medical · observation', icon: 'i-f-oram',
-                note: 'Unarmed relief and medical mission. Deepest trust with the people of Karsk, thinnest budget — every contract is paid from donor funds.' },
+                note: 'Unarmed aid mission. Highest trust, thinnest budget — donor-funded.' },
     vsg:      { id: 'vsg', name: 'VSG', full: 'Vesper Security Group', role: 'Rival private military contractor', icon: 'i-f-vsg',
-                note: 'The largest rival PMC in the corridor. Keeps standing teams in Karsk and bids against BLACKLINE on the same contracts.' },
+                note: 'Largest rival PMC. Bids against BLACKLINE on the same contracts.' },
     greyhook: { id: 'greyhook', name: 'GREYHOOK', full: 'Greyhook Network', role: 'Informal recovery · smuggling · intel market', icon: 'i-f-gh',
-                note: 'Informal recovery, smuggling and intelligence brokerage. Controls toll routes and knows the price of every secret in the corridor.' },
+                note: 'Smuggling and intel brokerage. Controls toll routes, sells secrets.' },
     kcdl:     { id: 'kcdl', name: 'KCDL', full: 'Karsk Civic Defense League', role: 'Local militia coalition', icon: 'i-f-kcdl',
-                note: 'Neighbourhood defence league. Decides who may pass through Low District and Iron Mile — and keeps its own ledgers on KTA seizures.' }
+                note: 'Local militia. Controls Low District and Iron Mile — logs KTA seizures.' }
   };
 
   const CONTRACTS_DEF = [
@@ -58,8 +58,8 @@
       exfilName: 'Helipad North', qrf: 'KTA QRF',
       basePay: 54800, baseRisk: 58, deployFee: 900, limitSec: 4324, lootBase: 9200,
       thumb: 'assets/port_karsk_thumb.webp', issuer: 'kta',
-      brief: 'A sealed container sits in shed 4-B of the Port Karsk container yard at the centre of a three-way ownership dispute. KTA wants it off the quay before the morning shift — quietly.',
-      handler: 'Night crew on the quay. Keep it quiet — Port Authority rotates its patrol at 02:00 and the dock mouth goes blind for three minutes.',
+      brief: 'Sealed container C-7, shed 4-B. Three owners claim it. KTA wants it gone before the morning shift.',
+      handler: 'Quay is quiet. Patrol rotates 02:00 — dock mouth blind 3 min.',
       requirements: ['2+ OPERATIVES', 'BREACH CHARGE ADVISED', 'EXFIL BEFORE 04:00'],
       risks: ['Harbor patrol sweep every 11 min', 'CCTV blind on shed 4-B · 3 min window', 'Armed KTA QRF · ETA 6 min'],
       objectives: ['Retrieve sealed container (0/1)', 'Extract to helipad', 'Minimize casualties'],
@@ -100,8 +100,8 @@
       exfilName: 'East Viaduct', qrf: 'KCDL QRF',
       basePay: 46000, baseRisk: 49, deployFee: 800, limitSec: 3480, lootBase: 7800,
       thumb: 'assets/thumb_iron_mile.webp', issuer: 'sml',
-      brief: 'A sealed SML priority crate has been sitting in a dead freight wagon at the Wagon Graveyard since the LATTICE outage. Two parties have filed claims; SML wants the crate in its own hands before KCDL impounds the line.',
-      handler: 'The yard lights are still on a timer. A KCDL toll post watches the west fence — they log every truck but nobody walks the sidings after midnight.',
+      brief: 'SML priority crate, dead wagon at Siding 3. Move it before KCDL impounds the line.',
+      handler: 'Yard lights on a timer. KCDL toll post on the west fence — sidings unwatched after midnight.',
       requirements: ['2+ OPERATIVES', 'CARRY GEAR ADVISED', 'AVOID KCDL TOLL POST'],
       risks: ['KCDL toll post at the west fence', 'Signal house still powered · cameras live', 'Rusted couplers slow the load-out'],
       objectives: ['Recover SML priority crate (0/1)', 'Extract via East Viaduct', 'Minimize casualties'],
@@ -142,8 +142,8 @@
       exfilName: 'South Canal', qrf: 'KCDL QRF',
       basePay: 39500, baseRisk: 41, deployFee: 700, limitSec: 3900, lootBase: 6400,
       thumb: 'assets/thumb_low_district.webp', issuer: 'oram',
-      brief: 'An ORAM medical team went silent inside Clinic Nine four days ago. Recover their field triage log and confirm whether anyone is still alive — then bring them out through South Canal.',
-      handler: 'Water is thigh-deep on Flood Street. KCDL checkpoints hold the dry corners and they know the ORAM medics by name — tell them you are there to help.',
+      brief: 'ORAM medics silent in Clinic Nine for four days. Recover the triage log and bring them out via South Canal.',
+      handler: 'Flood Street is thigh-deep. KCDL holds the dry corners — they know the ORAM medics by name.',
       requirements: ['2+ OPERATIVES', 'MEDICAL GEAR ADVISED', 'SOFT CONTACT PREFERRED'],
       risks: ['Flooded streets slow movement', 'KCDL checkpoints on dry corners', 'Clinic structure unstable · partial collapse'],
       objectives: ['Reach Clinic Nine and recover log (0/1)', 'Extract via South Canal', 'Minimize casualties'],
@@ -184,8 +184,8 @@
       exfilName: 'Ridge Extraction', qrf: 'VSG QRF',
       basePay: 63200, baseRisk: 67, deployFee: 1100, limitSec: 3180, lootBase: 10500,
       thumb: 'assets/thumb_north_relay.webp', issuer: 'greyhook',
-      brief: 'For forty-three minutes during the LATTICE outage someone ran a second signal route through North Relay. The log that proves it still sits on Repeater Alpha. Greyhook will pay in advance for the raw copy.',
-      handler: 'The service road is watched from the relay bunker. Red beacons are your clock — the watcher changes shift when the tower light cycles twice.',
+      brief: 'A second signal route ran through North Relay during the outage. The log is on Repeater Alpha — Greyhook pays in advance.',
+      handler: 'Relay bunker watches the service road. Watcher changes shift when the tower light cycles twice.',
       requirements: ['3 OPERATIVES ADVISED', 'TECH / RECON GEAR', 'ZERO SKYLINE EXPOSURE'],
       risks: ['VSG overwatch on the ridge', 'Tripwire sensors on the service road', 'Blizzard cuts visibility to 30 m'],
       objectives: ['Tap Repeater Alpha and pull log (0/1)', 'Extract via Ridge LZ', 'Minimize casualties'],
@@ -226,8 +226,8 @@
       exfilName: 'West Service Gate', qrf: 'VSG QRF',
       basePay: 88400, baseRisk: 81, deployFee: 1500, limitSec: 4200, lootBase: 14800,
       thumb: 'assets/thumb_red_basin.webp', issuer: 'vsg',
-      brief: 'VSG has an inside line on a sealed document case locked in the Corporate Vault beneath the Red Basin refinery. They cannot be seen entering the plant themselves — BLACKLINE can.',
-      handler: 'Vault B is covered by camera with no blind angle. The guard patrol loops every seven minutes; the refinery flare test blacks out the monitors when it fires.',
+      brief: 'Sealed document case in the Red Basin Corporate Vault. VSG can’t be seen entering — BLACKLINE can.',
+      handler: 'Vault B has no camera blind angle. Guard loop 7 min; the flare test blacks out monitors.',
       requirements: ['3+ OPERATIVES', 'JAMMER / DRONE ADVISED', 'ARMOR ADVISED · EXTREME RISK'],
       risks: ['Refinery guard loop every 7 min', 'Camera coverage · no blind angle', 'Chemical leak sirens randomise patrols'],
       objectives: ['Breach Corporate Vault and pull case (0/1)', 'Extract via West Service', 'Minimize casualties'],
@@ -268,8 +268,8 @@
       exfilName: 'Breakwater', qrf: 'KTA QRF',
       basePay: 35800, baseRisk: 26, deployFee: 600, limitSec: 2700, lootBase: 5200,
       thumb: 'assets/thumb_bonded_warehouse.webp', issuer: 'kcdl',
-      brief: 'KCDL claims KTA has been quietly rewriting seizure records in the Bonded Warehouse archive. A single ledger copy would prove it — and KCDL has scraped together the fee to get one.',
-      handler: 'The archive floor is staffed by one night clerk and a camera pointed at the wrong door. Keep it clean and walk out with the ledger — no shots, no sirens.',
+      brief: 'KTA is rewriting seizure records in the Bonded Warehouse archive. Lift one ledger copy to prove it.',
+      handler: 'One night clerk, one camera on the wrong door. Walk out with the ledger — no shots, no sirens.',
       requirements: ['1+ OPERATIVE', 'STEALTH GEAR ADVISED', 'LOW PROFILE · QUIET EXFIL'],
       risks: ['Customs watch on the gate', 'Archive camera covers the stairwell', 'Port patrol passes Breakwater hourly'],
       objectives: ['Lift the customs ledger copy (0/1)', 'Extract via Breakwater', 'Minimize casualties'],
@@ -365,7 +365,7 @@
     speed:     { id: 'speed', name: 'SPEED', hint: '+2', riskMod: 2, lootMod: -0.1, desc: 'In and out fast — stage clock 25% shorter.' }
   };
   const WOUNDED = {
-    evacuate:  { id: 'evacuate', name: 'EVACUATE', hint: '-1', riskMod: -1, injuryMod: 0, lootMod: 0, desc: 'Bug out early when anyone goes down. Lowers extraction exposure.' },
+    evacuate:  { id: 'evacuate', name: 'EVACUATE', hint: '-1', riskMod: -1, injuryMod: 0, lootMod: 0, desc: 'Bug out early on a downed operative. Less exfil exposure.' },
     stabilize: { id: 'stabilize', name: 'STABILIZE', hint: '±0', riskMod: 0, injuryMod: -0.15, lootMod: 0, desc: 'Patch up and press the objective. Injury severity −15%.' },
     leave:     { id: 'leave', name: 'LEAVE', hint: '+3', riskMod: 3, injuryMod: 0.1, lootMod: 0.15, desc: 'Objective over people. More risk, +15% loot.' }
   };
@@ -387,10 +387,10 @@
       { id: 'bulwark', name: 'BULWARK RIG', cls: 'HEAVY ARMOR', img: 'assets/gear_armor_heavy.webp', weight: 6.1, protection: 8, stealth: -2, cost: 1100, skill: { stealth: -2, carry: -4 }, desc: 'Full exo-rig. Heavy, absorbs hits.' }
     ],
     utilities: [
-      { id: 'medkit', name: 'TRAUMA MEDKIT', cls: 'UTILITY', img: 'assets/gear_util_medkit.webp', weight: 0.8, cost: 250, skill: { medical: 2 }, desc: 'Unlocks USE MEDKIT in the field (+40 HP, 1 charge).' },
+      { id: 'medkit', name: 'TRAUMA MEDKIT', cls: 'UTILITY', img: 'assets/gear_util_medkit.webp', weight: 0.8, cost: 250, skill: { medical: 2 }, desc: '+40 HP · 1 charge · unlocks USE MEDKIT in the field.' },
       { id: 'breach', name: 'BREACH CHARGE', cls: 'UTILITY', img: 'assets/gear_util_breach.webp', weight: 0.6, cost: 300, skill: { tech: 1, combat: 2 }, desc: 'Forces container C-7 even if retrieval is contested.' },
-      { id: 'jammer', name: 'SIGNAL JAMMER', cls: 'UTILITY', img: 'assets/gear_util_jammer.webp', weight: 0.9, cost: 350, skill: { stealth: 3, tech: 1 }, desc: 'Blocks CCTV and patrol radios. +3 stealth, −3 risk.' },
-      { id: 'drone', name: 'RECON DRONE', cls: 'UTILITY', img: 'assets/gear_util_drone.webp', weight: 1.1, cost: 400, skill: { recon: 4, tech: 1 }, desc: 'Pre-marks contacts. −5 risk, extra loot chance.' }
+      { id: 'jammer', name: 'SIGNAL JAMMER', cls: 'UTILITY', img: 'assets/gear_util_jammer.webp', weight: 0.9, cost: 350, skill: { stealth: 3, tech: 1 }, desc: 'Blocks CCTV and radios. +3 stealth · −3 risk.' },
+      { id: 'drone', name: 'RECON DRONE', cls: 'UTILITY', img: 'assets/gear_util_drone.webp', weight: 1.1, cost: 400, skill: { recon: 4, tech: 1 }, desc: 'Pre-marks contacts. −5 risk · extra loot chance.' }
     ],
     sidearms: [
       { id: 'p9', name: 'P-9 SIDEARM', cls: '9MM PISTOL', img: 'assets/gear_sidearm_p9.webp', weight: 0.9, cost: 0, skill: { combat: 2 }, desc: 'Suppressed 9mm sidearm — quiet backup.' },
@@ -434,10 +434,10 @@
   };
 
   const TRAINING_PROGRAMS = [
-    { id: 'cqb', name: 'CQB DRILL', skill: 'combat', gain: 8, fatigue: 12, cost: 1200, desc: 'Close-quarters breaching repetitions with live sims.' },
-    { id: 'recon', name: 'RECON COURSE', skill: 'recon', gain: 8, fatigue: 14, cost: 1100, desc: 'Route reading, spotting and silent movement drills.' },
-    { id: 'med', name: 'MED REFRESH', skill: 'medical', gain: 8, fatigue: 10, cost: 900, desc: 'Trauma care refresher — tourniquets to field surgery.' },
-    { id: 'tech', name: 'TECH LAB', skill: 'tech', gain: 8, fatigue: 10, cost: 1000, desc: 'Signal intercept, drone control and lock systems.' }
+    { id: 'cqb', name: 'CQB DRILL', skill: 'combat', gain: 8, fatigue: 12, cost: 1200, desc: 'CQB breaching reps with live sims.' },
+    { id: 'recon', name: 'RECON COURSE', skill: 'recon', gain: 8, fatigue: 14, cost: 1100, desc: 'Route reading, spotting, silent movement.' },
+    { id: 'med', name: 'MED REFRESH', skill: 'medical', gain: 8, fatigue: 10, cost: 900, desc: 'Tourniquets to field surgery — refresher.' },
+    { id: 'tech', name: 'TECH LAB', skill: 'tech', gain: 8, fatigue: 10, cost: 1000, desc: 'Signal intercept, drone control, locks.' }
   ];
 
   function seedRecord(day, opId, title, outcome, hpFrom, hpTo, note) {
@@ -452,8 +452,8 @@
       skills: { stealth: 38, recon: 44, combat: 84, carry: 76, tech: 34, medical: 28 },
       gear: { primary: 'carbine', sidearm: 'p9', armor: 'plate', rig: 'assault', optics: 'nvg', utility: 'medkit' },
       traits: [
-        { name: 'LINE COMMANDER', eff: '−2 OP RISK', icon: 'i-flag', desc: 'Commands the line — attached squad lowers operation risk by 2.' },
-        { name: 'BREACHER', eff: '+6 COMBAT', icon: 'i-bolt', desc: 'Door charges and CQB — close-quarters combat bonus.' },
+        { name: 'LINE COMMANDER', eff: '−2 OP RISK', icon: 'i-flag', desc: 'Attached squad −2 op risk.' },
+        { name: 'BREACHER', eff: '+6 COMBAT', icon: 'i-bolt', desc: 'Door charges and CQB bonus.' },
         { name: 'STEADY', eff: '+10 MORALE', icon: 'i-shield', desc: 'Keeps the squad steady under fire.' }
       ],
       record: [
@@ -467,9 +467,9 @@
       skills: { stealth: 82, recon: 88, combat: 54, carry: 46, tech: 50, medical: 26 },
       gear: { primary: 'smg', sidearm: 'p9', armor: 'liner', rig: 'assault', optics: 'nvg', utility: 'jammer' },
       traits: [
-        { name: 'RECON OPTICS', eff: '+2 STEALTH · −2 RISK', icon: 'i-radar', desc: 'Scout optics and silent movement lower operation risk by 2.' },
+        { name: 'RECON OPTICS', eff: '+2 STEALTH · −2 RISK', icon: 'i-radar', desc: 'Attached squad −2 op risk.' },
         { name: 'SPOTTER', eff: '+3 SYNERGY', icon: 'i-intel', desc: 'Pairs with LATCH for spotter cover.' },
-        { name: 'LIGHT FOOT', eff: '−20% FATIGUE', icon: 'i-route', desc: 'Recovers fatigue faster than the rest of the roster.' }
+        { name: 'LIGHT FOOT', eff: '−20% FATIGUE', icon: 'i-route', desc: 'Faster fatigue recovery.' }
       ],
       record: [
         seedRecord('DAY 22', 'OP-112', 'NORTH RELAY · SIGNAL RECOVERY', 'SUCCESS', 100, 64, 'Wounded on exfil'),
@@ -482,8 +482,8 @@
       skills: { stealth: 24, recon: 32, combat: 78, carry: 88, tech: 66, medical: 24 },
       gear: { primary: 'carbine', sidearm: 'raptor', armor: 'bulwark', rig: 'assault', optics: 'mono', utility: 'breach' },
       traits: [
-        { name: 'DEMOLITIONIST', eff: '+8 TECH', icon: 'i-bolt', desc: 'Shaped charges and breach work — technical checks +8.' },
-        { name: 'HEAVY LIFTER', eff: '+8 CARRY', icon: 'i-crate', desc: 'Carries the heavy rig and spare plates without slowing.' }
+        { name: 'DEMOLITIONIST', eff: '+8 TECH', icon: 'i-bolt', desc: 'Breach and charges · +8 TECH.' },
+        { name: 'HEAVY LIFTER', eff: '+8 CARRY', icon: 'i-crate', desc: 'Heavy rig carry, no slowdown.' }
       ],
       record: [
         seedRecord('DAY 22', 'OP-113', 'PORT KARSK · BREACH SUPPORT', 'PARTIAL', 100, 38, 'Wounded in the yard firefight')
@@ -495,9 +495,9 @@
       skills: { stealth: 38, recon: 50, combat: 48, carry: 44, tech: 76, medical: 84 },
       gear: { primary: 'carbine', sidearm: 'p9', armor: 'plate', rig: 'med', optics: 'nvg', utility: 'medkit' },
       traits: [
-        { name: 'FIELD MEDIC', eff: '−2 RISK · −20% INJURY', icon: 'i-medic', desc: 'Field medic attached lowers risk by 2 and injury severity by 20%.' },
-        { name: 'TECHNICIAN', eff: '+8 TECH', icon: 'i-gear', desc: 'Jammers, drones and locks are second nature.' },
-        { name: 'CALM', eff: '+8 MORALE', icon: 'i-shield', desc: 'Keeps a cool head in the yard.' }
+        { name: 'FIELD MEDIC', eff: '−2 RISK · −20% INJURY', icon: 'i-medic', desc: 'Attached · −2 risk · −20% injury.' },
+        { name: 'TECHNICIAN', eff: '+8 TECH', icon: 'i-gear', desc: 'Jammers, drones, locks · +8 TECH.' },
+        { name: 'CALM', eff: '+8 MORALE', icon: 'i-shield', desc: 'Keeps a cool head under fire.' }
       ],
       record: [
         seedRecord('DAY 21', 'OP-110', 'PORT KARSK · CONTAINER RETRIEVAL', 'SUCCESS', 100, 100, 'Patched the squad on exfil'),
@@ -510,8 +510,8 @@
       skills: { stealth: 22, recon: 30, combat: 82, carry: 90, tech: 34, medical: 22 },
       gear: { primary: 'carbine', sidearm: 'raptor', armor: 'bulwark', rig: 'assault', optics: 'mono', utility: 'breach' },
       traits: [
-        { name: 'HEAVY BREACHER', eff: '+8 COMBAT', icon: 'i-bolt', desc: 'Front-door specialist — leads the breach.' },
-        { name: 'PORT HAULER', eff: '+6 CARRY', icon: 'i-crate', desc: 'Years on the Karsk docks — carries heavy loads.' }
+        { name: 'HEAVY BREACHER', eff: '+8 COMBAT', icon: 'i-bolt', desc: 'Front-door breacher.' },
+        { name: 'PORT HAULER', eff: '+6 CARRY', icon: 'i-crate', desc: 'Dock hauler · +6 CARRY.' }
       ],
       record: [] },
     { id: 'loom', name: 'P. VARGA', callsign: 'LOOM', realName: 'Priya "Loom" Varga', code: 'CND-002', role: 'Tech Scout · Recon', roleKey: 'tech',
@@ -638,10 +638,10 @@
   const INTEL_REGIONS = [
     { key: 'pk', code: 'PK', name: 'Port Karsk', sub: 'Container terminal · customs gate',
       pin: [356, 420], thumb: 'assets/port_karsk_thumb.webp', clearance: 0,
-      desc: 'Container terminal and bonded warehouse district — the corridor\'s main customs gate. KTA holds the quay, SML owns the cargo, and Greyhook owns the price of a secret.',
+      desc: 'Container terminal and bonded warehouse district — the corridor’s customs gate. KTA holds the quay, SML owns the cargo.',
       sites: 'SHED 4-B · BONDED WAREHOUSE · PIER 7',
       factions: { kta: 34, sml: 28, greyhook: 20, vsg: 18 },
-      readout: ['Harbor patrol sweeps every 11 min · dock mouth blind for 3 min at 02:00', 'KTA QRF on standby · ETA 6 min from North Relay post', 'CCTV live on docks 1–3 · shed 4-B is a blind spot'],
+      readout: ['Harbor patrol sweeps every 11 min · dock mouth blind for 3 min at 02:00', 'KTA QRF standby · ETA 6 min', 'CCTV docks 1–3 · shed 4-B blind'],
       reports: [
         { id: 'IR-PK-1', kind: 'SIGINT', title: 'Harbor patrol cycle', src: 'SATELLITE · SIGNALS',
           text: 'KTA harbor patrols pass the dock mouth every 11 minutes. The 02:00 handover leaves a 3-minute blind window before the next boat clears Pier 7.' },
@@ -652,7 +652,7 @@
       ] },
     { key: 'im', code: 'IM', name: 'Iron Mile', sub: 'Dead rail yard · freight corridor',
       pin: [500, 250], thumb: 'assets/thumb_iron_mile.webp', clearance: 0,
-      desc: 'A dead rail yard where freight trains stopped when the LATTICE grid fell. KCDL and SML still contest the toll rights along the line.',
+      desc: 'Dead rail yard where freight stopped when the LATTICE grid fell. KCDL and SML still fight over toll rights.',
       sites: 'WAGON GRAVEYARD · SIDING 3 · SIGNAL HOUSE',
       factions: { kcdl: 30, sml: 26, vsg: 22, greyhook: 22 },
       readout: ['KCDL toll post logs every truck at the west fence', 'Signal house still powered · cameras live on siding 3', 'Rusted couplers slow any load-out from the wagons'],
@@ -666,7 +666,7 @@
       ] },
     { key: 'ld', code: 'LD', name: 'Low District', sub: 'Half-drowned housing · levee breach',
       pin: [742, 545], thumb: 'assets/thumb_low_district.webp', clearance: 0,
-      desc: 'A half-drowned residential district behind the broken levee. ORAM and KCDL are holding the remaining residents together while supplies run out.',
+      desc: 'Half-drowned housing district behind the broken levee. ORAM and KCDL hold the remaining residents together.',
       sites: 'CLINIC NINE · FLOOD STREET · SCHOOL SHELTER',
       factions: { kcdl: 32, oram: 28, greyhook: 18, kta: 12, sml: 10 },
       readout: ['Flood Street waist-deep · Rooftop Walk is the fast route', 'KCDL checkpoints at Arman Checkpoint and the Pump House', 'Civilians move at first light · dawn draws a crowd'],
@@ -680,7 +680,7 @@
       ] },
     { key: 'nr', code: 'NR', name: 'North Relay', sub: 'Mountain relay station · military bunker',
       pin: [905, 130], thumb: 'assets/thumb_north_relay.webp', clearance: 0,
-      desc: 'The mountain relay station every signal in the corridor passes through. It is also where the unauthorized transmissions were caught during the LATTICE outage.',
+      desc: 'Mountain relay station every corridor signal passes through — and where the outage transmissions were caught.',
       sites: 'RELAY SPINE · ARCHIVE ROOM · BUNKER ACCESS',
       factions: { kta: 30, vsg: 28, sml: 16, greyhook: 14, kcdl: 12 },
       readout: ['Relay spine carries every Karsk signal · 24h monitoring', 'Bunker Access is single file under a VSG camera', 'Dead antenna field gives a blind approach from the ridge'],
@@ -694,7 +694,7 @@
       ] },
     { key: 'rb', code: 'RB', name: 'Red Basin', sub: 'Refinery · chemical · power complex',
       pin: [1110, 342], thumb: 'assets/thumb_red_basin.webp', clearance: 14000,
-      desc: 'Refinery, chemical and power complex on the corridor edge. SML and VSG split facility security and thin smoke covers the sky every night.',
+      desc: 'Refinery, chemical and power complex. SML and VSG split security; smoke covers the sky every night.',
       sites: 'CORPORATE VAULT · REFINERY LINE · TANK FARM',
       factions: { sml: 34, vsg: 26, kta: 16, greyhook: 14, kcdl: 10 },
       readout: ['Vault cameras cover every corridor · no dead zone', 'VSG patrols tank farm in pairs on a 12-minute loop', 'Waste channel maintenance window opens 6 min each hour at :40'],
@@ -718,41 +718,41 @@
   const FACILITY_DEFS = [
     { id: 'armory', name: 'ARMORY', tag: 'STORAGE · GEAR', icon: 'i-inventory', maxLv: 3,
       costs: [6000, 12000, 20000], upkeep: 400,
-      desc: 'Reinforced racks and an annex cage expand warehouse capacity in 07 INVENTORY.',
+      desc: '+8 storage capacity per level.',
       eff: lv => '+8 storage units per level · now +' + (8 * lv) + ' (' + (INV_CAPACITY + 8 * lv) + ' total)',
       next: lv => '+8 storage units → ' + (INV_CAPACITY + 8 * (lv + 1)) + ' total',
       short: lv => 'CAP ' + (INV_CAPACITY + 8 * lv) },
     { id: 'medbay', name: 'MEDBAY', tag: 'MEDICAL · RECOVERY', icon: 'i-medic', maxLv: 3,
       costs: [9000, 18000, 30000], upkeep: 350,
-      desc: 'A full trauma bay lowers treatment costs in 06 PERSONNEL and restores more fatigue.',
+      desc: 'Treatment −15% · recovery +10 fatigue.',
       eff: lv => 'Treatment −' + (15 * lv) + '% · recovery +' + (10 * lv) + ' fatigue',
       next: lv => 'Treatment −15% · recovery +10 fatigue',
       short: lv => '−' + (15 * lv) + '% COST' },
     { id: 'inteldesk', name: 'INTEL DESK', tag: 'SIGINT · ANALYSIS', icon: 'i-radar', maxLv: 3,
       costs: [8000, 16000, 26000], upkeep: 450,
-      desc: 'Dedicated analysts cut the cost of regional INTEL SCANS in 09 INTEL and deepen the risk estimate.',
+      desc: 'Regional INTEL SCANS cost −20%/level.',
       eff: lv => 'Scan cost −' + (20 * lv) + '% · risk cut +' + lv,
       next: lv => 'Scan cost −20% · risk cut +1',
       short: lv => '−' + (20 * lv) + '% SCAN' },
     { id: 'comms', name: 'COMMS ARRAY', tag: 'NETWORK · RELATIONS', icon: 'i-chat', maxLv: 3,
       costs: [7000, 14000, 22000], upkeep: -600,
-      desc: 'A directional array trims daily upkeep and lifts supplier standing gained from 08 MARKET trades.',
+      desc: 'Cuts daily upkeep · +1 trade standing.',
       eff: lv => 'Daily upkeep −' + fmtC(600 * lv) + ' · trade standing +' + lv,
       next: lv => 'Daily upkeep −$600 · trade standing +1',
       short: lv => '−$' + (600 * lv) + '/D' }
   ];
   const RESEARCH_DEFS = [
     { id: 'r_forecast', tier: 1, name: 'TACTICAL FORECASTING', short: 'FORECASTING', icon: 'i-radar', cost: { funds: 12000, parts: 5 }, req: null,
-      desc: 'Refines intel models so every regional scan cuts contract risk one point deeper and unlocks an analyst forecast report.',
+      desc: 'Each scan cuts contract risk 1 point deeper; unlocks analyst forecast.',
       fx: 'SCAN RISK +1 · ANALYST REPORT' },
     { id: 'r_fieldmed', tier: 1, name: 'FIELD MEDICINE PROTOCOL', icon: 'i-medic', cost: { funds: 10000, parts: 4 }, req: null,
-      desc: 'Extends the Medbay standard: treatment costs fall a further 10% and recovery restores +10 extra fatigue.',
+      desc: 'Treatment −10% · recovery +10 fatigue.',
       fx: 'TREATMENT −10% · RECOVERY +10 FAT' },
     { id: 'r_logistics', tier: 1, name: 'BALLISTIC LOGISTICS', icon: 'i-crate', cost: { funds: 12000, parts: 6 }, req: null,
-      desc: 'Bulk supply contracts cut every 08 MARKET buy price by 5% and workshop craft costs by 20%.',
+      desc: 'Buy −5% · craft −20%.',
       fx: 'MARKET −5% BUY · CRAFT −20%' },
     { id: 'r_sigint', tier: 2, name: 'SIGNAL DECRYPTION', icon: 'i-bolt', cost: { funds: 18000, parts: 8 }, req: 'r_forecast',
-      desc: 'Decrypts Greyhook relay traffic: market trades raise supplier standing by +2 instead of +1.',
+      desc: 'Market trades give +2 standing instead of +1.',
       fx: 'TRADE STANDING +2 / TRADE' }
   ];
   const MILESTONES = [
@@ -925,11 +925,11 @@
     { id: 'sml', name: 'SML', full: 'Sable Meridian Logistics', icon: 'i-f-sml', kind: 'LOGISTICS', repKey: 'sml', channel: 'CH-08', contact: 'Jonas Krell · Claims & Asset Recovery',
       note: 'Real owner of the port and rail logistics. Pushes insurance claims and ownership recoveries through anyone who will carry them.' },
     { id: 'kcdl', name: 'KCDL', full: 'Karsk Civic Defense League', icon: 'i-f-kcdl', kind: 'MILITIA', repKey: 'kcdl', channel: 'CH-33', contact: 'Arman Velez · Low District',
-      note: 'Neighbourhood defence league. Decides who may pass through Low District and Iron Mile — and keeps its own ledgers on KTA seizures.' },
+      note: 'Local militia. Controls Low District and Iron Mile — logs KTA seizures.' },
     { id: 'oram', name: 'ORAM', full: 'Orison Relief & Monitoring Mission', icon: 'i-f-oram', kind: 'RELIEF', repKey: 'oram', channel: 'CH-04', contact: 'Celia Moret · Field Coordinator',
-      note: 'Unarmed relief and medical mission. Deepest trust with the people of Karsk, thinnest budget — every contract is paid from donor funds.' },
+      note: 'Unarmed aid mission. Highest trust, thinnest budget — donor-funded.' },
     { id: 'kta', name: 'KTA', full: 'Karsk Transitional Authority', icon: 'i-f-kta', kind: 'ADMINISTRATION', repKey: 'kta', channel: 'CH-01', contact: 'Nadja Varek · Senior Contracting Officer',
-      note: 'Holds customs authority and seizure warrants over every crate and ledger on the Karsk quay. Pays by the book — and audits the paperwork afterwards.' }
+      note: 'Customs authority over every crate on the Karsk quay. Pays by the book.' }
   ];
   const MP_EVENTS = [
     { id: 'EV-01', code: 'EV-01', name: 'LATTICE BLACKOUT · +14 DAYS', region: 'Karsk Corridor', phase: 'ACTIVE', pct: 68, window: '14D 06:20',
@@ -1515,7 +1515,7 @@
         '<div class="rd-total"><dt>DUE NOW</dt><dd class="mono">' + fmtM(prep.totalCost) + '</dd></div>' +
       '</dl>' +
       '<button class="deploy-big" id="btnDeployReview"><span>DEPLOY OPERATION</span></button>' +
-      '<p class="rd-note">Fees are deducted on deployment. DEPLOY FEE is the contract insertion cost; FIELD FEES are the per-sortie use &amp; maintenance charge for the issued kit — they do not consume your 07 INVENTORY stock. You can abort any time from the monitor.</p>';
+      '<p class="rd-note">Fees are charged on deployment. Field fees are per-sortie kit use — stock is not consumed. Abort any time from the monitor.</p>';
   }
 
   function setPrepTab(name) {
@@ -2927,7 +2927,7 @@
           '<div class="cb-sum-risk"><div class="cb-sr-top"><span>THREAT INDEX</span><b class="' + rt.cls + '">' + contractRisk(C) + ' / 100</b></div><div class="risk-bar"><i class="' + rt.cls + '" style="width:' + contractRisk(C) + '%"></i></div></div>' +
         '</div>' +
         /* L7 — spell out what EST. NET covers (base pay − deploy fee only) */
-        '<div class="cb-sum-note">EST. NET = PAYOUT − DEPLOY FEE only. Excludes 03 PREPARE kit field fees, insurance premium, medical cover and stage loot.</div>' +
+        '<div class="cb-sum-note">NET = payout − deploy fee. Kit, insurance and loot excluded.</div>' +
       '</div>' +
       '<div class="cb-actions">' +
         '<button class="cb-btn' + (isActive ? ' is-active' : '') + '" id="cbAcceptBtn" data-action="cb-accept"' + (isActive ? ' disabled' : '') + '>' + (isActive ? (result ? 'REPLAY ACTIVE' : 'CONTRACT ACTIVE') : (status === 'COMPLETED' ? 'REACCEPT CONTRACT' : 'ACCEPT CONTRACT')) + '</button>' +
@@ -2966,7 +2966,7 @@
       '</dl>' +
       '<div class="ctx-spacer"></div>' +
       '<div class="ctx-stage"><div class="ctx-stage-head"><span>BOARD RULES</span><span class="mono">02 → 03</span></div>' +
-      '<p class="ctx-note">Select a listing to preview it on the tactical map. ACCEPT CONTRACT assigns it as the active operation; PREPARE OPERATION opens 03 with this contract loaded.</p></div>';
+      '<p class="ctx-note">ACCEPT sets it active. PREPARE opens 03 with this contract.</p></div>';
 
     const isr = $('#cbCtxIssuer');
     if (isr) isr.innerHTML =
@@ -3387,7 +3387,7 @@
       '<ul class="pd-prof">' + top3.map(s => '<li><span>' + s.label + '</span><div class="rmeter"><i style="width:' + clamp(s.eff, 0, 100) + '%"></i></div><b class="mono">' + s.eff + '</b></li>').join('') + '</ul>' +
       '<div class="ctx-spacer"></div>' +
       '<div class="ctx-stage"><div class="ctx-stage-head"><span>ASSIGNMENT</span><span class="mono">' + (isLeadOp(op) ? 'LEAD' : (isRecruit ? 'CANDIDATE' : 'PERSONAL')) + '</span></div>' +
-      '<p class="ctx-note">' + (isRecruit ? 'Sign the contract to add ' + esc(op.name) + ' to the active roster.' : isLeadOp(op) ? 'Squad lead — equipment is synced live to 03 PREPARE LOADOUT.' : 'Personal kit stays with the operative. Only the squad lead kit syncs to 03 LOADOUT.') + '</p>' +
+      '<p class="ctx-note">' + (isRecruit ? 'Sign the contract to add ' + esc(op.name) + ' to the active roster.' : isLeadOp(op) ? 'Lead kit syncs live to 03 LOADOUT.' : 'Personal kit stays with the operative. Only the squad lead kit syncs to 03 LOADOUT.') + '</p>' +
       '<p class="ctx-note" id="perMedbayNote">' + (facLv('medbay') ? 'MEDBAY LV ' + facLv('medbay') + ' · treatment −' + (15 * facLv('medbay')) + '% · recovery +' + (10 * facLv('medbay')) + ' fatigue' : 'MEDBAY LV 0 · treatment at base rate') + (state.research.r_fieldmed ? ' · PROTOCOL +10%' : '') + '</p></div>';
 
     const hired = hiredOps();
@@ -3423,7 +3423,7 @@
         '</div>').join('') + '</div>' : '<p class="ctx-note">All candidates are under contract.</p>') +
       '<div class="ctx-rule"></div>' +
       '<div class="ctx-sec-head">SIGNING POLICY</div>' +
-      '<p class="ctx-note">Signing fees are paid once from company funds. New hires join the active roster immediately and can be assigned in 03 PREPARE TEAM.</p>';
+      '<p class="ctx-note">Signing fees are paid once. New hires join the roster and can deploy in 03 PREPARE.</p>';
   }
 
   function setPerCtxTab(name) {
@@ -3980,7 +3980,7 @@
         '<div class="ctx-sec-head">UPGRADE PATH <span class="sec-count">' + (it.lv >= UPG_MAX ? 'MAX TIER' : 'MK ' + invRoman(it.lv) + ' → MK ' + invRoman(it.lv + 1)) + '</span></div>' +
         (it.lv >= UPG_MAX ? '<p class="ctx-note">Fully upgraded to MK III.</p>' : '<p class="ctx-note">Next: ' + esc(upgFxText(id)) + ' (' + upgradeCost(id, it.lv).parts + ' parts + ' + fmtC(upgradeCost(id, it.lv).funds) + ').</p>') +
         '<div class="ctx-spacer"></div>' +
-        '<div class="ctx-stage"><div class="ctx-stage-head"><span>SHARED STATE</span><span class="mono">07 ↔ 03 ↔ 06</span></div><p class="ctx-note">Upgrades and mods apply live to 03 PREPARE LOADOUT and 06 PERSONNEL gear effects.</p></div>';
+        '<div class="ctx-stage"><div class="ctx-stage-head"><span>SHARED STATE</span><span class="mono">07 ↔ 03 ↔ 06</span></div><p class="ctx-note">Upgrades and mods apply live in 03 LOADOUT and 06.</p></div>';
     }
 
     const st = $('#invCtxStorage');
@@ -4011,7 +4011,7 @@
         '<div class="ctx-sec-head">OUT OF FREE STOCK <span class="sec-count">' + shortList.length + '</span></div>' +
         '<p class="ctx-note">' + (shortList.length ? shortList.slice(0, 5).map(function (k) { return GEAR_INDEX[k].item.name; }).join(', ') + (shortList.length > 5 ? ' …' : '') + ' — every owned copy is assigned. Buy more in 08 MARKET.' : 'Every item has at least one free copy in storage.') + '</p>' +
         '<div class="ctx-spacer"></div>' +
-        '<div class="ctx-stage"><div class="ctx-stage-head"><span>CAPACITY RULE</span><span class="mono">' + state.invCapacity + ' MAX</span></div><p class="ctx-note">Crafting and buying add units; dismantling or selling salvage frees space.</p></div>';
+        '<div class="ctx-stage"><div class="ctx-stage-head"><span>CAPACITY RULE</span><span class="mono">' + state.invCapacity + ' MAX</span></div><p class="ctx-note">Craft or buy to add units; dismantle or sell to free space.</p></div>';
     }
 
     const se = $('#invCtxSets');
@@ -4032,9 +4032,9 @@
           return '<li class="' + (active ? 'is-on' : '') + '"><div><b>' + esc(s.name) + '</b><small>' + esc(s.tag) + '</small></div>' +
             (active ? '<em>ACTIVE</em>' : '<button class="ctx-mini-btn" data-inv-set="' + s.id + '">APPLY</button>') + '</li>';
         }).join('') + '</ul>' +
-        '<p class="ctx-note">A full set replaces the squad lead\u2019s PRIMARY, ARMOR and UTILITY. It syncs to 03 PREPARE LOADOUT and the lead operative\u2019s kit in 06 PERSONNEL.</p>' +
+        '<p class="ctx-note">A full set replaces the lead’s PRIMARY, ARMOR, UTILITY — synced to 03 and 06.</p>' +
         '<div class="ctx-spacer"></div>' +
-        '<div class="ctx-stage"><div class="ctx-stage-head"><span>CUSTOM KIT</span><span class="mono">' + (state.gearSets.custom ? 'SAVED' : 'EMPTY') + '</span></div><p class="ctx-note">' + (state.gearSets.custom ? 'Saved: ' + esc(state.gearSets.custom.tag) : 'Build a kit in 03 LOADOUT or apply a preset, then use SAVE CURRENT KIT in the workshop.') + '</p></div>';
+        '<div class="ctx-stage"><div class="ctx-stage-head"><span>CUSTOM KIT</span><span class="mono">' + (state.gearSets.custom ? 'SAVED' : 'EMPTY') + '</span></div><p class="ctx-note">' + (state.gearSets.custom ? 'Saved: ' + esc(state.gearSets.custom.tag) : 'Build a kit or apply a preset, then SAVE CURRENT KIT.') + '</p></div>';
     }
   }
   function setInvCtxTab(name) {
@@ -4429,7 +4429,7 @@
         '<div class="risk-bar icx-cap"><i style="width:' + state.rep[l.supplier] + '%"></i></div>' +
         '<p class="ctx-note">' + fac.role + '.</p>' +
         '<div class="ctx-spacer"></div>' +
-        '<div class="ctx-stage"><div class="ctx-stage-head"><span>TRADE RULES</span><span class="mono">08 → 07</span></div><p class="ctx-note">BUY adds units to 07 INVENTORY and deducts funds. SELL moves only free copies — equipped kit stays in service. Each trade lifts that supplier\u2019s standing by 1.</p></div>';
+        '<div class="ctx-stage"><div class="ctx-stage-head"><span>TRADE RULES</span><span class="mono">08 → 07</span></div><p class="ctx-note">BUY adds to 07 INVENTORY, SELL moves free copies only — equipped kit stays. Each trade +1 supplier standing.</p></div>';
     }
 
     const sHost = $('#mktCtxSuppliers');
@@ -4443,7 +4443,7 @@
             '<div class="mkt-rep-bar"><i style="width:' + r + '%"></i></div>' +
             '<small>' + f.role + ' · ' + (dd >= 0 ? '−' : '+') + Math.abs(Math.round(dd * 1000) / 10) + '% buy</small></li>';
         }).join('') + '</ul>' +
-        '<p class="ctx-note">Standing rises +1 per trade and improves the price you pay. ORAM is the most trusted buyer; VSG remains hostile.</p>';
+        '<p class="ctx-note">Standing +1 per trade — better prices. ORAM trusts you most; VSG is hostile.</p>';
     }
 
     const wHost = $('#mktCtxWallet');
@@ -5008,7 +5008,7 @@
         '<div class="co-hero-info">' +
           '<span class="co-hero-k">BLACKLINE PRIVATE MILITARY COMPANY</span>' +
           '<h2>FORWARD OPERATING BASE · KARSK CORRIDOR</h2>' +
-          '<p>Facilities, research and reputation — every upgrade feeds live into 02–09.</p>' +
+          '<p>Every upgrade feeds live into 02–09.</p>' +
           '<div class="co-hero-next"><div class="co-hn-top"><span>NEXT MILESTONE</span><b>' + (nextMs ? nextMs.name : 'ALL COMPLETE') + '</b><em>' + (nextMs ? (nextMs.id === 'ms_reserve' ? fmtM(nextMs.cur()) + ' / ' + fmtM(nextMs.goal) : nextMs.cur() + ' / ' + nextMs.goal + ' ' + nextMs.unit) : '6 / 6') + '</em></div><div class="risk-bar"><i style="width:' + msPct + '%"></i></div></div>' +
         '</div>' +
       '</div>' +
@@ -5030,7 +5030,7 @@
   }
 
   function markupCompanyFacilities() {
-    return '<div class="co-sec-head"><div><b>FACILITIES MANAGEMENT</b><span>HQ FACILITY UPGRADES — EFFECTS APPLY LIVE TO 02 · 06 · 07 · 08 · 09</span></div><em>' + totalFacilityLv() + ' / 12 LEVELS · UPKEEP ' + fmtC(dailyUpkeep()) + '/DAY</em></div>' +
+    return '<div class="co-sec-head"><div><b>FACILITIES MANAGEMENT</b><span>HQ FACILITY UPGRADES — LIVE EFFECTS ACROSS 02–09</span></div><em>' + totalFacilityLv() + ' / 12 LEVELS · UPKEEP ' + fmtC(dailyUpkeep()) + '/DAY</em></div>' +
       '<div class="co-fac-grid">' + FACILITY_DEFS.map(f => {
         const lv = facLv(f.id), maxed = lv >= f.maxLv;
         const cost = maxed ? 0 : f.costs[lv];
@@ -5051,7 +5051,7 @@
   }
 
   function markupCompanyResearch() {
-    return '<div class="co-sec-head"><div><b>RESEARCH &amp; UPGRADES</b><span>ONE-TIME STUDIES PAID FROM FUNDS + WORKSHOP PARTS — PERMANENT EFFECTS</span></div><em>' + researchCount() + ' / ' + RESEARCH_DEFS.length + ' UNLOCKED · PARTS ' + state.parts + '</em></div>' +
+    return '<div class="co-sec-head"><div><b>RESEARCH &amp; UPGRADES</b><span>ONE-TIME STUDIES · PERMANENT EFFECTS</span></div><em>' + researchCount() + ' / ' + RESEARCH_DEFS.length + ' UNLOCKED · PARTS ' + state.parts + '</em></div>' +
       '<div class="co-res-grid">' + RESEARCH_DEFS.map(r => {
         const done = !!state.research[r.id];
         const reqOk = !r.req || !!state.research[r.req];
@@ -5077,7 +5077,7 @@
   function markupCompanyReputation() {
     const keys = Object.keys(FACTIONS);
     const maxRep = Math.max.apply(null, keys.map(k => state.rep[k] == null ? 50 : state.rep[k]));
-    return '<div class="co-sec-head"><div><b>REPUTATION &amp; RELATIONS</b><span>SHARED STANDING SOURCE WITH 08 MARKET — TRADES AND INTEL LIFT THE SAME VALUES</span></div><em>6 FACTIONS · BEST ' + repLabel(maxRep) + ' ' + maxRep + '</em></div>' +
+    return '<div class="co-sec-head"><div><b>REPUTATION &amp; RELATIONS</b><span>STANDING SHARED WITH 08 MARKET</span></div><em>6 FACTIONS · BEST ' + repLabel(maxRep) + ' ' + maxRep + '</em></div>' +
       '<div class="co-reps">' + keys.map(k => {
         const f = FACTIONS[k], r = state.rep[k] == null ? 50 : state.rep[k];
         const dd = Math.round(repDiscount(k) * 1000) / 10;
@@ -5108,7 +5108,7 @@
   }
 
   function markupCompanyMilestones() {
-    return '<div class="co-sec-head"><div><b>PROGRESSION MILESTONES</b><span>COMPANY GROWTH TRACKED LIVE ACROSS ALL SCREENS</span></div><em>' + completedMilestones() + ' / ' + MILESTONES.length + ' COMPLETE</em></div>' +
+    return '<div class="co-sec-head"><div><b>PROGRESSION MILESTONES</b><span>MILESTONES · LIVE ACROSS ALL SCREENS</span></div><em>' + completedMilestones() + ' / ' + MILESTONES.length + ' COMPLETE</em></div>' +
       '<div class="co-ms-list">' + MILESTONES.map(m => {
         const cur = m.cur(), done = cur >= m.goal, pct = clamp(Math.round(cur / m.goal * 100), 0, 100);
         const curTxt = m.id === 'ms_reserve' ? fmtM(cur) + ' / ' + fmtM(m.goal) : cur + ' / ' + m.goal + ' ' + m.unit;
@@ -5264,7 +5264,7 @@
           '<div class="kv-row"><dt>NET RESULT</dt><dd class="mono">' + fmtDelta(s.net) + '</dd></div>' +
         '</dl>' +
         '<div class="ctx-spacer"></div>' +
-        '<div class="ctx-stage"><div class="ctx-stage-head"><span>TOP BAR SYNC</span><span class="mono">LIVE</span></div><p class="ctx-note">The top command bar reads the same funds and daily upkeep values shown here.</p></div>';
+        '<div class="ctx-stage"><div class="ctx-stage-head"><span>TOP BAR SYNC</span><span class="mono">LIVE</span></div><p class="ctx-note">Same funds and daily upkeep as the top bar.</p></div>';
     }
   }
 
@@ -5678,7 +5678,7 @@
       '<div class="ar-panel">' +
         '<div class="mp-bhead"><b>FACTION STANDING</b><span>SHARED WITH 08 MARKET · <em>' + Object.keys(FACTIONS).length + ' FACTIONS</em></span></div>' +
         facRows +
-        '<p class="ar-note">Standing is the shared reputation ledger: 08 MARKET trades, 09 INTEL scans and 12 SYNDICATE contact all write to the same six values.</p>' +
+        '<p class="ar-note">Shared standing ledger — 08 MARKET, 09 INTEL and 12 SYNDICATE write the same six values.</p>' +
       '</div>' +
       '<div class="ar-panel">' +
         '<div class="mp-bhead"><b>SERVICE RECORDS</b><span>ARCHIVE SQUAD HISTORY · <em>' + st.total + ' OPS</em></span></div>' +
@@ -5747,7 +5747,7 @@
         '<div class="ctx-sec-head">RECORD NOTE <span class="sec-count">' + esc(sel.contractId || 'ARCHIVE') + '</span></div>' +
         '<p class="ctx-note">' + esc(shortSum) + '</p>' +
         '<div class="ctx-spacer"></div>' +
-        '<div class="ctx-handler"><b>ARCHIVE LINK</b><span>Records are filed from 05 DEBRIEF when an operation returns to HQ. Statistics, charts and the competition index update with every new record.</span></div>';
+        '<div class="ctx-handler"><b>ARCHIVE LINK</b><span>Filed from 05 DEBRIEF on return to HQ. Charts update with every record.</span></div>';
     }
     const stats = $('#arCtxStats');
     if (stats) stats.innerHTML =
@@ -5768,7 +5768,7 @@
         '<div class="ar-ctx-row"><span>FAILED</span><b class="v-red">' + st.failed + '</b></div>' +
       '</div>' +
       '<div class="ctx-spacer"></div>' +
-      '<div class="ctx-handler"><b>SYNCED</b><span>Charts and totals recompute from the archive record list every time an operation returns to HQ.</span></div>';
+      '<div class="ctx-handler"><b>SYNCED</b><span>Charts recompute from the archive list on every return to HQ.</span></div>';
     const world = $('#arCtxWorld');
     if (world) {
       const docs = loreDocs();
@@ -6143,7 +6143,7 @@
       '<div class="mp-col">' +
         '<div class="mp-bhead"><b>CONTRACT COMPETITION</b><span>SEASON INDEX · <em>' + MP_COMPANIES.length + ' COMPANIES</em></span></div>' +
         '<div class="mp-lb">' + lbRows + '</div>' +
-        '<p class="mp-desc">Season points move with every archived operation: SUCCESS +240 · PARTIAL +90 · FAILED +20. Rival totals are simulated.</p>' +
+        '<p class="mp-desc">SUCCESS +240 · PARTIAL +90 · FAILED +20 per archived op. Rivals simulated.</p>' +
       '</div>' +
       '<div class="mp-col">' +
         '<div class="mp-bhead"><b>CONTESTED LOTS · SEALED BID</b><span>LOWEST BID LEADS · <em>' + Object.keys(mp.bids).length + ' / ' + MP_LOTS.length + ' FILED</em></span></div>' +
@@ -6161,7 +6161,7 @@
     const pinged = mp.pings[s.id] || 0;
     const threads = mp.msgs[s.id] || [];
     const msgs = threads.length ? threads.map(m => '<div class="mp-msg' + (m.from === 'BLACKLINE' ? '' : ' is-in') + '"><b>' + esc(m.from) + '</b><span>' + esc(m.text) + '</span></div>').join('')
-      : '<p class="mp-desc">No direct traffic yet. Send a ping to raise standing or open a channel to exchange messages. All interaction is local and simulated.</p>';
+      : '<p class="mp-desc">No traffic yet. Ping to raise standing or open a channel — all local and simulated.</p>';
     return '<span class="mp-kicker">' + esc(s.kind + ' · ' + s.channel + ' · ' + s.contact) + '</span>' +
       '<div class="mp-title">' + esc(s.name + ' · ' + s.full) + '</div>' +
       '<p class="mp-desc">' + esc(s.note) + '</p>' +
@@ -6209,7 +6209,7 @@
         '<button class="mp-btn' + (tr ? ' is-done' : '') + '" data-mp-track="' + ev.id + '">' + (tr ? 'TRACKING · CLICK TO UNTRACK' : 'TRACK EVENT') + '</button>' +
       '</div>' +
       '<div class="mp-pane-scroll"><div class="mp-bhead"><b>SHARED WORLD FEED</b><span>EVENTS ARE SIMULATED · LOCAL ONLY</span></div>' +
-      '<p class="mp-desc">Global events describe corridor-wide conditions shared by every company. Tracking pins the event to your local feed; nothing leaves this browser.</p></div>';
+      '<p class="mp-desc">Corridor-wide conditions shared by every company. Tracking pins it to your local feed only.</p></div>';
   }
   function markupMpEvents() {
     const mp = state.mp;
@@ -6290,7 +6290,7 @@
     const tracked = Object.keys(mp.tracked).filter(k => mp.tracked[k]).length;
     const w = $('#mpCtxWorld');
     if (w) w.innerHTML =
-      '<div class="ar-ctx-sim"><b>SHARED WORLD · SIMULATED</b><span>Local deterministic simulation. No server, no network sync — every company, bid and event on this screen is generated in this browser.</span></div>' +
+      '<div class="ar-ctx-sim"><b>SHARED WORLD · SIMULATED</b><span>Local simulation. No server, no sync — everything here is generated in this browser.</span></div>' +
       '<dl class="kv">' +
         '<div class="kv-row"><dt>OUR RANK</dt><dd class="mono v-amber">#' + (me ? me.rank : '-') + ' OF ' + lb.length + '</dd></div>' +
         '<div class="kv-row"><dt>SEASON POINTS</dt><dd class="mono">' + (me ? me.pts.toLocaleString('en-US') : '0') + '</dd></div>' +
@@ -6307,7 +6307,7 @@
       '<div class="ctx-sec-head">LATEST MOVES <span class="sec-count">' + mp.feed.length + ' LOGGED</span></div>' +
       '<div class="mp-ctx-sub">' + mp.feed.slice(0, 2).map(f => '<div class="mp-ctx-act"><span>' + esc(f.t) + '</span><b>' + esc(f.actor) + '</b><em>' + esc(f.text.length > 62 ? f.text.slice(0, 60) + '…' : f.text) + '</em></div>').join('') + '</div>' +
       '<div class="ctx-spacer"></div>' +
-      '<div class="ctx-handler"><b>LOCAL SIMULATION</b><span>Saved automatically in this browser — Shared Market buys, pings and standings persist across refreshes (07 INVENTORY is shared). Rival companies, bids and events re-seed identically from the same deterministic seed.</span></div>';
+      '<div class="ctx-handler"><b>LOCAL SIMULATION</b><span>Saved in this browser — buys, pings and standings persist across refreshes. Rival companies re-seed identically.</span></div>';
     const r = $('#mpCtxRivals');
     if (r) r.innerHTML =
       '<div class="ctx-sec-head" style="margin-top:2px">RIVAL COMPANIES <span class="sec-count">' + MP_COMPANIES.length + ' ON INDEX</span></div>' +
