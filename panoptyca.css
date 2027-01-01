@@ -572,3 +572,10 @@ body.pano-command-mode .pm-grades{display:flex}
   .pm-tabs{flex:1 1 100%;min-width:0}
   .pano-mode{flex:1 1 auto;justify-content:center;padding:0 8px}
 }
+
+/* mobile: give zone / operative dropdowns the full row so long names are not cut */
+@media (max-width:1023.98px){
+  .ps-selrow{flex-wrap:wrap;gap:4px}
+  .ps-pick{flex:1 1 100%}
+  .ps-pk{flex:0 0 62px}
+}
