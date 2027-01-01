@@ -6,6 +6,9 @@
    · Tactical status badges: HP · ARMR · AMMO (FMJ/BP/AP) · KG · INS · EXFIL
    · 2nd pass: per-slot ammo grade switch/resupply (FMJ/BP/AP · PEN · rounds) ·
      field medicine TQ/PAIN/SURG · box grades COMMON/RARE/EPIC · DUO STRIKE night boss raid
+   · 3rd pass: plate carriers Lv.3~6 + helmets Lv.1~4 (buy/repair/durability) ·
+     real penetration model (ammo pen vs enemy plate condition: PEN / PARTIAL / BLUNT) ·
+     DEAD DROP timed contracts + WEEKLY OP (DUO STRIKE) · OPS pane · EPIC crate reveal
    storage: blackline.web.pano.v1 (deep-merged on boot)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -37,6 +40,24 @@
   var AMMO_PEN = { FMJ: '1.00', BP: '1.11', AP: '1.25' }; /* armour penetration */
   var AMMO_COST = { FMJ: 0, BP: 800, AP: 1800 };
   var AMMO_PACK = 30, AMMO_CAP = 120;
+
+  /* 3rd pass — armour pieces + penetration model */
+  var CAR_LV = [3, 4, 5, 6], HELM_LV = [1, 2, 3, 4];
+  var CAR_COST = { 3: 0, 4: 2400, 5: 4600, 6: 7600 };
+  var HELM_COST = { 1: 0, 2: 1200, 3: 2600, 4: 4600 };
+  var CAR_MIT = { 3: 0.45, 4: 0.53, 5: 0.61, 6: 0.68 };   /* body damage cut while carrier durability > 0 */
+  var HELM_MIT = { 1: 0.30, 2: 0.40, 3: 0.50, 4: 0.60 };  /* head damage cut while helmet durability > 0 */
+  var ARMOR_PEN_VAL = { FMJ: 18, BP: 26, AP: 36 };        /* penetration power vs enemy plate condition */
+  var PLATE_U = 8;              /* enemy plate condition per threat class (T1 8 … T5 40) */
+  var PEN_MUL = { PEN: 0.70, PART: 0.86, BLUNT: 1.0 };    /* incoming damage by penetration result */
+  var PEN_WEAR = { PEN: 0.55, PART: 0.40, BLUNT: 0.25 };  /* enemy plate condition removed per round */
+  var HEAD_CH = 0.28;           /* share of hits met by the helmet */
+  var DUR_WEAR = 0.5;           /* own armour durability lost per point of incoming damage */
+
+  /* 3rd pass — DEAD DROP timed contracts + WEEKLY OP */
+  var WEEK_TARGET = { boss: 3, bleed: 2, epic: 1 };
+  var WEEK_REWARD = { funds: 40000, cr: 90, xp: 300 };
+  var DD_ALPHA_TIME = 180, DD_BRAVO_TIME = 150;
 
   var MED_KEYS = ['TQ', 'PAIN', 'SURG'];
   var MED_COST = { TQ: 400, PAIN: 550, SURG: 2600 };
@@ -120,16 +141,16 @@
     'NORTH RELAY': ['NORTH RELAY', '노스 릴레이', 'ノース・リレー'],
     'RED BASIN': ['RED BASIN', '레드 베이신', 'レッド・ベイスン'],
     /* toasts */
-    'NO BOXES': ['NO LOOT BOXES', '수령할 전리품 상자가 없습니다', '受け取る戦利品箱がありません'],
+    'NO BOXES': ['NO LOOT BOXES', '수령할 상자 없음', '受取箱なし'],
     'CLAIMED!': ['CLAIMED {0} BOXES · +${1} · +{2} XP · +{3} PARTS', '상자 {0}개 수령 · +${1} · +{2} XP · +{3} 부품', '箱{0}個受取 · +${1} · +{2} XP · +{3} 部品'],
     'ADJT DONE': ['ADJT CMD — {0} RAIDS · +{1} BOXES · +{2} XP', '부관 즉결 — 레이드 {0}회 · 상자 +{1} · +{2} XP', '副官即決 — レイド{0}回 · 箱+{1} · +{2} XP'],
     'NOT ENOUGH CR': ['NOT ENOUGH CR', 'CR가 부족합니다', 'CRが不足しています'],
-    'NO ACTIVE RAID': ['NO ACTIVE RAID — DISPATCH AN OPERATIVE FIRST', '활성 레이드 없음 — 먼저 요원을 파견하세요', '稼働中レイドなし — 先に隊員を派遣してください'],
+    'NO ACTIVE RAID': ['NO ACTIVE RAID', '활성 레이드 없음', '稼働中レイドなし'],
     'ORDER ON': ['{0} ORDER ON · −{1} CR', '{0} 오더 ON · −{1} CR', '{0}オーダー ON · −{1} CR'],
     'ORDER OFF': ['{0} ORDER OFF', '{0} 오더 OFF', '{0}オーダー OFF'],
     'MEDKIT USED': ['MEDKIT — HP +35 · BLEED STOPPED', '구급 키트 — HP +35 · 출혈 정지', '救急キット — HP +35 · 出血停止'],
     'MEDKIT CD': ['MEDKIT RECHARGING', '구급 키트 재충전 중', '救急キット充填中'],
-    'MEDKIT NA': ['NO WOUND TO TREAT', '치료할 부상 없음', '治療する負傷なし'],
+    'MEDKIT NA': ['NO WOUND', '치료할 부상 없음', '負傷なし'],
     'EXFIL ORDERED': ['EXFIL ORDERED — RAID CLOSED', '즉시 철수 — 레이드 종료', '即時脱出 — レイド終了'],
     'BOOST USED': ['BOOST ×1.5 · 30s · −{0} CR', '가속 ×1.5 · 30초 · −{0} CR', 'ブースト ×1.5 · 30秒 · −{0} CR'],
     'DISPATCHED': ['{0} DISPATCHED → {1}', '{0} 파견 → {1}', '{0} 派遣 → {1}'],
@@ -153,11 +174,11 @@
     'L BOSSK': ['BOSS DOWN +${0}', '보스 격파 +${0}', 'ボス撃破 +${0}'],
     'L BOSSA': ['BOSS AVOIDED — ROUTED', '보스 회피 — 우회', 'ボス回避 — 迂回'],
     'L HIT': ['HIT — HP {0} · ARMR {1}', '피격 — HP {0} · 방어 {1}', '被弾 — HP {0} · 装甲 {1}'],
-    'L ARMORBRK': ['ARMOR BROKEN', '방어구 파손', '防具破損'],
+    'L ARMORBRK': ['CARRIER BROKEN', '방탄복 파손', 'プレート破損'],
     'L RETREAT': ['RETREAT — EXFIL', '철수 — EXFIL', '撤退 — EXFIL'],
     'L DOWN': ['OPERATIVE DOWN — EVAC', '요원 다운 — 후송', '隊員ダウン — 搬送'],
     'L BOX': ['LOOT BOX +1', '전리품 상자 +1', '戦利品箱 +1'],
-    'L FULL': ['BOX STORAGE FULL — CLAIM', '상자 보관 한도 — 수령 필요', '箱の保管上限 — 受取必要'],
+    'L FULL': ['BOX CAP — CLAIM', '상자 한도 — 수령', '箱上限 — 受取'],
     'L MEDKIT': ['MEDKIT +35 HP', '구급 키트 +35 HP', '救急キット +35 HP'],
     'L BOOST': ['BOOST ×1.5', '가속 ×1.5', 'ブースト ×1.5'],
     'L IDLE': ['STANDBY — REPEAT OFF', '대기 — 반복 파견 OFF', '待機 — 反復派遣 OFF'],
@@ -217,7 +238,7 @@
     'TQ DESC': ['BLEED STOP', '출혈 즉시 정지', '出血即時停止'],
     'PAIN DESC': ['LOW-HP FIGHT 45s', '저체력 교전 45초', '低HP戦闘 45秒'],
     'SURG DESC': ['CRIT · DOWN RECOVER', '중상·다운 복구', '重症・ダウン回復'],
-    'AMMO HINT': ['SELECT GRADE ON EACH SLOT AMMO BADGE', '슬롯 탄약 배지에서 등급 선택', '各スロットの弾薬から等級を選択'],
+    'AMMO HINT': ['TAP AMMO BADGE · +30', '탄약 배지 선택 · +30', '弾薬バッジ選択 · +30'],
     'COMMON': ['COMMON', 'COMMON', 'COMMON'],
     'RARE': ['RARE', 'RARE', 'RARE'],
     'EPIC': ['EPIC', 'EPIC', 'EPIC'],
@@ -235,8 +256,8 @@
     'RECORD': ['RECORD', '전적', '戦績'],
     'DUO DEPLOY': ['DEPLOY DUO', '듀오 투입', 'デュオ投入'],
     'DUO ABORT': ['ABORT', '중단', '中止'],
-    'DUO NO PAIR': ['SELECT 2 DIFFERENT OPERATIVES', '서로 다른 요원 2명을 선택하세요', '別々の要員2名を選択してください'],
-    'DUO BUSY': ['DUO STRIKE IN PROGRESS', '듀오 스트라이크 진행 중', 'デュオストライク進行中'],
+    'DUO NO PAIR': ['SELECT 2 OPERATIVES', '요원 2명 선택', '要員2名選択'],
+    'DUO BUSY': ['DUO STRIKE RUNNING', '듀오 진행 중', 'デュオ進行中'],
     'DUO WIN': ['DUO STRIKE CLEAR · +${0} · +{1} XP · {2}', '듀오 스트라이크 성공 · +${0} · +{1} XP · {2}', 'デュオストライク成功 · +${0} · +{1} XP · {2}'],
     'DUO LOSS': ['DUO STRIKE FAILED · +{0} XP', '듀오 스트라이크 실패 · +{0} XP', 'デュオストライク失敗 · +{0} XP'],
     'DUO ABORTED': ['DUO STRIKE ABORTED', '듀오 스트라이크 중단', 'デュオストライク中止'],
@@ -264,7 +285,50 @@
     'UNIT': ['UNIT', '요원', '隊員'],
     'DOWNED': ['DOWN', '다운', 'ダウン'],
     'ENGAGED': ['ENGAGED', '교전 중', '交戦中'],
-    'L SUPPLY': ['SUPPLY', '보급', '補給']
+    'L SUPPLY': ['SUPPLY', '보급', '補給'],
+    /* ── 3rd pass: armor · penetration · DEAD DROP · WEEKLY OP · EPIC crate ── */
+    'ARMOR': ['ARMOR', '방어구', '防具'],
+    'ARMOR HINT': ['CARRIER = BODY · HELMET = HEAD', '방탄복 = 몸통 · 헬멧 = 두부', 'プレート = 胴 · ヘルメット = 頭'],
+    'CARRIER': ['CARRIER', '방탄복', 'プレート'],
+    'HELMET': ['HELMET', '헬멧', 'ヘルメット'],
+    'LV': ['LV', 'Lv', 'Lv'],
+    'REPAIR': ['REPAIR', '수리', '修理'],
+    'CAR UP': ['CARRIER Lv{0} · −${1}', '방탄복 Lv{0} · −${1}', 'プレート Lv{0} · −${1}'],
+    'HELM UP': ['HELMET Lv{0} · −${1}', '헬멧 Lv{0} · −${1}', 'ヘルメット Lv{0} · −${1}'],
+    'ARM NO DMG': ['NO WEAR', '손상 없음', '損傷なし'],
+    'ARM REPAIRED': ['{0} REPAIRED · −${1}', '{0} 수리 · −${1}', '{0} 修理 · −${1}'],
+    'L HELMBRK': ['HELMET BROKEN', '헬멧 파손', 'ヘルメット破損'],
+    'L PEN': ['PEN · HP {0} · ARMR {1}', '관통 · HP {0} · 방어 {1}', '貫通 · HP {0} · 装甲 {1}'],
+    'L PART': ['PARTIAL · HP {0} · ARMR {1}', '부분관통 · HP {0} · 방어 {1}', '部分貫通 · HP {0} · 装甲 {1}'],
+    'L BLUNT': ['BLUNT · HP {0} · ARMR {1}', '둔기 · HP {0} · 방어 {1}', '鈍的 · HP {0} · 装甲 {1}'],
+    'OPS': ['OPS', '작전', '作戦'],
+    'OPERATIONS': ['OPERATIONS', '작전', '作戦'],
+    'OPS SUB': ['DEAD DROP · WEEKLY OP', '기밀 회수 · 주간 작전', '機密回収 · 週間作戦'],
+    'DEAD DROP': ['DEAD DROP', '기밀 회수', '機密回収'],
+    'DD DAILY': ['DAILY · TIMED · FAIL = NO BONUS', '일일 · 제한 시간 · 실패 시 보너스 소멸', 'デイリー · 制限時間 · 失敗でボーナス消滅'],
+    'DD ALPHA': ['DEAD DROP ALPHA', '기밀 회수 알파', '機密回収アルファ'],
+    'DD BRAVO': ['DEAD DROP BRAVO', '기밀 회수 브라보', '機密回収ブラボー'],
+    'DD RAIDS': ['RAIDS ×{0} · T{1}+', '레이드 ×{0} · T{1}+', 'レイド ×{0} · T{1}+'],
+    'DD BOSS': ['BOSS KILLS ×{0}', '보스 격파 ×{0}', 'ボス撃破 ×{0}'],
+    'START': ['START', '시작', '開始'],
+    'RUNNING': ['RUNNING', '진행 중', '進行中'],
+    'DD FAILED': ['FAILED', '실패', '失敗'],
+    'DD STARTED': ['{0} · {1}s', '{0} · {1}초', '{0} · {1}秒'],
+    'DD CLEAR': ['DEAD DROP CLEARED · +${0} · +{1} CR · +{2} XP', '기밀 회수 완료 · +${0} · +{1} CR · +{2} XP', '機密回収完了 · +${0} · +{1} CR · +{2} XP'],
+    'DD FAIL T': ['DEAD DROP FAILED — BONUS LOST', '기밀 회수 실패 — 보너스 소멸', '機密回収失敗 — ボーナス消滅'],
+    'WEEKLY OP': ['WEEKLY OP', '주간 작전', '週間作戦'],
+    'WEEKLY': ['WEEK', '주간', '週間'],
+    'WK BOSS': ['DUO STRIKE CLEAR ×{0}', '듀오 스트라이크 클리어 ×{0}', 'デュオストライククリア ×{0}'],
+    'WK BLEED': ['EXFIL WHILE BLEEDING ×{0}', '출혈 상태 철수 ×{0}', '出血のまま脱出 ×{0}'],
+    'WK EPIC': ['EPIC CRATE ×{0}', 'EPIC 상자 ×{0}', 'EPIC箱 ×{0}'],
+    'WK CLEAR': ['WEEKLY OP CLEARED · +${0} · +{1} CR · +{2} XP', '주간 작전 완료 · +${0} · +{1} CR · +{2} XP', '週間作戦完了 · +${0} · +{1} CR · +{2} XP'],
+    'WK REWARD': ['+${0} · +{1} CR · +{2} XP', '+${0} · +{1} CR · +{2} XP', '+${0} · +{1} CR · +{2} XP'],
+    'WK LOCKED': ['LOCKED', '미완료', '未達成'],
+    'EPIC CRATE': ['EPIC CRATE', 'EPIC 상자', 'EPIC 箱'],
+    'CRATE N': ['{0} EPIC CRATE OPENED', '{0}개 EPIC 상자 개방', 'EPIC箱 {0}個開封'],
+    'CRATE LOOT': ['+${0} · +{1} XP · +{2} PARTS', '+${0} · +{1} XP · +{2} 부품', '+${0} · +{1} XP · +{2} 部品'],
+    'CRATE GEAR': ['GEAR · {0}', '장비 · {0}', '装備 · {0}'],
+    'CRATE HINT': ['CLICK TO CLOSE', '클릭하여 닫기', 'クリックで閉じる']
   };
   function lang() { var i = I18N(); return (i && i.lang) || 'en'; }
   function L(k) { var e = TXT[k]; if (!e) return k; var l = lang(); return l === 'ko' ? e[1] : l === 'ja' ? e[2] : e[0]; }
@@ -294,8 +358,9 @@
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function xpNeed(lv) { return 120 + (lv - 1) * 80; }
   function defaultAI() { return { route: 'SHORT', engage: 'BOSS', target: 'RANK', retreat: 30, repeat: true }; }
+  function defaultArm() { return { cl: 3, cd: 100, hl: 1, hd: 100 }; }
   function defaultSlot(i, opId) {
-    return { op: opId || null, reg: REGIONS[i % REGIONS.length].k, ai: defaultAI(), on: !!opId, rt: null, ammo: 'FMJ', rds: 0 };
+    return { op: opId || null, reg: REGIONS[i % REGIONS.length].k, ai: defaultAI(), on: !!opId, rt: null, ammo: 'FMJ', rds: 0, arm: defaultArm() };
   }
   function medDefaults() { return { TQ: 2, PAIN: 1, SURG: 1 }; }
   function duoDefaults() {
@@ -314,7 +379,8 @@
       orders: { SUPPLY: false, PLUNDER: false, SEARCH: false, DRILL: false },
       boxes: [], slots: slots, rtTs: Date.now(),
       med: medDefaults(), duo: duoDefaults(),
-      stats: { raids: 0, xp: 0, boxes: 0, claimed: 0, downs: 0, adjt: 0, crSpent: 0, ammoSpent: 0, medSpent: 0, duoWins: 0, duoLosses: 0 },
+      dd: { day: '', list: [] }, week: { key: '', boss: 0, bleed: 0, epic: 0, state: 'open' },
+      stats: { raids: 0, xp: 0, boxes: 0, claimed: 0, downs: 0, adjt: 0, crSpent: 0, ammoSpent: 0, medSpent: 0, armorSpent: 0, duoWins: 0, duoLosses: 0, dd: 0, weekly: 0 },
       bounty: { day: '', rerolls: 0, list: [] }
     };
   }
@@ -379,6 +445,13 @@
       if (typeof s.rds !== 'number' || !isFinite(s.rds) || s.rds < 0) s.rds = 0;
       if (s.ammo === 'FMJ') s.rds = 0;
       s.rds = Math.min(AMMO_CAP, Math.round(s.rds));
+      /* armour pieces: carrier Lv.3~6 + helmet Lv.1~4 with durability */
+      if (!isObj(s.arm)) s.arm = defaultArm();
+      var ar = s.arm, dar = defaultArm();
+      ar.cl = CAR_LV.indexOf(ar.cl) >= 0 ? ar.cl : dar.cl;
+      ar.hl = HELM_LV.indexOf(ar.hl) >= 0 ? ar.hl : dar.hl;
+      ar.cd = (typeof ar.cd === 'number' && isFinite(ar.cd)) ? clamp(ar.cd, 0, 100) : dar.cd;
+      ar.hd = (typeof ar.hd === 'number' && isFinite(ar.hd)) ? clamp(ar.hd, 0, 100) : dar.hd;
     });
     /* field medicine stock */
     if (!isObj(merged.med)) merged.med = medDefaults();
@@ -406,6 +479,10 @@
     if (['IDLE', 'RAID', 'WIN', 'LOSS'].indexOf(d.phase) < 0) d.phase = 'IDLE';
     if (!Array.isArray(d.log)) d.log = [];
     d.log = d.log.slice(-6);
+    /* DEAD DROP contracts + WEEKLY OP are re-issued by ensureDeadDrop / ensureWeek */
+    if (!isObj(merged.dd)) merged.dd = { day: '', list: [] };
+    if (!Array.isArray(merged.dd.list)) merged.dd.list = [];
+    if (!isObj(merged.week)) merged.week = { key: '', boss: 0, bleed: 0, epic: 0, state: 'open' };
     return merged;
   }
   /* load the panoptyca record (deep-merged over defaults) or start a fresh board */
@@ -425,7 +502,7 @@
   }
   function freshRt(cfg) {
     return { phase: 'IDLE', t: 0, dur: raidDur(cfg), hp: 100, armr: 100, bleed: false, raidNo: 0,
-      lootVal: 0, lootW: 0, evT: 3, boostT: 0, downT: 0, medCd: 0, boss: 0, exfil: false, painT: 0, tqT: 0, log: [] };
+      lootVal: 0, lootW: 0, evT: 3, boostT: 0, downT: 0, medCd: 0, boss: 0, exfil: false, painT: 0, tqT: 0, eArm: 0, eCls: 0, log: [] };
   }
   function normRt(r, cfg) {
     var f = freshRt(cfg); var o = clone(f);
@@ -437,7 +514,7 @@
   }
   function rtSnapshot(r) {
     return { phase: r.phase, t: r.t, dur: r.dur, hp: r.hp, armr: r.armr, bleed: r.bleed, raidNo: r.raidNo,
-      lootVal: r.lootVal, lootW: r.lootW, evT: r.evT, boostT: r.boostT, downT: r.downT, medCd: r.medCd, boss: r.boss, exfil: r.exfil, painT: r.painT || 0, tqT: r.tqT || 0, log: r.log.slice(-6) };
+      lootVal: r.lootVal, lootW: r.lootW, evT: r.evT, boostT: r.boostT, downT: r.downT, medCd: r.medCd, boss: r.boss, exfil: r.exfil, painT: r.painT || 0, tqT: r.tqT || 0, eArm: r.eArm || 0, eCls: r.eCls || 0, log: r.log.slice(-6) };
   }
 
   var dirty = false;
@@ -556,6 +633,158 @@
   }
 
   /* ══════════════════════════════════════════════════════════
+     DEAD DROP (daily timed contracts) · WEEKLY OP (DUO STRIKE)
+     ══════════════════════════════════════════════════════════ */
+  function weekKey() {
+    var d = new Date();
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    t.setDate(t.getDate() - ((t.getDay() + 6) % 7));   /* Monday of this week */
+    return t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+  }
+  function genDeadDrops(day) {
+    var rng = mulberry(hashStr('DD#' + day));
+    var th = 3 + Math.floor(rng() * 3);            /* T3..T5 */
+    var f1 = 11000 + Math.floor(rng() * 3) * 1000;
+    var f2 = 24000 + Math.floor(rng() * 4) * 2000;
+    return [
+      { id: 'DD-A-' + day, tier: 'DD ALPHA', kind: 'RAIDS', threat: th, target: 3, time: DD_ALPHA_TIME, funds: f1, cr: 40, xp: 120, state: 'open', prog: 0, dl: 0 },
+      { id: 'DD-B-' + day, tier: 'DD BRAVO', kind: 'BOSS', threat: 1, target: 2, time: DD_BRAVO_TIME, funds: f2, cr: 70, xp: 240, state: 'open', prog: 0, dl: 0 }
+    ];
+  }
+  function ensureDeadDrop() {
+    var pf = PF(); if (!pf) return false;
+    var day = todayKey();
+    if (!isObj(pf.dd) || pf.dd.day !== day || !Array.isArray(pf.dd.list) || pf.dd.list.length !== 2) {
+      pf.dd = { day: day, list: genDeadDrops(day) };
+      dirty = true; return true;
+    }
+    return false;
+  }
+  function ensureWeek() {
+    var pf = PF(); if (!pf) return false;
+    var k = weekKey();
+    if (!isObj(pf.week) || pf.week.key !== k) {
+      pf.week = { key: k, boss: 0, bleed: 0, epic: 0, state: 'open' };
+      dirty = true; return true;
+    }
+    return false;
+  }
+  function ddById(id) {
+    var pf = PF(); var l = (pf && pf.dd && pf.dd.list) || [];
+    for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
+    return null;
+  }
+  function ddStart(id) {
+    attachPf(); ensureDeadDrop();
+    var c = ddById(id); if (!c || c.state !== 'open') return { ok: false };
+    c.state = 'active'; c.prog = 0; c.dl = Date.now() + c.time * 1000;
+    dirty = true; pfFlush(); renderAll(true);
+    pToast(LF('DD STARTED', L(c.tier), c.time));
+    return { ok: true, dl: c.dl, time: c.time };
+  }
+  function ddClaim(id) {
+    attachPf();
+    var c = ddById(id); if (!c || c.state !== 'done') return { ok: false };
+    var pf = PF(), st = ST();
+    c.state = 'claimed';
+    st.funds += c.funds; grantCR(c.cr); addXp(c.xp);
+    try { BL().finLog('INCOME', 'DEAD DROP', c.tier + ' · ' + c.kind, c.funds); } catch (e) {}
+    pf.stats.dd = (pf.stats.dd || 0) + 1;
+    dirty = true; pfFlush(); refreshApp(); renderAll(true);
+    pToast(LF('DD CLEAR', fmtC(c.funds), c.cr, c.xp));
+    return { ok: true, funds: c.funds, cr: c.cr, xp: c.xp };
+  }
+  function ddTick() {
+    var pf = PF(); if (!pf || !pf.dd || !Array.isArray(pf.dd.list)) return false;
+    var now = Date.now(), ch = false;
+    pf.dd.list.forEach(function (c) {
+      if (c.state === 'active' && c.dl && now >= c.dl && c.prog < c.target) { c.state = 'failed'; ch = true; }
+    });
+    if (ch) { dirty = true; pToast(L('DD FAIL T')); renderAll(true); }
+    return ch;
+  }
+  function ddProgress(kind, regKey, threat, n) {
+    var pf = PF(); if (!pf || !pf.dd || !Array.isArray(pf.dd.list) || !n) return;
+    pf.dd.list.forEach(function (c) {
+      if (c.state !== 'active' || c.kind !== kind) return;
+      if (kind === 'RAIDS' && threat < c.threat) return;
+      c.prog = Math.min(c.target, c.prog + n);
+      if (c.prog >= c.target) { c.state = 'done'; dirty = true; }
+    });
+  }
+  function weekProgress(k, n) {
+    var pf = PF(); if (!pf || !pf.week || !n) return;
+    var w = pf.week; if (w.state === 'claimed') return;
+    w[k] = Math.min(WEEK_TARGET[k], (w[k] || 0) + n);
+    if (w.boss >= WEEK_TARGET.boss && w.bleed >= WEEK_TARGET.bleed && w.epic >= WEEK_TARGET.epic && w.state !== 'done') w.state = 'done';
+    dirty = true;
+  }
+  function weekClaim() {
+    attachPf(); ensureWeek();
+    var pf = PF(), w = pf.week, st = ST();
+    if (!w || w.state !== 'done') return { ok: false };
+    w.state = 'claimed';
+    st.funds += WEEK_REWARD.funds; grantCR(WEEK_REWARD.cr); addXp(WEEK_REWARD.xp);
+    try { BL().finLog('INCOME', 'WEEKLY OP', 'WEEKLY OP · ' + w.key, WEEK_REWARD.funds); } catch (e) {}
+    pf.stats.weekly = (pf.stats.weekly || 0) + 1;
+    dirty = true; pfFlush(); refreshApp(); renderAll(true);
+    pToast(LF('WK CLEAR', fmtC(WEEK_REWARD.funds), WEEK_REWARD.cr, WEEK_REWARD.xp));
+    return { ok: true, funds: WEEK_REWARD.funds, cr: WEEK_REWARD.cr, xp: WEEK_REWARD.xp };
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     ARMOR — plate carrier Lv.3~6 · helmet Lv.1~4 · durability
+     ══════════════════════════════════════════════════════════ */
+  function repairCost(part, lv, dur) {
+    var miss = Math.max(0, 100 - dur);
+    var rate = part === 'c' ? (8 + lv * 3) : (6 + lv * 4);
+    return Math.ceil(miss * rate);
+  }
+  function armBuy(i, part, lv) {
+    attachPf();
+    var pf = PF(), cfg = pf.slots[i], st = ST();
+    if (!cfg) return { ok: false, reason: 'slot' };
+    if (!isObj(cfg.arm)) cfg.arm = defaultArm();
+    var arm = cfg.arm, cost;
+    if (part === 'c') {
+      if (CAR_LV.indexOf(lv) < 0 || lv <= arm.cl) return { ok: false, reason: 'lv' };
+      cost = CAR_COST[lv];
+    } else if (part === 'h') {
+      if (HELM_LV.indexOf(lv) < 0 || lv <= arm.hl) return { ok: false, reason: 'lv' };
+      cost = HELM_COST[lv];
+    } else return { ok: false, reason: 'part' };
+    if ((st.funds || 0) < cost) { pToast(L('LOW FUNDS')); return { ok: false, reason: 'funds' }; }
+    st.funds -= cost;
+    pf.stats.armorSpent = (pf.stats.armorSpent || 0) + cost;
+    var cs = (opDef(cfg.op) || {}).callsign || ('SLOT ' + (i + 1));
+    if (part === 'c') { arm.cl = lv; arm.cd = 100; if (RT[i]) RT[i].armr = 100; }
+    else { arm.hl = lv; arm.hd = 100; }
+    try { BL().finLog('EXPENSE', 'ARMOR', (part === 'c' ? 'CARRIER Lv' : 'HELMET Lv') + lv + ' · ' + cs, cost); } catch (e) {}
+    dirty = true; pfFlush(); refreshApp(); renderAll(true);
+    pToast(LF(part === 'c' ? 'CAR UP' : 'HELM UP', lv, fmtC(cost)));
+    return { ok: true, part: part, lv: lv, cost: cost };
+  }
+  function armRepair(i, part) {
+    attachPf();
+    var pf = PF(), cfg = pf.slots[i], st = ST();
+    if (!cfg) return { ok: false, reason: 'slot' };
+    if (!isObj(cfg.arm)) cfg.arm = defaultArm();
+    var arm = cfg.arm, lv, dur;
+    if (part === 'c') { lv = arm.cl; dur = arm.cd; } else { lv = arm.hl; dur = arm.hd; }
+    if (dur >= 100) { pToast(L('ARM NO DMG')); return { ok: false, reason: 'full' }; }
+    var cost = repairCost(part, lv, dur);
+    if ((st.funds || 0) < cost) { pToast(L('LOW FUNDS')); return { ok: false, reason: 'funds' }; }
+    st.funds -= cost;
+    pf.stats.armorSpent = (pf.stats.armorSpent || 0) + cost;
+    if (part === 'c') { arm.cd = 100; if (RT[i]) RT[i].armr = 100; } else arm.hd = 100;
+    var cs = (opDef(cfg.op) || {}).callsign || ('SLOT ' + (i + 1));
+    try { BL().finLog('EXPENSE', 'ARMOR', 'REPAIR ' + (part === 'c' ? 'CARRIER Lv' : 'HELMET Lv') + lv + ' · ' + cs, cost); } catch (e) {}
+    dirty = true; pfFlush(); refreshApp(); renderAll(true);
+    pToast(LF('ARM REPAIRED', L(part === 'c' ? 'CARRIER' : 'HELMET'), fmtC(cost)));
+    return { ok: true, part: part, cost: cost };
+  }
+
+  /* ══════════════════════════════════════════════════════════
      TACTICAL STATS (badges)
      ══════════════════════════════════════════════════════════ */
   function ammoGrade(op) { /* legacy weapon-derived grade, kept for API compat */
@@ -599,21 +828,46 @@
     if (!cfg || !cfg.op) return;
     r.phase = 'RAID'; r.t = 0; r.dur = raidDur(cfg); r.exfil = false;
     r.evT = rnd(2.4, 4.2); r.lootVal = 0; r.lootW = 0; r.boss = 0; r.raidNo = (r.raidNo || 0) + 1;
-    if (!keepQuiet) { r.hp = Math.min(100, r.hp + (r.hp < 55 ? 24 + (55 - r.hp) * 0.7 : 16)); r.armr = Math.min(100, r.armr + 24); r.bleed = r.hp < 35; pushLog(i, 'L DEPLOY', regionOf(cfg.reg).name); }
+    r.eArm = 0; r.eCls = 0;   /* fresh hostile plates each sortie */
+    r.armr = cfg.arm ? cfg.arm.cd : 100;
+    if (!keepQuiet) { r.hp = Math.min(100, r.hp + (r.hp < 55 ? 24 + (55 - r.hp) * 0.7 : 16)); r.bleed = r.hp < 35; pushLog(i, 'L DEPLOY', regionOf(cfg.reg).name); }
     dirty = true;
   }
-  function hitSlot(i, dmg) {
-    var r = RT[i];
+  /* enemy plate condition vs ammo penetration power: PEN / PART / BLUNT + plate condition loss */
+  function penResolve(i, grade, boss) {
+    var pf = PF(), cfg = pf.slots[i], r = RT[i], reg = regionOf(cfg.reg);
+    if (r.eCls !== reg.threat || !(r.eArm > 0)) { r.eCls = reg.threat; r.eArm = reg.threat * PLATE_U; }
+    var plate = r.eArm, pen = ARMOR_PEN_VAL[grade] || ARMOR_PEN_VAL.FMJ;
+    var res = pen >= plate ? 'PEN' : (pen * 1.6 >= plate ? 'PART' : 'BLUNT');
+    r.eArm = Math.max(0, plate - pen * PEN_WEAR[res]);
+    dirty = true;
+    void boss;
+    return { res: res, cls: reg.threat, plate: Math.round(plate), pen: pen, mul: PEN_MUL[res], code: 'L ' + res };
+  }
+  /* operative hit: helmet meets head hits, carrier meets body hits; durability wears, 0 = no cover */
+  function hitSlot(i, dmg, forceHead) {
+    var pf = PF(), cfg = pf.slots[i], r = RT[i];
+    var arm = (cfg && cfg.arm) || defaultArm();
     if (r.painT > 0) dmg *= 0.8;   /* PAIN — keeps fighting at low HP */
-    if (r.armr > 0) {
-      var abs = Math.min(r.armr, dmg * 0.6);
-      r.armr = Math.max(0, r.armr - abs * 1.3);
-      r.hp = Math.max(0, r.hp - (dmg - abs));
-      if (r.armr <= 0) pushLog(i, 'L ARMORBRK');
+    var head = forceHead === undefined ? Math.random() < HEAD_CH : !!forceHead;
+    var hpDmg;
+    if (head) {
+      if (arm.hd > 0) {
+        hpDmg = dmg * (1 - HELM_MIT[arm.hl]);
+        arm.hd = Math.max(0, arm.hd - dmg * DUR_WEAR);
+        if (arm.hd <= 0) pushLog(i, 'L HELMBRK');
+      } else hpDmg = dmg;
     } else {
-      r.hp = Math.max(0, r.hp - dmg);
+      if (arm.cd > 0) {
+        hpDmg = dmg * (1 - CAR_MIT[arm.cl]);
+        arm.cd = Math.max(0, arm.cd - dmg * DUR_WEAR);
+        if (arm.cd <= 0) pushLog(i, 'L ARMORBRK');
+      } else hpDmg = dmg;
     }
+    r.armr = arm.cd;
+    r.hp = Math.max(0, r.hp - hpDmg);
     if (r.hp < 35 && r.hp > 0 && !(r.painT > 0) && !(r.tqT > 0)) r.bleed = true;
+    dirty = true;
   }
   function downSlot(i) {
     var pf = PF(), r = RT[i];
@@ -646,13 +900,15 @@
     if (roll < bossCh) {
       /* boss contact */
       if (ai.engage === 'BOSS' || Math.random() < 0.35 + (ai.target === 'RANK' ? 0.15 : 0)) {
-        var used = spendRound(i); var aMul = AMMO_MUL[used];
-        var bd = (4.8 + reg.threat * 1.75) * rnd(0.75, 1.25) * aMul * dmgMul;
+        var used = spendRound(i);
+        var pr = penResolve(i, used);
+        var bd = (4.8 + reg.threat * 1.75) * rnd(0.75, 1.25) * pr.mul * dmgMul;
         hitSlot(i, bd);
         if (r.hp <= 0) { downSlot(i); return; }
         r.boss = (r.boss || 0) + 1;
         var bonus = Math.round((900 + reg.threat * 520) * lootMul * rnd(0.85, 1.2));
         r.lootVal += bonus; r.lootW += rnd(0.8, 1.6);
+        pushLog(i, pr.code, Math.round(r.hp), Math.round(r.armr));
         pushLog(i, 'L BOSSK', fmtC(bonus));
       } else {
         pushLog(i, 'L BOSSA');
@@ -661,11 +917,12 @@
     }
     if (roll < bossCh + 0.42) {
       /* firefight contact */
-      var used2 = spendRound(i); var aMul2 = AMMO_MUL[used2];
-      var dmg = (2.4 + reg.threat * 1.05) * rnd(0.7, 1.3) * aMul2 * dmgMul;
+      var used2 = spendRound(i);
+      var pr2 = penResolve(i, used2);
+      var dmg = (2.4 + reg.threat * 1.05) * rnd(0.7, 1.3) * pr2.mul * dmgMul;
       hitSlot(i, dmg);
       if (r.hp <= 0) { downSlot(i); return; }
-      pushLog(i, 'L HIT', Math.round(r.hp), Math.round(r.armr));
+      pushLog(i, pr2.code, Math.round(r.hp), Math.round(r.armr));
       return;
     }
     if (roll < bossCh + 0.80) {
@@ -712,6 +969,7 @@
       var epicCh = 0.03 + reg.threat * 0.012 + ((r.boss || 0) > 0 ? 0.05 : 0) + (orders.PLUNDER ? 0.04 : 0) + (pf.lv - 1) * 0.004;
       if (Math.random() < epicCh) rarity = 2;
       pf.boxes.push({ rg: reg.k, c: credits, x: xp, p: parts, g: gear, r: rarity, t: BOX_GRADES[rarity], b: (r.boss || 0) > 0 ? 1 : 0 });
+      if (rarity === 2) weekProgress('epic', 1);
       pushLog(i, 'L BOX');
     } else {
       pushLog(i, 'L FULL');
@@ -720,6 +978,9 @@
     bountyProgress('RAIDS', 1);
     if (r.boss) bountyProgress('BOSS', r.boss);
     bountyProgress('EXFIL', 1);
+    ddProgress('RAIDS', cfg.reg, reg.threat, 1);
+    if (r.boss) ddProgress('BOSS', cfg.reg, reg.threat, r.boss);
+    if (r.bleed) weekProgress('bleed', 1);
     addXp(Math.round(3 + reg.threat));
     dirty = true;
     if (!persist) attachPf();
@@ -737,7 +998,7 @@
     if (r.phase === 'DOWN') {
       r.downT -= dt;
       if (r.downT <= 0) {
-        r.hp = 65; r.armr = 100; r.bleed = false;
+        r.hp = 65; r.armr = cfg.arm ? cfg.arm.cd : 100; r.bleed = false;
         if (cfg.on && cfg.ai.repeat) { startRaid(i, true); pushLog(i, 'L RECOVER'); }
         else { r.phase = 'IDLE'; cfg.on = false; pushLog(i, 'L RECOVER'); }
         dirty = true;
@@ -803,7 +1064,7 @@
      ACTIONS
      ══════════════════════════════════════════════════════════ */
   function ensurePfRef() {
-    if (!isObj(pfStore) || pfStore.v !== PF_VER) { ensurePf(); ensureBounty(); bootRuntime(); lastRosterSig = ''; bountySig = ''; }
+    if (!isObj(pfStore) || pfStore.v !== PF_VER) { ensurePf(); ensureBounty(); ensureDeadDrop(); ensureWeek(); bootRuntime(); lastRosterSig = ''; bountySig = ''; }
   }
 
   function setRegion(i, regKey) {
@@ -831,7 +1092,7 @@
     var pf = PF(), cfg = pf.slots[i]; if (!cfg) return false;
     if (!cfg.op) { pToast(L('NEED OPERATIVE')); return false; }
     cfg.on = !cfg.on;
-    if (cfg.on) { startRaid(i, true); RT[i].phase = 'RAID'; if (RT[i].hp <= 0) { RT[i].hp = 35; RT[i].armr = 100; RT[i].bleed = false; } }
+    if (cfg.on) { startRaid(i, true); RT[i].phase = 'RAID'; if (RT[i].hp <= 0) { RT[i].hp = 35; RT[i].armr = cfg.arm ? cfg.arm.cd : 100; RT[i].bleed = false; } }
     else { RT[i].phase = 'IDLE'; pushLog(i, 'L IDLE'); }
     dirty = true; pfFlush(); renderAll(true);
     if (cfg.on) pToast(LF('DISPATCHED', (opDef(cfg.op) || {}).callsign || cfg.op, L(regionOf(cfg.reg).name)));
@@ -898,6 +1159,7 @@
     var c = 0, x = 0, p = 0, gears = [];
     var gc = { COMMON: 0, RARE: 0, EPIC: 0 };
     pf.boxes.forEach(function (b) { c += b.c || 0; x += b.x || 0; p += b.p || 0; if (b.g) gears.push(b.g); gc[boxGrade(b)] += 1; });
+    var epicBoxes = pf.boxes.filter(function (b) { return boxGrade(b) === 'EPIC'; });
     var n = pf.boxes.length;
     pf.boxes = [];
     st.funds += c;
@@ -912,7 +1174,8 @@
     bountyProgress('BOXES', n); bountyProgress('LOOT', c);
     dirty = true; pfFlush(); refreshApp(); renderAll(true);
     pToast(LF('CLAIMED!', n, gc.COMMON, gc.RARE, gc.EPIC, fmtC(c), x, p));
-    return { ok: true, n: n, credits: c, xp: x, parts: p, gears: got, grades: gc };
+    if (epicBoxes.length) showCrate(epicBoxes);
+    return { ok: true, n: n, credits: c, xp: x, parts: p, gears: got, grades: gc, crate: epicBoxes.length };
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -989,7 +1252,7 @@
       r.painT = PAIN_T; pushLog(i, 'L PAIN'); pToast(L('PAIN USED'));
     } else {
       if (r.phase === 'DOWN') {
-        r.phase = 'RAID'; r.hp = SURG_HP; r.armr = 100; r.bleed = false; r.painT = 0; r.tqT = 0; r.downT = 0; r.exfil = false; r.evT = rnd(2.4, 4.2);
+        r.phase = 'RAID'; r.hp = SURG_HP; r.armr = cfg.arm ? cfg.arm.cd : 100; r.bleed = false; r.painT = 0; r.tqT = 0; r.downT = 0; r.exfil = false; r.evT = rnd(2.4, 4.2);
       } else if (r.phase === 'RAID' && r.hp <= 25) {
         r.hp = SURG_HP; r.bleed = false;
       } else { pToast(L('NO CRIT')); return { ok: false, reason: 'nocrit' }; }
@@ -999,37 +1262,74 @@
     dirty = true; pfFlush(); renderAll(true);
     return { ok: true, kind: kind, stock: pf.med[kind] };
   }
-  var supplyOpen = false;
+  var supplyOpen = false, supTab = 'SUPPLY', armSlot = 0;
   function toggleSupply(force) {
+    var was = supplyOpen;
     supplyOpen = (force === undefined) ? !supplyOpen : !!force;
+    if (supplyOpen && !was) supTab = 'SUPPLY';
     var el = byId('panoSupply');
-    if (el) { if (supplyOpen) { renderSupply(); el.hidden = false; } else { el.hidden = true; } }
+    if (el) { if (supplyOpen) { el.hidden = false; el.dataset.sig = ''; renderSupply(); } else { el.hidden = true; } }
     var b = byId('panoSupplyBtn'); if (b) b.classList.toggle('is-on', supplyOpen);
     return supplyOpen;
   }
+  function supRefresh() { var el = byId('panoSupply'); if (el) el.dataset.sig = ''; renderSupply(); }
   function renderSupply() {
     var el = byId('panoSupply'); if (!el || el.hidden) return;
     var pf = PF(), st = ST(); if (!pf) return;
-    var sig = lang() + '|' + Math.round(st.funds) + '|' + MED_KEYS.map(function (k) { return pf.med[k] || 0; }).join(',') + '|' + pf.slots.map(function (s) { return s.op + s.ammo + s.rds; }).join(',');
+    var sig = lang() + '|' + supTab + '|' + armSlot + '|' + Math.round(st.funds) + '|' + MED_KEYS.map(function (k) { return pf.med[k] || 0; }).join(',') + '|' +
+      pf.slots.map(function (s) { var a = s.arm || defaultArm(); return s.op + s.ammo + s.rds + ':' + a.cl + ':' + Math.round(a.cd) + ':' + a.hl + ':' + Math.round(a.hd); }).join(',');
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig;
-    var medRows = MED_KEYS.map(function (k) {
-      var n = pf.med[k] || 0, cost = MED_COST[k];
-      return '<li class="sup-row"><span class="sup-k">' + L('MED ' + k) + '</span><em class="sup-d">' + L(k + ' DESC') + '</em>' +
-        '<span class="sup-n" data-stock="' + k + '">×' + n + '</span>' +
-        '<button type="button" class="sup-buy" data-pano-buy="' + k + '"' + ((n >= MED_MAX || st.funds < cost) ? ' disabled' : '') + '><b>' + L('BUY') + '</b> $' + fmtC(cost) + '</button></li>';
-    }).join('');
-    var ammoRows = AMMO.map(function (g) {
-      if (g === 'FMJ') return '';
-      return '<li class="sup-row sup-am"><span class="sup-k">' + g + '</span><em class="sup-d">' + L('PEN') + ' ×' + AMMO_PEN[g] + ' · ' + AMMO_PACK + '</em><span class="sup-n">$' + fmtC(AMMO_COST[g]) + '</span></li>';
-    }).join('');
+    var tabs = '<div class="sup-tabs">' + ['SUPPLY', 'ARMOR'].map(function (t) {
+      return '<button type="button" class="sup-tab' + (supTab === t ? ' is-on' : '') + '" data-pano-suptab="' + t + '">' + L(t) + '</button>';
+    }).join('') + '</div>';
+    var body = '';
+    if (supTab === 'ARMOR') {
+      var sl = clamp(armSlot, 0, SLOT_N - 1), sa = pf.slots[sl].arm || defaultArm();
+      var slotBtns = '';
+      for (var k = 0; k < SLOT_N; k++) {
+        var cs2 = (opDef(pf.slots[k].op) || {}).callsign || ('S' + (k + 1));
+        slotBtns += '<button type="button" class="arm-slot' + (k === sl ? ' is-on' : '') + '" data-pano-armslot="' + k + '">' + cs2 + '</button>';
+      }
+      var piece = function (part, label, lv, dur, lvs, costs) {
+        var rc = repairCost(part, lv, dur);
+        var ups = lvs.map(function (x) {
+          var isCur = x === lv, can = x > lv, cost = costs[x];
+          return '<button type="button" class="arm-up' + (isCur ? ' is-on' : '') + '" data-pano-armup="' + part + '" data-lv="' + x + '"' +
+            (!can || st.funds < cost ? ' disabled' : '') + '>' + L('LV') + x + (isCur || !can ? '' : ' $' + fmtC(cost)) + '</button>';
+        }).join('');
+        return '<div class="arm-piece" data-piece="' + part + '">' +
+          '<div class="arm-head"><b class="arm-k">' + label + '</b><span class="arm-lv mono">' + L('LV') + lv + '</span>' +
+          '<span class="arm-dur mono" id="armDur_' + part + '">' + Math.round(dur) + '/100</span>' +
+          '<button type="button" class="arm-rep" data-pano-armrep="' + part + '"' + (dur >= 100 || st.funds < rc ? ' disabled' : '') + '>' + L('REPAIR') + (dur >= 100 ? '' : ' $' + fmtC(rc)) + '</button></div>' +
+          '<div class="arm-buyrow">' + ups + '</div>' +
+        '</div>';
+      };
+      body = '<div class="sup-sec">' + L('ARMOR') + ' <span class="sup-cred">$' + fmtC(st.funds) + '</span></div>' +
+        '<div class="arm-slots">' + slotBtns + '</div>' +
+        piece('c', L('CARRIER'), sa.cl, sa.cd, CAR_LV, CAR_COST) +
+        piece('h', L('HELMET'), sa.hl, sa.hd, HELM_LV, HELM_COST) +
+        '<div class="sup-hint">' + L('ARMOR HINT') + '</div>';
+    } else {
+      var medRows = MED_KEYS.map(function (k) {
+        var n = pf.med[k] || 0, cost = MED_COST[k];
+        return '<li class="sup-row"><span class="sup-k">' + L('MED ' + k) + '</span><em class="sup-d">' + L(k + ' DESC') + '</em>' +
+          '<span class="sup-n" data-stock="' + k + '">×' + n + '</span>' +
+          '<button type="button" class="sup-buy" data-pano-buy="' + k + '"' + ((n >= MED_MAX || st.funds < cost) ? ' disabled' : '') + '><b>' + L('BUY') + '</b> $' + fmtC(cost) + '</button></li>';
+      }).join('');
+      var ammoRows = AMMO.map(function (g) {
+        if (g === 'FMJ') return '';
+        return '<li class="sup-row sup-am"><span class="sup-k">' + g + '</span><em class="sup-d">' + L('PEN') + ' ×' + AMMO_PEN[g] + ' · ' + AMMO_PACK + '</em><span class="sup-n">$' + fmtC(AMMO_COST[g]) + '</span></li>';
+      }).join('');
+      body = '<div class="sup-sec">' + L('FIELD MED') + ' <span class="sup-cred">$' + fmtC(st.funds) + '</span></div>' +
+        '<ul class="sup-list">' + medRows + '</ul>' +
+        '<div class="sup-sec">' + L('AMMO PACKS') + '</div>' +
+        '<ul class="sup-list">' + ammoRows + '</ul>' +
+        '<div class="sup-hint">' + L('AMMO HINT') + '</div>';
+    }
     el.innerHTML =
       '<div class="sup-head"><b>' + L('FIELD SUPPLY') + '</b><button type="button" class="sup-x" id="panoSupplyClose" aria-label="Close">×</button></div>' +
-      '<div class="sup-sec">' + L('FIELD MED') + ' <span class="sup-cred">$' + fmtC(st.funds) + '</span></div>' +
-      '<ul class="sup-list">' + medRows + '</ul>' +
-      '<div class="sup-sec">' + L('AMMO PACKS') + '</div>' +
-      '<ul class="sup-list">' + ammoRows + '</ul>' +
-      '<div class="sup-hint">' + L('AMMO HINT') + ' · +30</div>';
+      tabs + body;
   }
   /* ══════════════════════════════════════════════════════════
      DUO STRIKE — 2-operative night boss raid
@@ -1112,12 +1412,14 @@
         ? { rg: zone.k, c: Math.round(zone.credits * 0.9 * combo.rew), x: zone.xp, p: zone.parts * 2, g: g, r: 2, t: 'EPIC', b: 1 }
         : { rg: zone.k, c: Math.round(zone.credits * 0.45 * combo.rew), x: Math.round(zone.xp * 0.5), p: Math.round(zone.parts * 0.6), g: g, r: 1, t: 'RARE', b: 1 };
       pf.boxes.push(box); pushed.push(t);
+      if (t === 'EPIC') weekProgress('epic', 1);
     }
     pushBox('RARE');
     if (Math.random() < zone.epic + (pair[0].roleKey === 'recon' || pair[1].roleKey === 'recon' ? 0.04 : 0)) pushBox('EPIC');
     if (extraParts) { st.parts += extraParts; parts += extraParts; }
     d.phase = 'WIN'; d.t = Math.min(d.t, zone.dur); d.wins = (d.wins || 0) + 1; d.runs = (d.runs || 0) + 1;
     pf.stats.duoWins = (pf.stats.duoWins || 0) + 1;
+    weekProgress('boss', 1);
     duoPush('D WIN', zone.boss);
     dirty = true; pfFlush(); refreshApp(); renderAll(true);
     pToast(LF('DUO WIN', fmtC(credits), xp, pushed.map(function (t) { return L(t); }).join(' + ')));
@@ -1276,6 +1578,96 @@
     var wrap = byId('duoWrap'); if (wrap) { wrap.classList.toggle('is-run', inRun); wrap.dataset.phase = (d.phase || 'IDLE').toLowerCase(); }
   }
 
+  /* ══════════════════════════════════════════════════════════
+     OPS — DEAD DROP timed contracts · WEEKLY OP · EPIC crate
+     ══════════════════════════════════════════════════════════ */
+  function opsHtml() {
+    return '<div class="ops-wrap" id="opsWrap">' +
+      '<div class="ops-head"><b id="opsTitle">DEAD DROP</b><span id="opsSub">DAILY · TIMED</span></div>' +
+      '<ul class="dd-list" id="ddList"></ul>' +
+      '<div class="ops-head"><b id="wkTitle">WEEKLY OP</b><span id="wkSub">DUO STRIKE</span></div>' +
+      '<div class="wk-card" id="wkCard">' +
+        '<div class="wk-rows" id="wkRows"></div>' +
+        '<div class="wk-foot"><span class="wk-rew" id="wkRew"></span><button type="button" class="dd-btn wk-btn" id="wkClaim">LOCKED</button></div>' +
+      '</div>' +
+    '</div>';
+  }
+  var opsDdSig = '', opsWkSig = '';
+  function opsClock(sec) { sec = Math.max(0, Math.round(sec)); return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
+  function renderOps() {
+    if (mode !== 'ops' || ST().screen !== 'monitor') return;
+    var pf = PF(); if (!pf || !byId('opsWrap')) return;
+    ensureDeadDrop(); ensureWeek();
+    var now = Date.now(), w = pf.week;
+    setText('opsTitle', L('DEAD DROP')); setText('opsSub', L('DD DAILY'));
+    setText('wkTitle', L('WEEKLY OP')); setText('wkSub', L('DUO STRIKE') + ' · ' + L('WEEKLY') + ' ' + (w.key || ''));
+    var listEl = byId('ddList');
+    if (listEl) {
+      var sig = lang() + '|' + pf.dd.list.map(function (c) { return c.id + ':' + c.state + ':' + c.prog + ':' + c.target + ':' + c.threat; }).join(',');
+      if (sig !== opsDdSig) {
+        opsDdSig = sig;
+        listEl.innerHTML = pf.dd.list.map(function (c, idx) {
+          var obj = c.kind === 'RAIDS' ? LF('DD RAIDS', c.target, c.threat) : LF('DD BOSS', c.target);
+          var pct = clamp((c.prog / c.target) * 100, 0, 100);
+          var btn;
+          if (c.state === 'open') btn = '<button type="button" class="dd-btn" data-pano-dd="start" data-id="' + c.id + '">' + L('START') + '</button>';
+          else if (c.state === 'active') btn = '<span class="dd-run mono">' + L('RUNNING') + ' · ' + c.prog + '/' + c.target + '</span>';
+          else if (c.state === 'done') btn = '<button type="button" class="dd-btn is-claim" data-pano-dd="claim" data-id="' + c.id + '">' + L('CLAIM') + '</button>';
+          else if (c.state === 'failed') btn = '<span class="dd-fl mono">' + L('DD FAILED') + ' · ' + c.prog + '/' + c.target + '</span>';
+          else btn = '<button type="button" class="dd-btn" disabled>' + L('CLAIMED') + '</button>';
+          return '<li class="dd-row is-' + c.state + '" data-dd="' + c.id + '">' +
+            '<div class="dd-top"><b class="dd-name">' + L(c.tier) + '</b><span class="dd-obj">' + obj + '</span><span class="dd-timer mono" id="ddT' + idx + '">' + opsClock(c.time) + '</span></div>' +
+            '<i class="dd-track"><u style="width:' + pct.toFixed(0) + '%"></u></i>' +
+            '<div class="dd-bot"><span class="dd-rew"><em>+$' + fmtC(c.funds) + '</em><em>+' + c.cr + ' CR</em><em>+' + c.xp + ' XP</em></span>' + btn + '</div>' +
+          '</li>';
+        }).join('');
+      }
+      pf.dd.list.forEach(function (c, idx) {
+        var txt = c.state === 'active' ? opsClock((c.dl - now) / 1000) : c.state === 'open' ? opsClock(c.time) : c.state === 'failed' ? L('DD FAILED') : c.state === 'done' ? '00:00' : '—';
+        setText('ddT' + idx, txt);
+      });
+    }
+    var rows = byId('wkRows');
+    var wsig = lang() + '|' + w.key + '|' + w.state + '|' + w.boss + ',' + w.bleed + ',' + w.epic;
+    if (rows && wsig !== opsWkSig) {
+      opsWkSig = wsig;
+      rows.innerHTML = [['boss', 'WK BOSS'], ['bleed', 'WK BLEED'], ['epic', 'WK EPIC']].map(function (r) {
+        var tgt = WEEK_TARGET[r[0]], cur = Math.min(tgt, w[r[0]] || 0);
+        return '<div class="wk-row' + (cur >= tgt ? ' is-done' : '') + '"><span class="wk-k">' + LF(r[1], tgt) + '</span><span class="wk-p mono">' + cur + '/' + tgt + '</span><i class="wk-track"><u style="width:' + ((cur / tgt) * 100).toFixed(0) + '%"></u></i></div>';
+      }).join('');
+    }
+    setText('wkRew', LF('WK REWARD', fmtC(WEEK_REWARD.funds), WEEK_REWARD.cr, WEEK_REWARD.xp));
+    var wc = byId('wkClaim');
+    if (wc) {
+      var lbl = w.state === 'done' ? L('CLAIM') : w.state === 'claimed' ? L('CLAIMED') : L('WK LOCKED');
+      if (wc.textContent !== lbl) wc.textContent = lbl;
+      wc.disabled = w.state !== 'done';
+      wc.classList.toggle('is-claim', w.state === 'done');
+    }
+  }
+  var crateT = null, crateOpen = false;
+  function hideCrate() {
+    crateOpen = false; clearTimeout(crateT); crateT = null;
+    var el = byId('panoCrate'); if (el) { el.classList.remove('is-on'); el.hidden = true; el.innerHTML = ''; }
+    return true;
+  }
+  function showCrate(boxes) {
+    var el = byId('panoCrate'); if (!el) return false;
+    var c = 0, x = 0, p = 0, gears = [];
+    (boxes || []).forEach(function (b) { c += b.c || 0; x += b.x || 0; p += b.p || 0; if (b.g) gears.push(String(b.g).toUpperCase()); });
+    var gw = gears.length ? '<div class="crate-gear">' + LF('CRATE GEAR', gears.slice(0, 3).join(' · ')) + '</div>' : '';
+    el.innerHTML = '<div class="crate-card" id="panoCrateCard">' +
+      '<span class="crate-tag">EPIC</span>' +
+      '<b class="crate-title">' + L('EPIC CRATE') + '</b>' +
+      '<i class="crate-sub">' + LF('CRATE N', (boxes || []).length) + '</i>' +
+      '<div class="crate-loot">' + LF('CRATE LOOT', fmtC(c), x, p) + '</div>' + gw +
+      '<div class="crate-hint">' + L('CRATE HINT') + '</div>' +
+    '</div>';
+    el.hidden = false; el.classList.add('is-on'); crateOpen = true;
+    clearTimeout(crateT); crateT = setTimeout(hideCrate, 4200);
+    return true;
+  }
+
   function adjtCmd() {
     attachPf();
     var pf = PF(); ensurePfRef(); pf = PF();
@@ -1350,6 +1742,7 @@
           '<button type="button" class="pano-mode is-active" data-pano-mode="command" role="tab" id="panoModeCmd">4-VIEW COMMAND</button>' +
           '<button type="button" class="pano-mode" data-pano-mode="single" role="tab" id="panoModeSingle">SINGLE OP MONITOR</button>' +
           '<button type="button" class="pano-mode" data-pano-mode="duo" role="tab" id="panoModeDuo">DUO STRIKE</button>' +
+          '<button type="button" class="pano-mode" data-pano-mode="ops" role="tab" id="panoModeOps">OPS</button>' +
         '</div>' +
         '<div class="pm-info" id="panoModeInfo"></div>' +
         '<div class="pm-grades" id="panoGrades"></div>';
@@ -1363,9 +1756,18 @@
       duo.id = 'panoDuoPane'; duo.className = 'pano-pane pano-duo';
       duo.setAttribute('data-i18n-ignore', '');
       duo.innerHTML = duoHtml();
-      mon.appendChild(bar); mon.appendChild(single); mon.appendChild(cmd); mon.appendChild(duo);
+      var ops = document.createElement('div');
+      ops.id = 'panoOpsPane'; ops.className = 'pano-pane pano-ops';
+      ops.setAttribute('data-i18n-ignore', '');
+      ops.innerHTML = opsHtml();
+      mon.appendChild(bar); mon.appendChild(single); mon.appendChild(cmd); mon.appendChild(duo); mon.appendChild(ops);
       mon.classList.add('is-pano-command');
     }
+    /* 3b) EPIC crate reveal card (non-blocking, click or auto close) */
+    var crate = document.createElement('div');
+    crate.id = 'panoCrate'; crate.className = 'pano-crate'; crate.hidden = true;
+    crate.setAttribute('data-i18n-ignore', '');
+    document.body.appendChild(crate);
     /* 4) keyboard: F4 = CLAIM ALL */
     document.addEventListener('keydown', function (e) {
       if (e.key === 'F4') { e.preventDefault(); claimAll(); }
@@ -1373,6 +1775,7 @@
     /* 5) delegated clicks for PANOPTYCA controls */
     document.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
+      if (t.closest('#panoCrate')) { hideCrate(); return; }
       var m = t.closest('.pano-mode[data-pano-mode]');
       if (m) { setMode(m.dataset.panoMode); return; }
       if (t.closest('#panoTopStat')) { openCommand(); return; }
@@ -1405,6 +1808,21 @@
       if (t.closest('#panoSupplyClose')) { toggleSupply(false); return; }
       var buy = t.closest('[data-pano-buy]');
       if (buy) { buyMed(buy.dataset.panoBuy); return; }
+      var stb = t.closest('[data-pano-suptab]');
+      if (stb) { supTab = stb.dataset.panoSuptab === 'ARMOR' ? 'ARMOR' : 'SUPPLY'; supRefresh(); return; }
+      var asl = t.closest('[data-pano-armslot]');
+      if (asl) { armSlot = clamp(+asl.dataset.panoArmslot || 0, 0, SLOT_N - 1); supRefresh(); return; }
+      var aup = t.closest('[data-pano-armup]');
+      if (aup) { armBuy(armSlot, aup.dataset.panoArmup, +aup.dataset.lv); return; }
+      var arp = t.closest('[data-pano-armrep]');
+      if (arp) { armRepair(armSlot, arp.dataset.panoArmrep); return; }
+      if (t.closest('#wkClaim')) { weekClaim(); return; }
+      var ddb = t.closest('[data-pano-dd]');
+      if (ddb) {
+        if (ddb.dataset.panoDd === 'start') ddStart(ddb.dataset.id);
+        else if (ddb.dataset.panoDd === 'claim') ddClaim(ddb.dataset.id);
+        return;
+      }
       var dz = t.closest('[data-pano-duozone]');
       if (dz) { duoSetZone(dz.dataset.panoDuozone); return; }
       if (t.closest('#duoGo')) { duoStart(); return; }
@@ -1477,6 +1895,7 @@
       '<div class="ps-badges">' +
         '<span class="bd bd-hp"><i id="psHpK' + i + '">HP</i><b id="psHp' + i + '">100</b><em id="psCond' + i + '" class="st-ok">OK</em></span>' +
         '<span class="bd bd-armr"><i id="psArK' + i + '">ARMR</i><b id="psArmr' + i + '">100</b></span>' +
+        '<span class="bd bd-lv" id="psArmLvBox' + i + '"><i id="psLvK' + i + '">LV</i><b id="psArmLv' + i + '">3</b></span>' +
         '<span class="bd bd-ammo" id="psAmmoBox' + i + '"><i id="psAmK' + i + '">AMMO</i>' +
           '<button type="button" class="am-cyc" id="psAmmoCyc' + i + '" data-pano-ammo="cyc" data-slot="' + i + '" aria-label="Ammo grade"><b id="psAmmo' + i + '">FMJ</b><u>▸</u></button>' +
           '<em class="am-rds" id="psRds' + i + '">∞</em>' +
@@ -1527,7 +1946,7 @@
     var code = e[0], a = e.slice(1, -1);   /* trailing element is the timestamp */
     if (code === 'L DEPLOY') return LF(code, L(a[0]));
     if (code === 'D DEPLOY') return LF(code, L(duoZone(a[0]).name));
-    if (code === 'L HIT' || code === 'D HIT') return LF(code, a[0], a[1]);
+    if (code === 'L HIT' || code === 'L PEN' || code === 'L PART' || code === 'L BLUNT' || code === 'D HIT') return LF(code, a[0], a[1]);
     if (code === 'D BOSS') return LF(code, a[0], a[1]);
     if (code === 'L BOSSK') return LF(code, a[0]);
     if (code === 'L CACHE') return LF(code, a[0]);
@@ -1581,10 +2000,11 @@
     setText('panoModeCmd', L('4-VIEW COMMAND'));
     setText('panoModeSingle', L('SINGLE OP MONITOR'));
     setText('panoModeDuo', L('DUO STRIKE'));
-    var active = mode === 'command' ? 'panoModeCmd' : mode === 'duo' ? 'panoModeDuo' : 'panoModeSingle';
-    ['panoModeCmd', 'panoModeSingle', 'panoModeDuo'].forEach(function (id) { var el = byId(id); if (el) { var on = id === active; el.classList.toggle('is-active', on); el.setAttribute('aria-selected', on ? 'true' : 'false'); } });
-    setText('panoModeTitle', mode === 'command' ? L('4-VIEW COMMAND') : mode === 'duo' ? L('DUO STRIKE') : L('SINGLE OP MONITOR'));
-    setText('panoModeSub', mode === 'command' ? L('KARSK CORRIDOR // 4 SLOTS') : mode === 'duo' ? L('NIGHT BOSS RAID') : '');
+    setText('panoModeOps', L('OPS'));
+    var active = mode === 'command' ? 'panoModeCmd' : mode === 'duo' ? 'panoModeDuo' : mode === 'ops' ? 'panoModeOps' : 'panoModeSingle';
+    ['panoModeCmd', 'panoModeSingle', 'panoModeDuo', 'panoModeOps'].forEach(function (id) { var el = byId(id); if (el) { var on = id === active; el.classList.toggle('is-active', on); el.setAttribute('aria-selected', on ? 'true' : 'false'); } });
+    setText('panoModeTitle', mode === 'command' ? L('4-VIEW COMMAND') : mode === 'duo' ? L('DUO STRIKE') : mode === 'ops' ? L('OPERATIONS') : L('SINGLE OP MONITOR'));
+    setText('panoModeSub', mode === 'command' ? L('KARSK CORRIDOR // 4 SLOTS') : mode === 'duo' ? L('NIGHT BOSS RAID') : mode === 'ops' ? L('OPS SUB') : '');
     var info = byId('panoModeInfo');
     if (info) {
       var pf = PF(); if (!pf) return;
@@ -1652,6 +2072,14 @@
     var hp = Math.round(r.hp), armr = Math.round(r.armr), cond = r.phase === 'DOWN' ? 'CRIT' : condOf(r);
     setText('psHpK' + i, L('HP')); setText('psArK' + i, L('ARMR')); setText('psAmK' + i, L('AMMO')); setText('psPenK' + i, L('PEN')); setText('psInK' + i, L('INS'));
     setText('psHp' + i, String(hp)); setText('psArmr' + i, String(armr));
+    var arm = cfg.arm || defaultArm();
+    setText('psLvK' + i, L('LV')); setText('psArmLv' + i, String(arm.cl));
+    var lvBox = byId('psArmLvBox' + i);
+    if (lvBox) {
+      var lvT = L('CARRIER') + ' Lv' + arm.cl + ' · ' + L('HELMET') + ' Lv' + arm.hl;
+      if (lvBox.title !== lvT) lvBox.title = lvT;
+      lvBox.classList.toggle('is-brk', arm.cd <= 0);
+    }
     var ce = byId('psCond' + i);
     if (ce) { var ct = L('C ' + cond); if (ce.textContent !== ct) ce.textContent = ct; ce.dataset.cond = cond; ce.className = cond === 'OK' ? 'st-ok' : cond === 'BLEED' ? 'st-bleed' : 'st-crit'; }
     /* ammo grade control */
@@ -1778,6 +2206,7 @@
     renderMode(); renderTopStat();
     if (ST().screen === 'monitor' && mode === 'command' && mounted) renderCommand();
     if (ST().screen === 'monitor' && mode === 'duo') renderDuo();
+    if (ST().screen === 'monitor' && mode === 'ops') renderOps();
     if (ST().screen === 'hq') renderHqPane();
     if (supplyOpen) renderSupply();
     void force;
@@ -1796,19 +2225,20 @@
     if (mounted || pane.innerHTML !== '') { pane.innerHTML = ''; mounted = false; }
   }
   function setMode(m) {
-    mode = (m === 'single' || m === 'duo') ? m : 'command';
+    mode = (m === 'single' || m === 'duo' || m === 'ops') ? m : 'command';
     var mon = $('.screen[data-screen="monitor"]');
     if (mon) {
       mon.classList.toggle('is-pano-command', mode === 'command');
       mon.classList.toggle('is-pano-single', mode === 'single');
       mon.classList.toggle('is-pano-duo', mode === 'duo');
+      mon.classList.toggle('is-pano-ops', mode === 'ops');
     }
     var onMon = ST().screen === 'monitor';
-    var full = (mode === 'command' || mode === 'duo') && onMon;
+    var full = (mode === 'command' || mode === 'duo' || mode === 'ops') && onMon;
     document.body.classList.toggle('pano-command-mode', full);
     if (mode === 'command' && onMon) mountCommand(); else unmountCommand();
     if (mode !== 'command' && supplyOpen) toggleSupply(false);
-    duoRosterSig = '';
+    duoRosterSig = ''; opsDdSig = ''; opsWkSig = '';
     renderAll(true);
   }
   function openCommand() {
@@ -1829,6 +2259,15 @@
     document.body.classList.add('pano-command-mode');
     renderAll(true);
   }
+  function openOps() {
+    var b = BL();
+    var live = !!(b.mission && b.mission.phase !== 'resolved');
+    if (ST().screen !== 'monitor') b.showScreen('monitor');
+    setMode('ops');
+    wasLive = live;
+    document.body.classList.add('pano-command-mode');
+    renderAll(true);
+  }
 
   /* ══════════════════════════════════════════════════════════
      BOOT + LOOP
@@ -1838,13 +2277,15 @@
     RT = [];
     for (var i = 0; i < SLOT_N; i++) {
       var cfg = pf.slots[i];
-      RT.push(normRt(cfg.rt, cfg));
+      var r = normRt(cfg.rt, cfg);
+      r.armr = cfg.arm ? cfg.arm.cd : 100;   /* carrier durability is the single source */
+      RT.push(r);
     }
   }
 
   function boot() {
     var status = ensurePf();
-    ensureBounty();
+    ensureBounty(); ensureDeadDrop(); ensureWeek();
     bootRuntime();
     var pf = PF();
     for (var i = 0; i < SLOT_N; i++) {
@@ -1876,6 +2317,9 @@
       simulate(Math.min(dt, 900), ctx);
       var pf = PF();
       if (pf && ensureBounty()) dirty = true;
+      if (pf && ensureDeadDrop()) dirty = true;
+      if (pf && ensureWeek()) dirty = true;
+      if (pf && ddTick()) dirty = true;
       /* periodic snapshot so a reload resumes near the live position */
       if (dirty && now - lastFlush > 4000) pfFlush();
       /* screen-driven chrome */
@@ -1884,17 +2328,18 @@
       var live = !!(b.mission && b.mission.phase !== 'resolved');
       if (scr === 'monitor' && live && !wasLive) { setMode('single'); }
       wasLive = live;
-      var cm = scr === 'monitor' && (mode === 'command' || mode === 'duo');
+      var cm = scr === 'monitor' && (mode === 'command' || mode === 'duo' || mode === 'ops');
       if (document.body.classList.contains('pano-command-mode') !== cm) document.body.classList.toggle('pano-command-mode', cm);
       if (cm && mode === 'command' && !mounted) mountCommand();
       if ((!cm || mode !== 'command') && mounted) unmountCommand();
       if (!cm && supplyOpen) toggleSupply(false);
-      if (lastLang !== lang()) { lastLang = lang(); lastRosterSig = ''; bountySig = ''; duoRosterSig = ''; renderMode(); renderTopStat(); if (cm && mounted) renderCommand(); renderHqPane(); renderAll(true); }
+      if (lastLang !== lang()) { lastLang = lang(); lastRosterSig = ''; bountySig = ''; duoRosterSig = ''; opsDdSig = ''; opsWkSig = ''; renderMode(); renderTopStat(); if (cm && mounted) renderCommand(); renderHqPane(); renderAll(true); }
       if (now - lastSlow > 450) {
         lastSlow = now;
         renderMode(); renderTopStat();
         if (cm && mounted) renderCommand();
         if (scr === 'monitor' && mode === 'duo') renderDuo();
+        if (scr === 'monitor' && mode === 'ops') renderOps();
         if (scr === 'hq') renderHqPane();
         if (supplyOpen) renderSupply();
       }
@@ -1910,7 +2355,7 @@
   function guard() {
     var p = pfStore;
     if (!isObj(p) || p.v !== PF_VER) {
-      ensurePf(); ensureBounty(); bootRuntime();
+      ensurePf(); ensureBounty(); ensureDeadDrop(); ensureWeek(); bootRuntime();
       var pf = PF();
       for (var i = 0; i < SLOT_N; i++) if (pf.slots[i].on && pf.slots[i].op) startRaid(i, true);
       lastRosterSig = ''; bountySig = ''; duoRosterSig = ''; lastGradeSig = '';
@@ -1922,7 +2367,7 @@
   function onAppReset() {
     try { window.localStorage.removeItem(PANO_KEY); } catch (e) {}
     pfStore = pfDefaults(); persist = false;
-    ensureBounty(); bootRuntime();
+    ensureBounty(); ensureDeadDrop(); ensureWeek(); bootRuntime();
     var pf = PF();
     for (var i = 0; i < SLOT_N; i++) if (pf.slots[i].on && pf.slots[i].op) startRaid(i, true);
     lastRosterSig = ''; bountySig = ''; duoRosterSig = ''; lastGradeSig = ''; dirty = true;
@@ -1933,20 +2378,28 @@
     get pf() { return PF(); },
     get rt() { return RT; },
     get mode() { return mode; },
-    get persisted() { return persist; }, PANO_KEY: PANO_KEY,
+    get persisted() { return persist; },
+    get crateOpen() { return crateOpen; },
+    PANO_KEY: PANO_KEY,
     CR_MAX: CR_MAX, CR_START: CR_START, CR_PER_HOUR: CR_PER_HOUR, ORDER_COST: ORDER_COST, ADJT_COST: ADJT_COST, BOOST_COST: BOOST_COST,
     BOX_CAP: BOX_CAP, REGIONS: REGIONS, ORDER_KEYS: ORDER_KEYS,
     AMMO: AMMO, AMMO_MUL: AMMO_MUL, AMMO_PEN: AMMO_PEN, AMMO_COST: AMMO_COST, AMMO_PACK: AMMO_PACK, AMMO_CAP: AMMO_CAP,
     MED_KEYS: MED_KEYS, MED_COST: MED_COST, PAIN_T: PAIN_T, TQ_T: TQ_T, SURG_HP: SURG_HP,
     BOX_GRADES: BOX_GRADES, DUO_ZONES: DUO_ZONES, DUO_COMBOS: DUO_COMBOS,
+    CAR_LV: CAR_LV, HELM_LV: HELM_LV, CAR_COST: CAR_COST, HELM_COST: HELM_COST, CAR_MIT: CAR_MIT, HELM_MIT: HELM_MIT,
+    ARMOR_PEN_VAL: ARMOR_PEN_VAL, PEN_MUL: PEN_MUL, PLATE_U: PLATE_U, DUR_WEAR: DUR_WEAR,
+    WEEK_TARGET: WEEK_TARGET, WEEK_REWARD: WEEK_REWARD,
     crNow: crNow, xpNeed: xpNeed, ammoGrade: ammoGrade, slotAmmo: slotAmmo, gearWeight: gearWeight, boxGrade: boxGrade, gradeCounts: gradeCounts,
-    setMode: setMode, openCommand: openCommand, openDuo: openDuo,
+    setMode: setMode, openCommand: openCommand, openDuo: openDuo, openOps: openOps,
     claimAll: claimAll, adjtCmd: adjtCmd, toggleOrder: toggleOrder, setAI: setAI, setRegion: setRegion, setOperative: setOperative,
     toggleDispatch: toggleDispatch, medkit: medkit, exfilNow: exfilNow, boost: boost,
     setAmmo: setAmmo, cycleAmmo: cycleAmmo, resupplyAmmo: resupplyAmmo, buyAmmo: buyAmmo, buyMed: buyMed, useMed: useMed, toggleSupply: toggleSupply,
     duoSetZone: duoSetZone, duoSetPick: duoSetPick, duoStart: duoStart, duoAbort: duoAbort, duoSim: duoSim, duoCombo: duoCombo, duoPair: duoPair,
     duoAdvance: function (s) { duoSim(s); pfFlush(); renderAll(true); var d = PF().duo; return { phase: d.phase, t: d.t, bossHp: Math.round(d.bossHp), hpA: Math.round(d.hpA), hpB: Math.round(d.hpB) }; },
     acceptBounty: acceptBounty, claimBounty: claimBounty, rerollBounty: rerollBounty,
+    armBuy: armBuy, armRepair: armRepair, repairCost: repairCost, penResolve: penResolve, hitSlot: hitSlot,
+    ddStart: ddStart, ddClaim: ddClaim, ddTick: ddTick, ddProgress: ddProgress, weekProgress: weekProgress, weekClaim: weekClaim,
+    showCrate: showCrate, hideCrate: hideCrate,
     advance: advance, simulate: function (s) { var c = { dirty: true }; simulate(s, c); pfFlush(); renderAll(true); return true; },
     flush: pfFlush, render: function () { renderAll(true); }, guard: guard
   };
