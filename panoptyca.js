@@ -9,6 +9,9 @@
    · 3rd pass: plate carriers Lv.3~6 + helmets Lv.1~4 (buy/repair/durability) ·
      real penetration model (ammo pen vs enemy plate condition: PEN / PARTIAL / BLUNT) ·
      DEAD DROP timed contracts + WEEKLY OP (DUO STRIKE) · OPS pane · EPIC crate reveal
+   · 4th pass: 4 recruitable operatives + tactical trait tags (MARKSMAN / BREACH / TRIAGE / JAMMER) ·
+     OPTICS (NONE/NVG/THERMAL) + RIG (STANDARD/LIGHT/HEAVY) · real KG weight + overweight penalty ·
+     RECRUIT overlay (hire / release / assign) · night boss optics multipliers + log
    storage: blackline.web.pano.v1 (deep-merged on boot)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -53,6 +56,31 @@
   var PEN_WEAR = { PEN: 0.55, PART: 0.40, BLUNT: 0.25 };  /* enemy plate condition removed per round */
   var HEAD_CH = 0.28;           /* share of hits met by the helmet */
   var DUR_WEAR = 0.5;           /* own armour durability lost per point of incoming damage */
+
+  /* 4th pass — tactical traits · optics · rigs · weight */
+  var TAG_ROLE = { assault: 'BREACH', recon: 'MARKSMAN', heavy: 'BREACH', medic: 'TRIAGE', tech: 'JAMMER' };
+  var TAGS = {
+    MARKSMAN: { k: 'MARKSMAN', bossCh: 0.04, bossLoot: 1.15, duoDps: 1.10 },
+    BREACH:   { k: 'BREACH', dmgTaken: 0.90, duoDef: 0.90 },
+    TRIAGE:   { k: 'TRIAGE', bleedMul: 0.5, medBonus: 10, regen: 0.8 },
+    JAMMER:   { k: 'JAMMER', loot: 1.08, firefight: 0.36, duoJam: 0.10 }
+  };
+  var OPT_KEYS = ['NONE', 'NVG', 'THERMAL'];
+  var OPT_DEF = {
+    NONE:    { k: 'NONE', cost: 0, kg: 0, bossCh: 0, bossLoot: 1.00, nightDmg: 1.00, taken: 1.00 },
+    NVG:     { k: 'NVG', cost: 2200, kg: 0.6, bossCh: 0.025, bossLoot: 1.06, nightDmg: 1.08, taken: 0.95 },
+    THERMAL: { k: 'THERMAL', cost: 4800, kg: 1.2, bossCh: 0.04, bossLoot: 1.12, nightDmg: 1.16, taken: 0.90 }
+  };
+  var RIG_KEYS = ['STANDARD', 'LIGHT', 'HEAVY'];
+  var RIG_DEF = {
+    STANDARD: { k: 'STANDARD', cost: 0, kg: 0, move: 1.00, exfil: 1.00, ammoCap: 0, medMax: 0 },
+    LIGHT:    { k: 'LIGHT', cost: 1800, kg: -1.5, move: 1.05, exfil: 1.15, ammoCap: 0, medMax: 0 },
+    HEAVY:    { k: 'HEAVY', cost: 3600, kg: 2.8, move: 0.97, exfil: 0.90, ammoCap: 30, medMax: 1 }
+  };
+  var CAR_KG = { 3: 7.5, 4: 8.6, 5: 9.8, 6: 11.2 };
+  var HELM_KG = { 1: 1.1, 2: 1.4, 3: 1.8, 4: 2.3 };
+  var KG_SOFT = 22;              /* soft weight cap — above this: slower exfil, weaker evasion */
+  var KG_SLOW_MAX = 0.12, KG_HIT_MAX = 0.10;
 
   /* 3rd pass — DEAD DROP timed contracts + WEEKLY OP */
   var WEEK_TARGET = { boss: 3, bleed: 2, epic: 1 };
@@ -148,7 +176,7 @@
     'NO ACTIVE RAID': ['NO ACTIVE RAID', '활성 레이드 없음', '稼働中レイドなし'],
     'ORDER ON': ['{0} ORDER ON · −{1} CR', '{0} 오더 ON · −{1} CR', '{0}オーダー ON · −{1} CR'],
     'ORDER OFF': ['{0} ORDER OFF', '{0} 오더 OFF', '{0}オーダー OFF'],
-    'MEDKIT USED': ['MEDKIT — HP +35 · BLEED STOPPED', '구급 키트 — HP +35 · 출혈 정지', '救急キット — HP +35 · 出血停止'],
+    'MEDKIT USED': ['MEDKIT — HP +{0} · BLEED STOPPED', '구급 키트 — HP +{0} · 출혈 정지', '救急キット — HP +{0} · 出血停止'],
     'MEDKIT CD': ['MEDKIT RECHARGING', '구급 키트 재충전 중', '救急キット充填中'],
     'MEDKIT NA': ['NO WOUND', '치료할 부상 없음', '負傷なし'],
     'EXFIL ORDERED': ['EXFIL ORDERED — RAID CLOSED', '즉시 철수 — 레이드 종료', '即時脱出 — レイド終了'],
@@ -179,7 +207,7 @@
     'L DOWN': ['OPERATIVE DOWN — EVAC', '요원 다운 — 후송', '隊員ダウン — 搬送'],
     'L BOX': ['LOOT BOX +1', '전리품 상자 +1', '戦利品箱 +1'],
     'L FULL': ['BOX CAP — CLAIM', '상자 한도 — 수령', '箱上限 — 受取'],
-    'L MEDKIT': ['MEDKIT +35 HP', '구급 키트 +35 HP', '救急キット +35 HP'],
+    'L MEDKIT': ['MEDKIT +{0} HP', '구급 키트 +{0} HP', '救急キット +{0} HP'],
     'L BOOST': ['BOOST ×1.5', '가속 ×1.5', 'ブースト ×1.5'],
     'L IDLE': ['STANDBY — REPEAT OFF', '대기 — 반복 파견 OFF', '待機 — 反復派遣 OFF'],
     'L RECOVER': ['RECOVERED — REDEPLOY', '복귀 — 재파견', '復帰 — 再派遣'],
@@ -244,7 +272,7 @@
     'EPIC': ['EPIC', 'EPIC', 'EPIC'],
     'CLAIMED!': ['CLAIMED {0} BOXES · C{1} R{2} E{3} · +${4} · +{5} XP · +{6} PARTS', '상자 {0}개 수령 · C{1} R{2} E{3} · +${4} · +{5} XP · +{6} 부품', '箱{0}個受取 · C{1} R{2} E{3} · +${4} · +{5} XP · +{6} 部品'],
     'DUO STRIKE': ['DUO STRIKE', '듀오 스트라이크', 'デュオストライク'],
-    'NIGHT BOSS RAID': ['NIGHT BOSS RAID · 2 OPERATIVES', '야간 보스 레이드 · 2인 편성', '夜間ボスレイド・2人要員'],
+    'NIGHT BOSS RAID': ['NIGHT RAID · 2 OPERATIVES', '야간 레이드 · 2인', '夜間レイド・2人'],
     'BLACK SITE NIGHT': ['BLACK SITE NIGHT', '블랙 사이트 야간', 'ブラックサイト夜間'],
     'RED BASIN NIGHT': ['RED BASIN NIGHT', '레드 베이신 야간', 'レッドベイスン夜間'],
     'SEVERE': ['SEVERE', '심각', '深刻'],
@@ -266,7 +294,7 @@
     'D DOWN': ['{0} DOWN', '{0} 다운', '{0} ダウン'],
     'D BOSS': ['{0} — HP {1}%', '{0} — HP {1}%', '{0} — HP {1}%'],
     'D WIN': ['{0} DOWN — SITE CLEARED', '{0} 격파 — 구역 확보', '{0} 撃破 — 区域確保'],
-    'D LOSS': ['DUO WIPED — SIGNAL LOST', '듀오 전멸 — 신호 유실', 'デュオ全滅 — 信号喪失'],
+    'D LOSS': ['DUO WIPED', '듀오 전멸', 'デュオ全滅'],
     'OVERWATCH': ['OVERWATCH', '오버워치', 'オーバーウォッチ'],
     'SUSTAIN': ['SUSTAIN', '서스테인', 'サステイン'],
     'BREACH': ['BREACH', '브리치', 'ブリーチ'],
@@ -288,7 +316,7 @@
     'L SUPPLY': ['SUPPLY', '보급', '補給'],
     /* ── 3rd pass: armor · penetration · DEAD DROP · WEEKLY OP · EPIC crate ── */
     'ARMOR': ['ARMOR', '방어구', '防具'],
-    'ARMOR HINT': ['CARRIER = BODY · HELMET = HEAD', '방탄복 = 몸통 · 헬멧 = 두부', 'プレート = 胴 · ヘルメット = 頭'],
+    'ARMOR HINT': ['CARRIER BODY · HELMET HEAD', '방탄복 몸통 · 헬멧 두부', 'プレート胴 · ヘルメット頭'],
     'CARRIER': ['CARRIER', '방탄복', 'プレート'],
     'HELMET': ['HELMET', '헬멧', 'ヘルメット'],
     'LV': ['LV', 'Lv', 'Lv'],
@@ -328,7 +356,50 @@
     'CRATE N': ['{0} EPIC CRATE OPENED', '{0}개 EPIC 상자 개방', 'EPIC箱 {0}個開封'],
     'CRATE LOOT': ['+${0} · +{1} XP · +{2} PARTS', '+${0} · +{1} XP · +{2} 부품', '+${0} · +{1} XP · +{2} 部品'],
     'CRATE GEAR': ['GEAR · {0}', '장비 · {0}', '装備 · {0}'],
-    'CRATE HINT': ['CLICK TO CLOSE', '클릭하여 닫기', 'クリックで閉じる']
+    'CRATE HINT': ['CLICK TO CLOSE', '클릭하여 닫기', 'クリックで閉じる'],
+    /* ── 4th pass: tactical traits · optics · rigs · weight · RECRUIT ── */
+    'T MARKSMAN': ['MARKSMAN', '명사수', '狙撃手'],
+    'T BREACH': ['BREACH', '돌파', '突破'],
+    'T TRIAGE': ['TRIAGE', '구호', '救護'],
+    'T JAMMER': ['JAMMER', '전파방해', '電波妨害'],
+    'TK MARKSMAN': ['BOSS CONTACT +4% · BOSS LOOT +15% · DUO DPS +10%', '보스 접촉 +4% · 보스 전리품 +15% · 듀오 화력 +10%', 'ボス接触 +4% · ボス戦利品 +15% · デュオ火力 +10%'],
+    'TK BREACH': ['DMG TAKEN −10% · DUO DMG TAKEN −10%', '피격 피해 −10% · 듀오 피격 −10%', '被弾 −10% · デュオ被弾 −10%'],
+    'TK TRIAGE': ['BLEED DRAIN −50% · MEDKIT +10 HP · DUO REGEN', '출혈 감소 −50% · 구급 +10 HP · 듀오 재생', '出血 −50% · 救急 +10 HP · デュオ再生'],
+    'TK JAMMER': ['LOOT +8% · CONTACT −6% · DUO BOSS DELAY +10%', '전리품 +8% · 교전 −6% · 듀오 보스 공격 지연 +10%', '戦利品 +8% · 交戦 −6% · デュオボス攻撃遅延 +10%'],
+    'RECRUIT': ['RECRUIT', '영입', '補充'],
+    'CANDIDATES': ['CANDIDATES', '후보', '候補'],
+    'ROSTER': ['ROSTER', '로스터', 'ロスター'],
+    'HIRE': ['HIRE', '고용', '雇用'],
+    'DISMISS': ['DISMISS', '해제', '契約解除'],
+    'SLOT': ['SLOT', '슬롯', 'スロット'],
+    'NO CANDIDATES': ['NO CANDIDATES', '후보 없음', '候補なし'],
+    'HIRED': ['{0} HIRED · −${1}', '{0} 영입 · −${1}', '{0} 雇用 · −${1}'],
+    'DISMISSED': ['{0} RELEASED', '{0} 해제', '{0} 契約解除'],
+    'ASSIGNED': ['{0} → SLOT {1} · DISPATCHED', '{0} → 슬롯 {1} · 파견', '{0} → スロット{1} · 派遣'],
+    'UNASSIGNED': ['{0} — SLOT CLEAR', '{0} — 배치 해제', '{0} — 配置解除'],
+    'OPTICS': ['OPTICS', '광학', '光学'],
+    'RIG': ['RIG', '리그', 'リグ'],
+    'OPT NONE': ['NONE', '없음', 'なし'],
+    'OPT NVG': ['NVG', 'NVG', 'NVG'],
+    'OPT THERMAL': ['THERMAL', '열상', 'サーマル'],
+    'RIG STANDARD': ['STANDARD', '기본', '標準'],
+    'RIG LIGHT': ['LIGHT RIG', '경량 리그', '軽量リグ'],
+    'RIG HEAVY': ['HEAVY RIG', '중량 리그', '重量リグ'],
+    'GS STANDARD': ['RIG STD', '기본 리그', '標準リグ'],
+    'GS LIGHT': ['RIG LIGHT', '경량 리그', '軽量リグ'],
+    'GS HEAVY': ['RIG HEAVY', '중량 리그', '重量リグ'],
+    'ODESC NONE': ['—', '—', '—'],
+    'ODESC NVG': ['NIGHT +8% · +0.6 KG', '야간 +8% · +0.6 KG', '夜間 +8% · +0.6 KG'],
+    'ODESC THERMAL': ['NIGHT +16% · TAKEN −10% · +1.2 KG', '야간 +16% · 피격 −10% · +1.2 KG', '夜間 +16% · 被弾 −10% · +1.2 KG'],
+    'RDESC STANDARD': ['—', '—', '—'],
+    'RDESC LIGHT': ['−1.5 KG · EXFIL +15%', '−1.5 KG · 철수 +15%', '−1.5 KG · 脱出 +15%'],
+    'RDESC HEAVY': ['+2.8 KG · AMMO +30 · MED CAP +1 · EXFIL −10%', '+2.8 KG · 탄약 +30 · 의료 한도 +1 · 철수 −10%', '+2.8 KG · 弾薬 +30 · 医療上限 +1 · 脱出 −10%'],
+    'GEAR EQUIPPED': ['{0} EQUIPPED · −${1}', '{0} 장착 · −${1}', '{0} 装着 · −${1}'],
+    'GEAR SET': ['{0} EQUIPPED', '{0} 장착', '{0} 装着'],
+    'KG OVER': ['OVERWEIGHT', '과중량', '過積載'],
+    'KG READY': ['OK', '정상', '正常'],
+    'D OPT': ['{0} · {1} ×{2}', '{0} · {1} ×{2}', '{0} · {1} ×{2}'],
+    'DUO MODS': ['NIGHT ×{0} · DMG ×{1} · TAKEN ×{2} · REW ×{3}', '야간 ×{0} · 피해 ×{1} · 피격 ×{2} · 보상 ×{3}', '夜間 ×{0} · 与ダメ ×{1} · 被弾 ×{2} · 報酬 ×{3}']
   };
   function lang() { var i = I18N(); return (i && i.lang) || 'en'; }
   function L(k) { var e = TXT[k]; if (!e) return k; var l = lang(); return l === 'ko' ? e[1] : l === 'ja' ? e[2] : e[0]; }
@@ -359,8 +430,9 @@
   function xpNeed(lv) { return 120 + (lv - 1) * 80; }
   function defaultAI() { return { route: 'SHORT', engage: 'BOSS', target: 'RANK', retreat: 30, repeat: true }; }
   function defaultArm() { return { cl: 3, cd: 100, hl: 1, hd: 100 }; }
+  function defaultGear() { return { optics: 'NONE', rig: 'STANDARD' }; }
   function defaultSlot(i, opId) {
-    return { op: opId || null, reg: REGIONS[i % REGIONS.length].k, ai: defaultAI(), on: !!opId, rt: null, ammo: 'FMJ', rds: 0, arm: defaultArm() };
+    return { op: opId || null, reg: REGIONS[i % REGIONS.length].k, ai: defaultAI(), on: !!opId, rt: null, ammo: 'FMJ', rds: 0, arm: defaultArm(), gear: defaultGear() };
   }
   function medDefaults() { return { TQ: 2, PAIN: 1, SURG: 1 }; }
   function duoDefaults() {
@@ -380,7 +452,7 @@
       boxes: [], slots: slots, rtTs: Date.now(),
       med: medDefaults(), duo: duoDefaults(),
       dd: { day: '', list: [] }, week: { key: '', boss: 0, bleed: 0, epic: 0, state: 'open' },
-      stats: { raids: 0, xp: 0, boxes: 0, claimed: 0, downs: 0, adjt: 0, crSpent: 0, ammoSpent: 0, medSpent: 0, armorSpent: 0, duoWins: 0, duoLosses: 0, dd: 0, weekly: 0 },
+      stats: { raids: 0, xp: 0, boxes: 0, claimed: 0, downs: 0, adjt: 0, crSpent: 0, ammoSpent: 0, medSpent: 0, armorSpent: 0, gearSpent: 0, hired: 0, dismissed: 0, duoWins: 0, duoLosses: 0, dd: 0, weekly: 0 },
       bounty: { day: '', rerolls: 0, list: [] }
     };
   }
@@ -444,7 +516,11 @@
       if (AMMO.indexOf(s.ammo) < 0) s.ammo = 'FMJ';
       if (typeof s.rds !== 'number' || !isFinite(s.rds) || s.rds < 0) s.rds = 0;
       if (s.ammo === 'FMJ') s.rds = 0;
-      s.rds = Math.min(AMMO_CAP, Math.round(s.rds));
+      s.rds = Math.min(AMMO_CAP + 30, Math.round(s.rds));
+      /* optics + rig modules (4th pass) */
+      if (!isObj(s.gear)) s.gear = defaultGear();
+      if (OPT_KEYS.indexOf(s.gear.optics) < 0) s.gear.optics = 'NONE';
+      if (RIG_KEYS.indexOf(s.gear.rig) < 0) s.gear.rig = 'STANDARD';
       /* armour pieces: carrier Lv.3~6 + helmet Lv.1~4 with durability */
       if (!isObj(s.arm)) s.arm = defaultArm();
       var ar = s.arm, dar = defaultArm();
@@ -457,7 +533,7 @@
     if (!isObj(merged.med)) merged.med = medDefaults();
     MED_KEYS.forEach(function (k) {
       var n = merged.med[k];
-      merged.med[k] = (typeof n === 'number' && isFinite(n)) ? clamp(Math.round(n), 0, MED_MAX) : medDefaults()[k];
+      merged.med[k] = (typeof n === 'number' && isFinite(n)) ? clamp(Math.round(n), 0, MED_MAX + 4) : medDefaults()[k];
     });
     /* loot boxes: normalise grade (legacy boxes carry only r) */
     if (Array.isArray(merged.boxes)) {
@@ -812,6 +888,65 @@
   function insured() { var st = ST(); return !!(st && st.prep && st.prep.insurance); }
   function condOf(rt) { if (rt.hp <= 15) return 'CRIT'; if (rt.bleed || rt.hp < 35) return 'BLEED'; return 'OK'; }
 
+  /* ── 4th pass: tactical trait tags · optics / rig modules · weight ── */
+  function opTag(op) {
+    if (!op) return null;
+    if (typeof op.tag === 'string' && TAGS[op.tag]) return op.tag;
+    return TAG_ROLE[op.roleKey] || 'BREACH';
+  }
+  function tagMods(op) { return TAGS[opTag(op)] || TAGS.BREACH; }
+  function slotOpt(i) {
+    var pf = PF(), cfg = pf && pf.slots[i];
+    var k = cfg && cfg.gear && cfg.gear.optics;
+    return (k && OPT_DEF[k]) || OPT_DEF.NONE;
+  }
+  function slotRig(i) {
+    var pf = PF(), cfg = pf && pf.slots[i];
+    var k = cfg && cfg.gear && cfg.gear.rig;
+    return (k && RIG_DEF[k]) || RIG_DEF.STANDARD;
+  }
+  function armorPartKg(part, lv) { return part === 'c' ? (CAR_KG[lv] || 0) : (HELM_KG[lv] || 0); }
+  function armorKg(arm) { var a = arm || defaultArm(); return armorPartKg('c', a.cl) + armorPartKg('h', a.hl); }
+  function slotKg(i) {
+    var pf = PF(), cfg = pf && pf.slots[i]; if (!cfg) return 0;
+    var kg = gearWeight(opDef(cfg.op)) + armorKg(cfg.arm) + slotOpt(i).kg + slotRig(i).kg;
+    if (RT[i] && RT[i].phase === 'RAID') kg += (RT[i].lootW || 0);
+    return Math.max(0, Math.round(kg * 10) / 10);
+  }
+  function overKg(i) { return Math.max(0, slotKg(i) - KG_SOFT); }
+  function weightSlow(i) { return 1 - Math.min(KG_SLOW_MAX, overKg(i) * 0.02); }
+  function weightHit(i) { return 1 + Math.min(KG_HIT_MAX, overKg(i) * 0.015); }
+  function ammoCap(i) { return AMMO_CAP + slotRig(i).ammoCap; }
+  function medCap() {
+    var n = MED_MAX, pf = PF();
+    if (pf) pf.slots.forEach(function (s) { var r = s.gear && RIG_DEF[s.gear.rig]; if (r && r.medMax) n += r.medMax; });
+    return n;
+  }
+  function slotOfOp(opId) {
+    var pf = PF(); if (!pf || !opId) return -1;
+    for (var i = 0; i < SLOT_N; i++) if (pf.slots[i].op === opId) return i;
+    return -1;
+  }
+  function duoOpt(op) { var i = op ? slotOfOp(op.id) : -1; return i >= 0 ? slotOpt(i) : OPT_DEF.NONE; }
+  function duoMods(pair) {
+    var a = pair && pair[0], b = pair && pair[1];
+    var combo = duoCombo(a, b);
+    if (!a || !b) return { combo: combo, dmg: combo.dmg, taken: combo.def, rew: combo.rew, jam: 1, dpsA: 1, dpsB: 1, defA: 1, defB: 1 };
+    var ta = tagMods(a), tb = tagMods(b), oa = duoOpt(a), ob = duoOpt(b);
+    var dpsA = (ta.duoDps || 1) * oa.nightDmg, dpsB = (tb.duoDps || 1) * ob.nightDmg;
+    var defA = (ta.duoDef || 1) * oa.taken, defB = (tb.duoDef || 1) * ob.taken;
+    var taKey = opTag(a), tbKey = opTag(b);
+    var rewMul = 1 + ((taKey === 'MARKSMAN' || tbKey === 'MARKSMAN') ? 0.06 : 0) + ((taKey === 'JAMMER' || tbKey === 'JAMMER') ? 0.04 : 0);
+    var jam = 1 + ((taKey === 'JAMMER') ? 0.10 : 0) + ((tbKey === 'JAMMER') ? 0.10 : 0);
+    return {
+      combo: combo,
+      dmg: combo.dmg * (dpsA + dpsB) / 2,
+      taken: combo.def * (defA + defB) / 2,
+      rew: combo.rew * rewMul,
+      jam: jam, dpsA: dpsA, dpsB: dpsB, defA: defA, defB: defB
+    };
+  }
+
   /* ══════════════════════════════════════════════════════════
      SIMULATION
      ══════════════════════════════════════════════════════════ */
@@ -892,21 +1027,23 @@
     var pf = PF(), cfg = pf.slots[i], r = RT[i], reg = regionOf(cfg.reg), op = opDef(cfg.op);
     var ai = cfg.ai, orders = pf.orders;
     var sa = slotAmmo(i);
+    var tm = tagMods(op), od = slotOpt(i);
     var dmgMul = (ai.target === 'NEAR' ? 0.85 : 1) * (ai.engage === 'CLEAR' ? 0.9 : 1) * (ai.engage === 'BOSS' ? 1.12 : 1);
+    var pre = (tm.dmgTaken || 1) * od.taken * weightHit(i);   /* BREACH plate · optics pre-empt · overload evasion loss */
     var roll = Math.random();
-    var bossCh = 0.05 + (ai.engage === 'BOSS' ? 0.05 : 0) + (orders.SEARCH ? 0.03 : 0) + (ai.route === 'SWEEP' ? 0.02 : 0);
-    var lootMul = reg.loot * (ai.route === 'SWEEP' ? 1.25 : 1) * (orders.SUPPLY ? 1.25 : 1) * (orders.PLUNDER ? 1.1 : 1) * (ai.target === 'RANK' ? 1.08 : 1);
+    var bossCh = 0.05 + (ai.engage === 'BOSS' ? 0.05 : 0) + (orders.SEARCH ? 0.03 : 0) + (ai.route === 'SWEEP' ? 0.02 : 0) + (tm.bossCh || 0) + (od.bossCh || 0);
+    var lootMul = reg.loot * (ai.route === 'SWEEP' ? 1.25 : 1) * (orders.SUPPLY ? 1.25 : 1) * (orders.PLUNDER ? 1.1 : 1) * (ai.target === 'RANK' ? 1.08 : 1) * (tm.loot || 1);
 
     if (roll < bossCh) {
       /* boss contact */
       if (ai.engage === 'BOSS' || Math.random() < 0.35 + (ai.target === 'RANK' ? 0.15 : 0)) {
         var used = spendRound(i);
         var pr = penResolve(i, used);
-        var bd = (4.8 + reg.threat * 1.75) * rnd(0.75, 1.25) * pr.mul * dmgMul;
+        var bd = (4.8 + reg.threat * 1.75) * rnd(0.75, 1.25) * pr.mul * dmgMul * pre;
         hitSlot(i, bd);
         if (r.hp <= 0) { downSlot(i); return; }
         r.boss = (r.boss || 0) + 1;
-        var bonus = Math.round((900 + reg.threat * 520) * lootMul * rnd(0.85, 1.2));
+        var bonus = Math.round((900 + reg.threat * 520) * lootMul * (tm.bossLoot || 1) * (od.bossLoot || 1) * rnd(0.85, 1.2));
         r.lootVal += bonus; r.lootW += rnd(0.8, 1.6);
         pushLog(i, pr.code, Math.round(r.hp), Math.round(r.armr));
         pushLog(i, 'L BOSSK', fmtC(bonus));
@@ -915,17 +1052,18 @@
       }
       return;
     }
-    if (roll < bossCh + 0.42) {
+    var ffW = tm.firefight || 0.42;   /* JAMMER suppresses contacts */
+    if (roll < bossCh + ffW) {
       /* firefight contact */
       var used2 = spendRound(i);
       var pr2 = penResolve(i, used2);
-      var dmg = (2.4 + reg.threat * 1.05) * rnd(0.7, 1.3) * pr2.mul * dmgMul;
+      var dmg = (2.4 + reg.threat * 1.05) * rnd(0.7, 1.3) * pr2.mul * dmgMul * pre;
       hitSlot(i, dmg);
       if (r.hp <= 0) { downSlot(i); return; }
       pushLog(i, pr2.code, Math.round(r.hp), Math.round(r.armr));
       return;
     }
-    if (roll < bossCh + 0.80) {
+    if (roll < bossCh + ffW + 0.38) {
       /* cache / loot */
       var val = Math.round((260 + reg.threat * 190 + Math.random() * 240) * lootMul);
       var kg = Math.round(rnd(0.4, 1.1) * 10) / 10;
@@ -1008,10 +1146,12 @@
     if (!cfg.on) return;
     if (r.phase === 'IDLE') startRaid(i, false);
     if (r.phase !== 'RAID') return;
-    var sp = r.boostT > 0 ? 1.5 : 1;
+    var tm = tagMods(opDef(cfg.op)), rg = slotRig(i);
+    var exfilLeg = r.exfil || r.t >= r.dur * 0.78;
+    var sp = (r.boostT > 0 ? 1.5 : 1) * (exfilLeg ? rg.exfil * weightSlow(i) : rg.move);
     if (r.boostT > 0) r.boostT = Math.max(0, r.boostT - dt);
     r.t += dt * sp;
-    if (r.bleed && !(r.painT > 0)) { r.hp -= dt * 0.55; if (r.hp <= 0) { downSlot(i); return; } }   /* PAIN holds the line at low HP */
+    if (r.bleed && !(r.painT > 0)) { r.hp -= dt * 0.55 * (tm.bleedMul || 1); if (r.hp <= 0) { downSlot(i); return; } }   /* PAIN holds the line at low HP */
     r.evT -= dt * sp;
     var guard = 0;
     while (r.evT <= 0 && r.phase === 'RAID' && guard < 3) {
@@ -1127,9 +1267,10 @@
     if (!r || r.phase !== 'RAID') return false;
     if (r.medCd > 0) { pToast(L('MEDKIT CD')); return false; }
     if (r.hp >= 100 && !r.bleed) { pToast(L('MEDKIT NA')); return false; }
-    r.hp = Math.min(100, r.hp + 35); r.bleed = false; r.medCd = MEDKIT_CD;
-    pushLog(i, 'L MEDKIT'); dirty = true; pfFlush(); renderAll(true);
-    pToast(L('MEDKIT USED'));
+    var heal = 35 + (tagMods(opDef(cfg.op)).medBonus || 0);
+    r.hp = Math.min(100, r.hp + heal); r.bleed = false; r.medCd = MEDKIT_CD;
+    pushLog(i, 'L MEDKIT', heal); dirty = true; pfFlush(); renderAll(true);
+    pToast(LF('MEDKIT USED', heal));
     return true;
   }
   function exfilNow(i) {
@@ -1187,7 +1328,8 @@
     if (AMMO.indexOf(grade) < 0 || grade === 'FMJ') return { ok: false, reason: 'grade' };
     var same = cfg.ammo === grade;
     var add = (same ? (cfg.rds || 0) : 0) + AMMO_PACK;
-    if (add > AMMO_CAP) { pToast(LF('AMMO FULL', grade, AMMO_CAP)); return { ok: false, reason: 'cap' }; }
+    var cap = ammoCap(i);
+    if (add > cap) { pToast(LF('AMMO FULL', grade, cap)); return { ok: false, reason: 'cap' }; }
     var cost = AMMO_COST[grade];
     if ((st.funds || 0) < cost) { pToast(L('LOW FUNDS')); return { ok: false, reason: 'funds' }; }
     st.funds -= cost;
@@ -1226,7 +1368,7 @@
     attachPf();
     var pf = PF(), st = ST();
     if (MED_KEYS.indexOf(kind) < 0) return { ok: false, reason: 'kind' };
-    if ((pf.med[kind] || 0) >= MED_MAX) { pToast(L('NO STOCK')); return { ok: false, reason: 'cap' }; }
+    if ((pf.med[kind] || 0) >= medCap()) { pToast(L('NO STOCK')); return { ok: false, reason: 'cap' }; }
     var cost = MED_COST[kind];
     if ((st.funds || 0) < cost) { pToast(L('LOW FUNDS')); return { ok: false, reason: 'funds' }; }
     st.funds -= cost;
@@ -1267,6 +1409,11 @@
     var was = supplyOpen;
     supplyOpen = (force === undefined) ? !supplyOpen : !!force;
     if (supplyOpen && !was) supTab = 'SUPPLY';
+    if (supplyOpen) {
+      recOpen = false;
+      var rEl = byId('panoRecruit'); if (rEl) rEl.hidden = true;
+      var rb0 = byId('panoRecruitBtn'); if (rb0) rb0.classList.remove('is-on');
+    }
     var el = byId('panoSupply');
     if (el) { if (supplyOpen) { el.hidden = false; el.dataset.sig = ''; renderSupply(); } else { el.hidden = true; } }
     var b = byId('panoSupplyBtn'); if (b) b.classList.toggle('is-on', supplyOpen);
@@ -1277,7 +1424,7 @@
     var el = byId('panoSupply'); if (!el || el.hidden) return;
     var pf = PF(), st = ST(); if (!pf) return;
     var sig = lang() + '|' + supTab + '|' + armSlot + '|' + Math.round(st.funds) + '|' + MED_KEYS.map(function (k) { return pf.med[k] || 0; }).join(',') + '|' +
-      pf.slots.map(function (s) { var a = s.arm || defaultArm(); return s.op + s.ammo + s.rds + ':' + a.cl + ':' + Math.round(a.cd) + ':' + a.hl + ':' + Math.round(a.hd); }).join(',');
+      pf.slots.map(function (s) { var a = s.arm || defaultArm(), g = s.gear || defaultGear(); return s.op + s.ammo + s.rds + ':' + a.cl + ':' + Math.round(a.cd) + ':' + a.hl + ':' + Math.round(a.hd) + ':' + g.optics + ':' + g.rig; }).join(',');
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig;
     var tabs = '<div class="sup-tabs">' + ['SUPPLY', 'ARMOR'].map(function (t) {
@@ -1305,10 +1452,27 @@
           '<div class="arm-buyrow">' + ups + '</div>' +
         '</div>';
       };
+      var gsel = pf.slots[sl].gear || defaultGear();
+      var modRow = function (kind, label, keys, defs) {
+        var cur = kind === 'optics' ? gsel.optics : gsel.rig;
+        var btns = keys.map(function (k) {
+          var d = defs[k], on = k === cur, cost = d.cost || 0;
+          return '<button type="button" class="mod-opt' + (on ? ' is-on' : '') + '" data-pano-mod="' + kind + '" data-val="' + k + '"' +
+            (on || (cost > 0 && st.funds < cost) ? ' disabled' : '') + '><b>' + L((kind === 'optics' ? 'OPT ' : 'RIG ') + k) + '</b>' +
+            (on || cost <= 0 ? '' : ' $' + fmtC(cost)) + '</button>';
+        }).join('');
+        return '<div class="mod-box" data-modbox="' + kind + '">' +
+          '<div class="mod-head"><b class="mod-k">' + label + '</b><span class="mod-cur mono">' + L((kind === 'optics' ? 'OPT ' : 'RIG ') + cur) + '</span></div>' +
+          '<div class="mod-row">' + btns + '</div>' +
+          '<div class="mod-desc">' + L((kind === 'optics' ? 'ODESC ' : 'RDESC ') + cur) + '</div></div>';
+      };
+      var kgNow = slotKg(sl), kgOver = Math.max(0, kgNow - KG_SOFT);
       body = '<div class="sup-sec">' + L('ARMOR') + ' <span class="sup-cred">$' + fmtC(st.funds) + '</span></div>' +
         '<div class="arm-slots">' + slotBtns + '</div>' +
         piece('c', L('CARRIER'), sa.cl, sa.cd, CAR_LV, CAR_COST) +
         piece('h', L('HELMET'), sa.hl, sa.hd, HELM_LV, HELM_COST) +
+        '<div class="mod-grid">' + modRow('optics', L('OPTICS'), OPT_KEYS, OPT_DEF) + modRow('rig', L('RIG'), RIG_KEYS, RIG_DEF) + '</div>' +
+        '<div class="mod-kg mono" id="modKgHint" data-over="' + (kgOver > 0 ? '1' : '0') + '">KG ' + kgNow.toFixed(1) + ' / ' + KG_SOFT + ' · ' + L(kgOver > 0 ? 'KG OVER' : 'KG READY') + '</div>' +
         '<div class="sup-hint">' + L('ARMOR HINT') + '</div>';
     } else {
       var medRows = MED_KEYS.map(function (k) {
@@ -1331,6 +1495,145 @@
       '<div class="sup-head"><b>' + L('FIELD SUPPLY') + '</b><button type="button" class="sup-x" id="panoSupplyClose" aria-label="Close">×</button></div>' +
       tabs + body;
   }
+
+  /* 4th pass — OPTICS / RIG module purchase per slot */
+  function gearBuy(i, kind, val) {
+    attachPf();
+    var pf = PF(), cfg = pf.slots[i], st = ST(); if (!cfg) return { ok: false, reason: 'slot' };
+    if (!isObj(cfg.gear)) cfg.gear = defaultGear();
+    var defs, keys, cur;
+    if (kind === 'optics') { defs = OPT_DEF; keys = OPT_KEYS; cur = cfg.gear.optics; }
+    else if (kind === 'rig') { defs = RIG_DEF; keys = RIG_KEYS; cur = cfg.gear.rig; }
+    else return { ok: false, reason: 'kind' };
+    if (keys.indexOf(val) < 0 || !defs[val]) return { ok: false, reason: 'val' };
+    if (cur === val) return { ok: false, reason: 'same' };
+    var cost = defs[val].cost || 0;
+    if ((st.funds || 0) < cost) { pToast(L('LOW FUNDS')); return { ok: false, reason: 'funds' }; }
+    if (cost > 0) {
+      st.funds -= cost;
+      pf.stats.gearSpent = (pf.stats.gearSpent || 0) + cost;
+      var cs = (opDef(cfg.op) || {}).callsign || ('SLOT ' + (i + 1));
+      try { BL().finLog('EXPENSE', 'GEAR', (kind === 'optics' ? 'OPTICS ' : 'RIG ') + val + ' · ' + cs, cost); } catch (e) {}
+    }
+    cfg.gear[kind] = val;
+    var cap = ammoCap(i);
+    if (cfg.rds > cap) cfg.rds = cap;   /* heavy → standard rig trims the extra rounds */
+    dirty = true; pfFlush(); refreshApp(); renderAll(true);
+    var lbl = L((kind === 'optics' ? 'OPT ' : 'RIG ') + val);
+    if (cost > 0) pToast(LF('GEAR EQUIPPED', lbl, fmtC(cost))); else pToast(LF('GEAR SET', lbl));
+    return { ok: true, kind: kind, val: val, cost: cost };
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     RECRUIT — hire · release · assign (4th pass)
+     ══════════════════════════════════════════════════════════ */
+  var recOpen = false, recSig = '';
+  function toggleRecruit(force) {
+    var was = recOpen;
+    recOpen = (force === undefined) ? !recOpen : !!force;
+    if (recOpen && supplyOpen) toggleSupply(false);
+    if (recOpen && !was) recSig = '';
+    var el = byId('panoRecruit');
+    if (el) { if (recOpen) { el.hidden = false; el.dataset.sig = ''; renderRecruit(); } else el.hidden = true; }
+    var b = byId('panoRecruitBtn'); if (b) b.classList.toggle('is-on', recOpen);
+    return recOpen;
+  }
+  function recRefresh() { var el = byId('panoRecruit'); if (el) el.dataset.sig = ''; renderRecruit(); }
+  function renderRecruit() {
+    var el = byId('panoRecruit'); if (!el || el.hidden) return;
+    var st = ST(), pf = PF(); if (!pf || !st) return;
+    var ops = st.operatives || [];
+    var cands = ops.filter(function (o) { return o.hired === false; });
+    var hired = ops.filter(function (o) { return o.hired !== false; });
+    var sig = lang() + '|' + Math.round(st.funds || 0) + '|' + ops.length + '|' +
+      ops.map(function (o) { return o.id + (o.hired === false ? '0' : '1'); }).join(',') + '|' +
+      pf.slots.map(function (s2) { return s2.op || '-'; }).join(',');
+    if (el.dataset.sig === sig) return;
+    el.dataset.sig = sig;
+    var candHtml = cands.length ? cands.map(function (o) {
+      var cost = o.fee || 0;
+      return '<li class="rec-row is-cand" data-rec-op="' + o.id + '">' +
+        '<img class="rec-port" src="' + o.img + '" alt="">' +
+        '<div class="rec-main"><b>' + o.callsign + '</b><small>' + roleText(o) + ' · ' + o.name + '</small>' +
+          '<span class="rec-tag" data-tag="' + opTag(o) + '">' + L('T ' + opTag(o)) + '</span></div>' +
+        '<span class="rec-fee mono">$' + fmtC(cost) + '</span>' +
+        '<button type="button" class="rec-btn rec-hire" data-pano-recruit="hire" data-op="' + o.id + '"' + ((st.funds || 0) < cost ? ' disabled' : '') + '>' + L('HIRE') + '</button>' +
+      '</li>';
+    }).join('') : '<li class="rec-empty">' + L('NO CANDIDATES') + '</li>';
+    var hiredHtml = hired.map(function (o) {
+      var slots = '';
+      for (var k = 0; k < SLOT_N; k++) {
+        var on = pf.slots[k] && pf.slots[k].op === o.id;
+        slots += '<button type="button" class="rec-slot' + (on ? ' is-on' : '') + '" data-pano-recslot="' + k + '" data-op="' + o.id + '" title="' + L('SLOT') + ' ' + (k + 1) + '">S' + (k + 1) + '</button>';
+      }
+      return '<li class="rec-row is-hired" data-rec-op="' + o.id + '">' +
+        '<img class="rec-port" src="' + o.img + '" alt="">' +
+        '<div class="rec-main"><b>' + o.callsign + '</b><small>' + roleText(o) + ' · ' + o.name + '</small>' +
+          '<span class="rec-tag" data-tag="' + opTag(o) + '">' + L('T ' + opTag(o)) + '</span></div>' +
+        '<div class="rec-slots">' + slots + '</div>' +
+        '<button type="button" class="rec-btn rec-fire" data-pano-recruit="dismiss" data-op="' + o.id + '">' + L('DISMISS') + '</button>' +
+      '</li>';
+    }).join('');
+    el.innerHTML =
+      '<div class="sup-head"><b>' + L('RECRUIT') + '</b><span class="sup-cred">$' + fmtC(st.funds || 0) + '</span><button type="button" class="sup-x" id="panoRecruitClose" aria-label="Close">×</button></div>' +
+      '<div class="sup-sec">' + L('CANDIDATES') + ' <span class="sup-cred">' + cands.length + '</span></div>' +
+      '<ul class="rec-list">' + candHtml + '</ul>' +
+      '<div class="sup-sec">' + L('ROSTER') + ' <span class="sup-cred">' + hired.length + '</span></div>' +
+      '<ul class="rec-list">' + hiredHtml + '</ul>';
+  }
+  function panoHire(opId) {
+    attachPf();
+    var st = ST(), pf = PF(), op = opDef(opId);
+    if (!op || op.hired !== false) return { ok: false, reason: 'nothire' };
+    var fee = op.fee || 0;
+    if ((st.funds || 0) < fee) { pToast(L('LOW FUNDS')); return { ok: false, reason: 'funds' }; }
+    try {
+      if (BL().hireOperative) BL().hireOperative(opId);
+      else { st.funds -= fee; op.hired = true; }
+    } catch (e) { return { ok: false, reason: 'err' }; }
+    pf.stats.hired = (pf.stats.hired || 0) + 1;
+    dirty = true; pfFlush(); refreshApp(); renderAll(true);
+    pToast(LF('HIRED', op.callsign, fmtC(fee)));
+    return { ok: true, id: opId, fee: fee };
+  }
+  function panoDismiss(opId) {
+    attachPf();
+    var st = ST(), pf = PF(), op = opDef(opId);
+    if (!op || op.hired === false) return { ok: false, reason: 'notfired' };
+    if (!isObj(pf.duo)) pf.duo = duoDefaults();
+    op.hired = false; op.status = 'Recruitable'; op.stCls = 'st-cyan'; op.training = null;
+    if (st.prep && Array.isArray(st.prep.squad)) st.prep.squad = st.prep.squad.filter(function (id) { return id !== opId; });
+    op.record = op.record || [];
+    op.record.unshift({ day: 'DAY ' + st.day, time: '', opId: 'REL', title: 'CONTRACT RELEASED · BLACKLINE', outcome: 'RELEASED', hp: op.hp + '→' + op.hp, delta: 0, note: 'Returned to pool' });
+    for (var k = 0; k < SLOT_N; k++) {
+      if (pf.slots[k].op === opId) { pf.slots[k].op = null; pf.slots[k].on = false; RT[k] = freshRt(pf.slots[k]); RT[k].phase = 'IDLE'; }
+    }
+    var hs = hiredOps();
+    if (!pf.duo.a || pf.duo.a === opId || !opDef(pf.duo.a) || opDef(pf.duo.a).hired === false) pf.duo.a = hs[0] ? hs[0].id : null;
+    if (!pf.duo.b || pf.duo.b === opId || pf.duo.b === pf.duo.a || !opDef(pf.duo.b) || opDef(pf.duo.b).hired === false) pf.duo.b = (hs.filter(function (o) { return o.id !== pf.duo.a; })[0] || {}).id || null;
+    pf.stats.dismissed = (pf.stats.dismissed || 0) + 1;
+    try { if (BL().recalcReadiness) BL().recalcReadiness(); if (BL().paintTopbar) BL().paintTopbar(); } catch (e) {}
+    try { if (BL().paintPersonnel) BL().paintPersonnel(); if (BL().paintPrepare) BL().paintPrepare(); } catch (e) {}
+    dirty = true; pfFlush(); refreshApp(); renderAll(true);
+    pToast(LF('DISMISSED', op.callsign));
+    return { ok: true, id: opId };
+  }
+  function recruitAssign(opId, i) {
+    attachPf();
+    var pf = PF(), cfg = pf.slots[i], op = opDef(opId);
+    if (!cfg || !op || op.hired === false) return false;
+    if (cfg.op === opId) {
+      cfg.op = null; cfg.on = false; RT[i] = freshRt(cfg); RT[i].phase = 'IDLE';
+      dirty = true; pfFlush(); renderAll(true);
+      pToast(LF('UNASSIGNED', op.callsign));
+      return true;
+    }
+    cfg.on = true;
+    var ok = setOperative(i, opId);
+    if (ok) pToast(LF('ASSIGNED', op.callsign, i + 1));
+    return ok;
+  }
+
   /* ══════════════════════════════════════════════════════════
      DUO STRIKE — 2-operative night boss raid
      ══════════════════════════════════════════════════════════ */
@@ -1384,6 +1687,7 @@
     d.phase = 'RAID'; d.t = 0; d.dur = zone.dur; d.hpA = 100; d.hpB = 100;
     d.bossHp = zone.bossHp; d.bossMax = zone.bossHp; d.atkT = zone.atk; d.m50 = false; d.m25 = false; d.log = [];
     duoPush('D DEPLOY', zone.k);
+    [pair[0], pair[1]].forEach(function (o) { var og = duoOpt(o); duoPush('D OPT', o.callsign, og.k, og.nightDmg.toFixed(2)); });
     dirty = true; pfFlush(); renderAll(true);
     return { ok: true, zone: zone.k, a: pair[0].id, b: pair[1].id };
   }
@@ -1396,8 +1700,9 @@
   }
   function duoWin(zone, combo, pair) {
     var pf = PF(), st = ST(), d = pf.duo;
-    var credits = Math.round(zone.credits * combo.rew * rnd(0.9, 1.1));
-    var xp = Math.round(zone.xp * combo.rew);
+    var rewMul = duoMods(pair).rew;   /* combo · trait/optics reward modifiers */
+    var credits = Math.round(zone.credits * rewMul * rnd(0.9, 1.1));
+    var xp = Math.round(zone.xp * rewMul);
     var parts = zone.parts;
     st.funds += credits; st.parts = (st.parts || 0) + parts;
     try { BL().finLog('INCOME', 'DUO STRIKE', 'DUO STRIKE · ' + zone.boss + ' · ' + pair[0].callsign + '+' + pair[1].callsign, credits); } catch (e) {}
@@ -1409,13 +1714,13 @@
       var g = null;
       if (Math.random() < (t === 'EPIC' ? 0.65 : 0.30)) g = rollGear(duoZone(d.zone), pf.orders, 1, Math.random);
       var box = t === 'EPIC'
-        ? { rg: zone.k, c: Math.round(zone.credits * 0.9 * combo.rew), x: zone.xp, p: zone.parts * 2, g: g, r: 2, t: 'EPIC', b: 1 }
-        : { rg: zone.k, c: Math.round(zone.credits * 0.45 * combo.rew), x: Math.round(zone.xp * 0.5), p: Math.round(zone.parts * 0.6), g: g, r: 1, t: 'RARE', b: 1 };
+        ? { rg: zone.k, c: Math.round(zone.credits * 0.9 * rewMul), x: zone.xp, p: zone.parts * 2, g: g, r: 2, t: 'EPIC', b: 1 }
+        : { rg: zone.k, c: Math.round(zone.credits * 0.45 * rewMul), x: Math.round(zone.xp * 0.5), p: Math.round(zone.parts * 0.6), g: g, r: 1, t: 'RARE', b: 1 };
       pf.boxes.push(box); pushed.push(t);
       if (t === 'EPIC') weekProgress('epic', 1);
     }
     pushBox('RARE');
-    if (Math.random() < zone.epic + (pair[0].roleKey === 'recon' || pair[1].roleKey === 'recon' ? 0.04 : 0)) pushBox('EPIC');
+    if (Math.random() < zone.epic + (pair[0].roleKey === 'recon' || pair[1].roleKey === 'recon' ? 0.04 : 0) + (opTag(pair[0]) === 'MARKSMAN' || opTag(pair[1]) === 'MARKSMAN' ? 0.03 : 0)) pushBox('EPIC');
     if (extraParts) { st.parts += extraParts; parts += extraParts; }
     d.phase = 'WIN'; d.t = Math.min(d.t, zone.dur); d.wins = (d.wins || 0) + 1; d.runs = (d.runs || 0) + 1;
     pf.stats.duoWins = (pf.stats.duoWins || 0) + 1;
@@ -1440,23 +1745,27 @@
     var pf = PF(), d = pf && pf.duo; if (!d || d.phase !== 'RAID') return;
     var pair = duoPair(); if (!pair) { d.phase = 'IDLE'; return; }
     var zone = duoZone(d.zone), combo = duoCombo(pair[0], pair[1]);
+    var mods = duoMods(pair), tmA = tagMods(pair[0]), tmB = tagMods(pair[1]);
     var left = dt, guard = 0;
     while (left > 0 && d.phase === 'RAID' && guard < 20000) {
       guard++;
       var step = Math.min(left, 0.5);
       d.t += step;
+      /* TRIAGE — steady regen while standing */
+      if (tmA.regen && d.hpA > 0) d.hpA = Math.min(100, d.hpA + tmA.regen * step);
+      if (tmB.regen && d.hpB > 0) d.hpB = Math.min(100, d.hpB + tmB.regen * step);
       var dps = 0;
-      if (d.hpA > 0) dps += DUO_DPS * (ROLE_DPS[pair[0].roleKey] || 1.0) * combo.dmg;
-      if (d.hpB > 0) dps += DUO_DPS * (ROLE_DPS[pair[1].roleKey] || 1.0) * combo.dmg;
+      if (d.hpA > 0) dps += DUO_DPS * (ROLE_DPS[pair[0].roleKey] || 1.0) * combo.dmg * mods.dpsA;
+      if (d.hpB > 0) dps += DUO_DPS * (ROLE_DPS[pair[1].roleKey] || 1.0) * combo.dmg * mods.dpsB;
       d.bossHp = Math.max(0, d.bossHp - dps * step * rnd(0.9, 1.1));
       if (!d.m50 && d.bossHp <= d.bossMax * 0.5) { d.m50 = true; duoPush('D BOSS', zone.boss, 50); }
       if (!d.m25 && d.bossHp <= d.bossMax * 0.25) { d.m25 = true; duoPush('D BOSS', zone.boss, 25); }
       if (d.bossHp <= 0) { duoWin(zone, combo, pair); return; }
       d.atkT -= step;
       if (d.atkT <= 0) {
-        d.atkT += zone.atk;
+        d.atkT += zone.atk * mods.jam;   /* JAMMER delays the boss attack cadence */
         var hitA = d.hpA > 0 && (d.hpB <= 0 || Math.random() < 0.5);
-        var dmg = zone.dmg * combo.def * rnd(0.85, 1.15);
+        var dmg = zone.dmg * combo.def * (hitA ? mods.defA : mods.defB) * rnd(0.85, 1.15);
         if (hitA) {
           d.hpA = Math.max(0, d.hpA - dmg);
           if (d.hpA <= 0) duoPush('D DOWN', pair[0].callsign); else duoPush('D HIT', pair[0].callsign, Math.round(d.hpA));
@@ -1480,6 +1789,7 @@
       return '<article class="duo-op" id="duoOp_' + slot + '">' +
         '<div class="duo-op-top"><span class="duo-port"><img id="duoPort_' + slot + '" alt="" src="assets/op_latch.webp"></span><span class="duo-st" id="duoSt_' + slot + '">STANDBY</span></div>' +
         '<b class="duo-name" id="duoName_' + slot + '">—</b><small class="duo-role" id="duoRole_' + slot + '">—</small>' +
+        '<div class="duo-tags"><span class="duo-tag" id="duoTag_' + slot + '">—</span><span class="duo-tag duo-opt" id="duoOpt_' + slot + '">—</span></div>' +
         '<div class="duo-hprow"><i class="duo-hpbar"><u id="duoHpFill_' + slot + '"></u></i><span class="duo-hpv mono" id="duoHp_' + slot + '">100</span></div>' +
         '<select class="ps-sel duo-sel" id="duoPick_' + slot + '" data-duo-pick="' + slot + '" aria-label="Duo operative"></select>' +
       '</article>';
@@ -1496,6 +1806,7 @@
           '<i class="duo-bossbar"><u id="duoBossFill"></u></i>' +
           '<div class="duo-boss-sub"><span id="duoBossHp" class="mono">400 / 400</span><span id="duoTimer" class="mono">00:46</span></div>' +
           '<div class="duo-rew" id="duoRew"></div>' +
+          '<div class="duo-mods mono" id="duoMods"></div>' +
           '<ul class="duo-loglist" id="duoLogList"></ul>' +
         '</div>' +
       '</div>' +
@@ -1540,6 +1851,12 @@
         if (port && port.getAttribute('src') !== op.img) port.setAttribute('src', op.img);
         setText('duoName_' + slot, op.callsign); setText('duoRole_' + slot, roleText(op));
       } else { setText('duoName_' + slot, '—'); setText('duoRole_' + slot, '—'); }
+      var tgKey = op ? opTag(op) : '';
+      setText('duoTag_' + slot, tgKey ? L('T ' + tgKey) : '—');
+      var tgEl = byId('duoTag_' + slot); if (tgEl) { tgEl.dataset.tag = tgKey; tgEl.title = tgKey ? L('TK ' + tgKey) : ''; }
+      var optKey = op ? duoOpt(op).k : 'NONE';
+      setText('duoOpt_' + slot, op ? L('OPT ' + optKey) : '—');
+      var optEl = byId('duoOpt_' + slot); if (optEl) { optEl.dataset.opt = optKey; optEl.classList.toggle('is-on', optKey !== 'NONE'); }
       setText('duoHp_' + slot, String(hp));
       setW('duoHpFill_' + slot, hp);
       var stt = !inRun && d.phase !== 'WIN' && d.phase !== 'LOSS' ? 'STANDBY' : (hp <= 0 ? 'DOWNED' : 'ENGAGED');
@@ -1558,9 +1875,13 @@
     setText('duoBossHp', Math.round(bhp) + ' / ' + bmax);
     var remain = inRun ? Math.max(0, d.dur - d.t) : zone.dur;
     setText('duoTimer', pad2(Math.floor(remain / 60)) + ':' + pad2(Math.floor(remain % 60)));
-    var combo = duoCombo(opDef(d.a), opDef(d.b));
+    var pairNow = [opDef(d.a), opDef(d.b)];
+    var combo = duoCombo(pairNow[0], pairNow[1]);
     setText('duoRew', LF('MOD REWARD', fmtC(zone.credits), zone.xp, zone.parts, Math.round(zone.epic * 100)));
     setText('duoCombo', LF('COMBO LINE', L(combo.k), combo.dmg.toFixed(2), combo.def.toFixed(2), combo.rew.toFixed(2)));
+    var dm = duoMods(pairNow);
+    var nightMul = (pairNow[0] && pairNow[1]) ? (duoOpt(pairNow[0]).nightDmg + duoOpt(pairNow[1]).nightDmg) / 2 : 1;
+    setText('duoMods', LF('DUO MODS', nightMul.toFixed(2), dm.dmg.toFixed(2), dm.taken.toFixed(2), dm.rew.toFixed(2)));
     var cb = byId('duoCombo'); if (cb) cb.dataset.combo = combo.k;
     var listEl = byId('duoLogList');
     if (listEl) {
@@ -1806,6 +2127,14 @@
       }
       if (t.closest('#panoSupplyBtn')) { toggleSupply(); return; }
       if (t.closest('#panoSupplyClose')) { toggleSupply(false); return; }
+      if (t.closest('#panoRecruitBtn')) { toggleRecruit(); return; }
+      if (t.closest('#panoRecruitClose')) { toggleRecruit(false); return; }
+      var rcb = t.closest('[data-pano-recruit]');
+      if (rcb) { if (rcb.dataset.panoRecruit === 'hire') panoHire(rcb.dataset.op); else panoDismiss(rcb.dataset.op); return; }
+      var rsl = t.closest('[data-pano-recslot]');
+      if (rsl) { recruitAssign(rsl.dataset.op, +rsl.dataset.panoRecslot); return; }
+      var modb = t.closest('[data-pano-mod]');
+      if (modb) { gearBuy(armSlot, modb.dataset.panoMod, modb.dataset.val); return; }
       var buy = t.closest('[data-pano-buy]');
       if (buy) { buyMed(buy.dataset.panoBuy); return; }
       var stb = t.closest('[data-pano-suptab]');
@@ -1870,9 +2199,11 @@
         '<button type="button" class="pano-btn pb-adjt" id="panoAdjt"><b id="panoAdjtLbl">ADJT CMD</b><i>−' + ADJT_COST + ' CR</i></button>' +
         '<button type="button" class="pano-btn pb-claim" id="panoClaim"><b id="panoClaimLbl">CLAIM ALL</b><span class="pb-boxn">▣ <b id="panoBoxCount">0</b></span><kbd>F4</kbd></button>' +
         '<button type="button" class="pano-btn pb-supply" id="panoSupplyBtn"><b id="panoSupplyLbl">SUPPLY</b></button>' +
+        '<button type="button" class="pano-btn pb-recruit" id="panoRecruitBtn"><b id="panoRecruitLbl">RECRUIT</b></button>' +
       '</div>' +
       '<div class="pano-slots" id="panoSlots">' + slots + '</div>' +
-      '<div class="pano-supply" id="panoSupply" hidden></div>';
+      '<div class="pano-supply" id="panoSupply" hidden></div>' +
+      '<div class="pano-recruit" id="panoRecruit" hidden></div>';
   }
 
   function optBtns(i, key, vals) {
@@ -1886,6 +2217,8 @@
       '<header class="ps-head">' +
         '<span class="ps-port"><img id="psPort' + i + '" alt="" src="assets/op_latch.webp"></span>' +
         '<div class="ps-id"><b id="psName' + i + '">—</b><small id="psRole' + i + '">—</small></div>' +
+        '<span class="ps-tag" id="psTag' + i + '" hidden></span>' +
+        '<span class="ps-gear" id="psGear' + i + '"></span>' +
         '<span class="ps-state" id="psState' + i + '">STANDBY</span>' +
       '</header>' +
       '<div class="ps-selrow">' +
@@ -1902,7 +2235,7 @@
           '<button type="button" class="am-buy" id="psAmmoBuy' + i + '" data-pano-ammo="buy" data-slot="' + i + '" aria-label="Resupply ammo">+30</button>' +
           '<em class="am-pen"><i id="psPenK' + i + '">PEN</i><span id="psPen' + i + '">×1.00</span></em>' +
         '</span>' +
-        '<span class="bd bd-kg"><i>KG</i><b id="psKg' + i + '">0.0</b></span>' +
+        '<span class="bd bd-kg" id="psKgBox' + i + '"><i>KG</i><b id="psKg' + i + '">0.0</b></span>' +
         '<span class="bd bd-ins" id="psIns' + i + '"><i id="psInK' + i + '">INS</i><b>ON</b></span>' +
       '</div>' +
       '<div class="ps-vit"><i class="ps-hpbar"><u id="psHpFill' + i + '"></u></i><i class="ps-arbar"><u id="psArmrFill' + i + '"></u></i></div>' +
@@ -1949,6 +2282,8 @@
     if (code === 'L HIT' || code === 'L PEN' || code === 'L PART' || code === 'L BLUNT' || code === 'D HIT') return LF(code, a[0], a[1]);
     if (code === 'D BOSS') return LF(code, a[0], a[1]);
     if (code === 'L BOSSK') return LF(code, a[0]);
+    if (code === 'L MEDKIT') return LF(code, a[0]);
+    if (code === 'D OPT') return LF(code, a[0], L('OPT ' + a[1]), a[2]);
     if (code === 'L CACHE') return LF(code, a[0]);
     if (code === 'L DRY') return LF(code, a[0]);
     if (code === 'D DOWN' || code === 'D WIN') return LF(code, a[0]);
@@ -2035,7 +2370,9 @@
     setText('panoAdjtLbl', L('ADJT CMD'));
     setText('panoClaimLbl', L('CLAIM ALL'));
     setText('panoSupplyLbl', L('SUPPLY BTN'));
+    setText('panoRecruitLbl', L('RECRUIT'));
     if (supplyOpen) renderSupply();
+    if (recOpen) renderRecruit();
     setText('panoBoxCount', String(pf.boxes.length));
     var claimBtn = byId('panoClaim'); if (claimBtn) claimBtn.classList.toggle('is-hot', pf.boxes.length > 0);
     var adjtBtn = byId('panoAdjt'); if (adjtBtn) adjtBtn.classList.toggle('is-off', crNow() < ADJT_COST);
@@ -2065,6 +2402,22 @@
     setText('psRegLbl' + i, L('ZONE')); setText('psOpLbl' + i, L('OPERATIVE'));
     if (op) { var src = op.img; if (port && port.getAttribute('src') !== src) port.setAttribute('src', src); setText('psName' + i, op.callsign); setText('psRole' + i, roleText(op)); card.classList.remove('is-empty'); }
     else { setText('psName' + i, '—'); setText('psRole' + i, L('OPERATIVE') + ' ' + (i + 1)); card.classList.add('is-empty'); }
+    var tagEl = byId('psTag' + i);
+    if (tagEl) {
+      var tKey = op ? opTag(op) : '';
+      var tTxt = tKey ? L('T ' + tKey) : '';
+      if (tagEl.textContent !== tTxt) tagEl.textContent = tTxt;
+      tagEl.hidden = !tKey; tagEl.dataset.tag = tKey || '';
+      var tTip = tKey ? L('TK ' + tKey) : '';
+      if (tagEl.title !== tTip) tagEl.title = tTip;
+    }
+    var gEl = byId('psGear' + i);
+    if (gEl) {
+      var og0 = slotOpt(i), rg0 = slotRig(i);
+      var gTxt = (og0.k === 'NONE' ? '' : L('OPT ' + og0.k) + ' · ') + L('GS ' + rg0.k);
+      if (gEl.textContent !== gTxt) gEl.textContent = gTxt;
+      gEl.dataset.opt = og0.k; gEl.dataset.rig = rg0.k;
+    }
     var stKey = r.phase === 'RAID' ? 'RAID' : r.phase === 'DOWN' ? 'DOWN' : 'STANDBY';
     setText('psState' + i, L(stKey));
     var stEl = byId('psState' + i); if (stEl) { stEl.dataset.st = r.phase.toLowerCase(); }
@@ -2097,8 +2450,17 @@
     if (abuy) { abuy.disabled = (sa.g === 'FMJ') || (sa.n + AMMO_PACK > AMMO_CAP) || ((ST().funds || 0) < AMMO_COST[sa.g]); abuy.dataset.cost = String(AMMO_COST[sa.g]); }
     var acyc = byId('psAmmoCyc' + i);
     if (acyc) acyc.title = L('AMMO') + ' · ×' + AMMO_PEN[sa.g];
-    var kg = gearWeight(op) + (r.phase === 'RAID' ? r.lootW : 0);
+    var kg = slotKg(i);
     setText('psKg' + i, kg.toFixed(1));
+    var kgBox = byId('psKgBox' + i);
+    if (kgBox) {
+      var over = Math.max(0, kg - KG_SOFT);
+      kgBox.classList.toggle('is-over', over > 0);
+      var kgT = L('CARRIER') + ' ' + armorPartKg('c', arm.cl).toFixed(1) + ' · ' + L('HELMET') + ' ' + armorPartKg('h', arm.hl).toFixed(1) +
+        ' · ' + L('OPTICS') + ' ' + slotOpt(i).kg.toFixed(1) + ' · ' + L('RIG') + ' ' + slotRig(i).kg.toFixed(1) +
+        ' · ' + L('LOOT') + ' ' + (r.phase === 'RAID' ? (r.lootW || 0) : 0).toFixed(1);
+      if (kgBox.title !== kgT) kgBox.title = kgT;
+    }
     var insEl = byId('psIns' + i); if (insEl) { var ins = insured(); var b = insEl.querySelector('b'); if (b) b.textContent = ins ? 'ON' : 'OFF'; insEl.classList.toggle('is-off', !ins); }
     setW('psHpFill' + i, hp); setW('psArmrFill' + i, armr);
     var hb = byId('psHpFill' + i); if (hb) { hb.style.background = hp <= 15 ? 'var(--red)' : hp < 40 ? 'var(--amber)' : ''; }
@@ -2209,6 +2571,7 @@
     if (ST().screen === 'monitor' && mode === 'ops') renderOps();
     if (ST().screen === 'hq') renderHqPane();
     if (supplyOpen) renderSupply();
+    if (recOpen) renderRecruit();
     void force;
   }
 
@@ -2223,6 +2586,7 @@
   function unmountCommand() {
     var pane = byId('panoPane'); if (!pane) return;
     if (mounted || pane.innerHTML !== '') { pane.innerHTML = ''; mounted = false; }
+    recOpen = false;
   }
   function setMode(m) {
     mode = (m === 'single' || m === 'duo' || m === 'ops') ? m : 'command';
@@ -2238,7 +2602,8 @@
     document.body.classList.toggle('pano-command-mode', full);
     if (mode === 'command' && onMon) mountCommand(); else unmountCommand();
     if (mode !== 'command' && supplyOpen) toggleSupply(false);
-    duoRosterSig = ''; opsDdSig = ''; opsWkSig = '';
+    recOpen = false;
+    duoRosterSig = ''; opsDdSig = ''; opsWkSig = ''; recSig = '';
     renderAll(true);
   }
   function openCommand() {
@@ -2333,7 +2698,8 @@
       if (cm && mode === 'command' && !mounted) mountCommand();
       if ((!cm || mode !== 'command') && mounted) unmountCommand();
       if (!cm && supplyOpen) toggleSupply(false);
-      if (lastLang !== lang()) { lastLang = lang(); lastRosterSig = ''; bountySig = ''; duoRosterSig = ''; opsDdSig = ''; opsWkSig = ''; renderMode(); renderTopStat(); if (cm && mounted) renderCommand(); renderHqPane(); renderAll(true); }
+      if (!cm && recOpen) toggleRecruit(false);
+      if (lastLang !== lang()) { lastLang = lang(); lastRosterSig = ''; bountySig = ''; duoRosterSig = ''; opsDdSig = ''; opsWkSig = ''; recSig = ''; renderMode(); renderTopStat(); if (cm && mounted) renderCommand(); renderHqPane(); renderAll(true); }
       if (now - lastSlow > 450) {
         lastSlow = now;
         renderMode(); renderTopStat();
@@ -2342,6 +2708,7 @@
         if (scr === 'monitor' && mode === 'ops') renderOps();
         if (scr === 'hq') renderHqPane();
         if (supplyOpen) renderSupply();
+        if (recOpen) renderRecruit();
       }
     }
     void loopHandle;
@@ -2389,6 +2756,10 @@
     CAR_LV: CAR_LV, HELM_LV: HELM_LV, CAR_COST: CAR_COST, HELM_COST: HELM_COST, CAR_MIT: CAR_MIT, HELM_MIT: HELM_MIT,
     ARMOR_PEN_VAL: ARMOR_PEN_VAL, PEN_MUL: PEN_MUL, PLATE_U: PLATE_U, DUR_WEAR: DUR_WEAR,
     WEEK_TARGET: WEEK_TARGET, WEEK_REWARD: WEEK_REWARD,
+    TAGS: TAGS, OPT_DEF: OPT_DEF, RIG_DEF: RIG_DEF, OPT_KEYS: OPT_KEYS, RIG_KEYS: RIG_KEYS, CAR_KG: CAR_KG, HELM_KG: HELM_KG, KG_SOFT: KG_SOFT,
+    opTag: opTag, tagMods: tagMods, slotOpt: slotOpt, slotRig: slotRig, slotKg: slotKg, weightSlow: weightSlow, weightHit: weightHit, ammoCap: ammoCap, medCap: medCap,
+    armorKg: armorKg, armorPartKg: armorPartKg, duoOpt: duoOpt, duoMods: duoMods, slotOfOp: slotOfOp,
+    gearBuy: gearBuy, toggleRecruit: toggleRecruit, panoHire: panoHire, panoDismiss: panoDismiss, recruitAssign: recruitAssign, renderRecruit: renderRecruit,
     crNow: crNow, xpNeed: xpNeed, ammoGrade: ammoGrade, slotAmmo: slotAmmo, gearWeight: gearWeight, boxGrade: boxGrade, gradeCounts: gradeCounts,
     setMode: setMode, openCommand: openCommand, openDuo: openDuo, openOps: openOps,
     claimAll: claimAll, adjtCmd: adjtCmd, toggleOrder: toggleOrder, setAI: setAI, setRegion: setRegion, setOperative: setOperative,
@@ -2397,7 +2768,7 @@
     duoSetZone: duoSetZone, duoSetPick: duoSetPick, duoStart: duoStart, duoAbort: duoAbort, duoSim: duoSim, duoCombo: duoCombo, duoPair: duoPair,
     duoAdvance: function (s) { duoSim(s); pfFlush(); renderAll(true); var d = PF().duo; return { phase: d.phase, t: d.t, bossHp: Math.round(d.bossHp), hpA: Math.round(d.hpA), hpB: Math.round(d.hpB) }; },
     acceptBounty: acceptBounty, claimBounty: claimBounty, rerollBounty: rerollBounty,
-    armBuy: armBuy, armRepair: armRepair, repairCost: repairCost, penResolve: penResolve, hitSlot: hitSlot,
+    armBuy: armBuy, armRepair: armRepair, repairCost: repairCost, penResolve: penResolve, hitSlot: hitSlot, eventAt: eventAt,
     ddStart: ddStart, ddClaim: ddClaim, ddTick: ddTick, ddProgress: ddProgress, weekProgress: weekProgress, weekClaim: weekClaim,
     showCrate: showCrate, hideCrate: hideCrate,
     advance: advance, simulate: function (s) { var c = { dirty: true }; simulate(s, c); pfFlush(); renderAll(true); return true; },

@@ -445,7 +445,7 @@
   }
 
   const OPERATIVES_INIT = [
-    { id: 'latch', name: 'V. LATCH', callsign: 'LATCH', realName: 'Viktor "Latch" Dane', code: 'SIG-001', role: 'Team Lead · Assault', roleKey: 'assault',
+    { id: 'latch', name: 'V. LATCH', callsign: 'LATCH', realName: 'Viktor "Latch" Dane', code: 'SIG-001', role: 'Team Lead · Assault', roleKey: 'assault', tag: 'BREACH',
       img: 'assets/op_latch.webp', power: 3, stealth: 0, hp: 100, maxHp: 100, fatigue: 22, morale: 88, status: 'In Operation', stCls: 'st-green',
       tier: 'TIER II · VETERAN', tierNum: 2, rank: 'RANK III', wage: 800, fee: 0, hired: true, preferred: 'AGGRESSIVE · BREACH LEAD', training: null,
       trait: 'Commands the line · −2 risk when attached',
@@ -460,7 +460,7 @@
         seedRecord('DAY 21', 'OP-110', 'PORT KARSK · CONTAINER RETRIEVAL', 'SUCCESS', 100, 100, 'Led the shed 4-B breach'),
         seedRecord('DAY 19', 'OP-108', 'IRON MILE · CARGO RECOVERY', 'PARTIAL', 100, 86, 'Covered withdrawal under fire')
       ] },
-    { id: 'silen', name: 'N. SOLEN', callsign: 'SOLEN', realName: 'Nika "Thread" Solen', code: 'SIG-002', role: 'Recon · Marksman', roleKey: 'recon',
+    { id: 'silen', name: 'N. SOLEN', callsign: 'SOLEN', realName: 'Nika "Thread" Solen', code: 'SIG-002', role: 'Recon · Marksman', roleKey: 'recon', tag: 'MARKSMAN',
       img: 'assets/op_silen.webp', power: 2, stealth: 2, hp: 64, maxHp: 100, fatigue: 48, morale: 66, status: 'Resting', stCls: 'st-cyan',
       tier: 'TIER II · SCOUT', tierNum: 2, rank: 'RANK II', wage: 700, fee: 0, hired: true, preferred: 'STEALTH · OVERWATCH', training: null,
       trait: 'Recon optics · +2 stealth, −2 risk',
@@ -475,7 +475,7 @@
         seedRecord('DAY 22', 'OP-112', 'NORTH RELAY · SIGNAL RECOVERY', 'SUCCESS', 100, 64, 'Wounded on exfil'),
         seedRecord('DAY 18', 'OP-105', 'PORT KARSK · ROUTE RECON', 'SUCCESS', 100, 100, 'Mapped the dock blind spot')
       ] },
-    { id: 'rami', name: 'O. RAMI', callsign: 'RAMI', realName: 'Omar "Patch" Rami', code: 'SIG-003', role: 'Heavy · Demolitions', roleKey: 'heavy',
+    { id: 'rami', name: 'O. RAMI', callsign: 'RAMI', realName: 'Omar "Patch" Rami', code: 'SIG-003', role: 'Heavy · Demolitions', roleKey: 'heavy', tag: 'BREACH',
       img: 'assets/op_rami.webp', power: 3, stealth: -1, hp: 38, maxHp: 100, fatigue: 71, morale: 52, status: 'Injured', stCls: 'st-red',
       tier: 'TIER II · DEMOLITIONS', tierNum: 2, rank: 'RANK III', wage: 750, fee: 0, hired: true, preferred: 'BALANCED · BREACH SUPPORT', training: null,
       trait: 'Wounded · +10 risk until recovered',
@@ -488,7 +488,7 @@
       record: [
         seedRecord('DAY 22', 'OP-113', 'PORT KARSK · BREACH SUPPORT', 'PARTIAL', 100, 38, 'Wounded in the yard firefight')
       ] },
-    { id: 'min', name: 'H. MIN', callsign: 'MIN', realName: 'Hana "Gauge" Min', code: 'SIG-004', role: 'Medic · Technical', roleKey: 'medic',
+    { id: 'min', name: 'H. MIN', callsign: 'MIN', realName: 'Hana "Gauge" Min', code: 'SIG-004', role: 'Medic · Technical', roleKey: 'medic', tag: 'TRIAGE',
       img: 'assets/op_min.webp', power: 1, stealth: 0, hp: 100, maxHp: 100, fatigue: 12, morale: 92, status: 'Healthy', stCls: 'st-green',
       tier: 'TIER II · FIELD MEDIC', tierNum: 2, rank: 'RANK II', wage: 700, fee: 0, hired: true, preferred: 'BALANCED · MEDICAL', training: null,
       trait: 'Field medic · −2 risk, injuries −20%',
@@ -503,7 +503,7 @@
         seedRecord('DAY 21', 'OP-110', 'PORT KARSK · CONTAINER RETRIEVAL', 'SUCCESS', 100, 100, 'Patched the squad on exfil'),
         seedRecord('DAY 17', 'OP-103', 'LOW DISTRICT · CLINIC ESCORT', 'SUCCESS', 100, 100, 'No casualties')
       ] },
-    { id: 'anvil', name: 'D. OKAFOR', callsign: 'ANVIL', realName: 'Dax "Anvil" Okafor', code: 'CND-001', role: 'Heavy Breacher · Assault', roleKey: 'heavy',
+    { id: 'anvil', name: 'D. OKAFOR', callsign: 'ANVIL', realName: 'Dax "Anvil" Okafor', code: 'CND-001', role: 'Heavy Breacher · Assault', roleKey: 'heavy', tag: 'BREACH',
       img: 'assets/op_anvil.webp', power: 3, stealth: -1, hp: 100, maxHp: 100, fatigue: 14, morale: 80, status: 'Recruitable', stCls: 'st-cyan',
       tier: 'TIER I · BREACHER', tierNum: 1, rank: 'RANK II', wage: 750, fee: 22000, hired: false, preferred: 'AGGRESSIVE · BREACH', training: null,
       trait: 'Heavy breacher · +8 combat on breach',
@@ -514,7 +514,7 @@
         { name: 'PORT HAULER', eff: '+6 CARRY', icon: 'i-crate', desc: 'Dock hauler · +6 CARRY.' }
       ],
       record: [] },
-    { id: 'loom', name: 'P. VARGA', callsign: 'LOOM', realName: 'Priya "Loom" Varga', code: 'CND-002', role: 'Tech Scout · Recon', roleKey: 'tech',
+    { id: 'loom', name: 'P. VARGA', callsign: 'LOOM', realName: 'Priya "Loom" Varga', code: 'CND-002', role: 'Tech Scout · Recon', roleKey: 'tech', tag: 'JAMMER',
       img: 'assets/op_loom.webp', power: 1, stealth: 3, hp: 100, maxHp: 100, fatigue: 10, morale: 84, status: 'Recruitable', stCls: 'st-cyan',
       tier: 'TIER I · TECH SCOUT', tierNum: 1, rank: 'RANK II', wage: 800, fee: 26000, hired: false, preferred: 'STEALTH · SIGNALS', training: null,
       trait: 'Signal scout · +2 stealth with jammer',
@@ -525,7 +525,7 @@
         { name: 'GHOST', eff: '+6 STEALTH', icon: 'i-intel', desc: 'Moves through container yards unseen.' }
       ],
       record: [] },
-    { id: 'cinder', name: 'T. REYES', callsign: 'CINDER', realName: 'Tomas "Cinder" Reyes', code: 'CND-003', role: 'Field Medic · Support', roleKey: 'medic',
+    { id: 'cinder', name: 'T. REYES', callsign: 'CINDER', realName: 'Tomas "Cinder" Reyes', code: 'CND-003', role: 'Field Medic · Support', roleKey: 'medic', tag: 'TRIAGE',
       img: 'assets/op_cinder.webp', power: 1, stealth: 0, hp: 100, maxHp: 100, fatigue: 12, morale: 82, status: 'Recruitable', stCls: 'st-cyan',
       tier: 'TIER I · FIELD MEDIC', tierNum: 1, rank: 'RANK I', wage: 780, fee: 24000, hired: false, preferred: 'BALANCED · MEDICAL', training: null,
       trait: 'Trauma medic · injuries −15%',
@@ -534,6 +534,50 @@
       traits: [
         { name: 'TRAUMA MEDIC', eff: '+8 MEDICAL', icon: 'i-medic', desc: 'Keeps wounded operatives on their feet.' },
         { name: 'LOW DISTRICT DOCTOR', eff: '−15% INJURY', icon: 'i-shield', desc: 'Improvised medicine under fire.' }
+      ],
+      record: [] },
+    { id: 'kestrel', name: 'A. VOSS', callsign: 'KESTREL', realName: 'Ansel "Kestrel" Voss', code: 'CND-004', role: 'Recon Sniper · Overwatch', roleKey: 'recon', tag: 'MARKSMAN',
+      img: 'assets/op_kestrel.webp', power: 2, stealth: 3, hp: 100, maxHp: 100, fatigue: 6, morale: 86, status: 'Recruitable', stCls: 'st-cyan',
+      tier: 'TIER II · SNIPER', tierNum: 2, rank: 'RANK II', wage: 880, fee: 30000, hired: false, preferred: 'STEALTH · OVERWATCH', training: null,
+      trait: 'Marksman · boss contact +4%, boss loot +15%',
+      skills: { stealth: 84, recon: 92, combat: 64, carry: 42, tech: 40, medical: 24 },
+      gear: { primary: 'dmr', sidearm: 'p9', armor: 'liner', rig: 'assault', optics: 'nvg', utility: 'medkit' },
+      traits: [
+        { name: 'MARKSMAN', eff: '+8 RECON', icon: 'i-radar', desc: 'Overwatch · boss contact +4% · boss loot +15%.' },
+        { name: 'COLD BORE', eff: '+6 STEALTH', icon: 'i-intel', desc: 'Single-shot discipline.' }
+      ],
+      record: [] },
+    { id: 'maul', name: 'G. SHIMADA', callsign: 'MAUL', realName: 'Goro "Maul" Shimada', code: 'CND-005', role: 'Heavy Breacher · Assault', roleKey: 'heavy', tag: 'BREACH',
+      img: 'assets/op_maul.webp', power: 3, stealth: -1, hp: 100, maxHp: 100, fatigue: 8, morale: 82, status: 'Recruitable', stCls: 'st-cyan',
+      tier: 'TIER II · BREACHER', tierNum: 2, rank: 'RANK III', wage: 950, fee: 34000, hired: false, preferred: 'AGGRESSIVE · BREACH', training: null,
+      trait: 'Breach · damage taken −10%',
+      skills: { stealth: 20, recon: 28, combat: 88, carry: 94, tech: 38, medical: 20 },
+      gear: { primary: 'carbine', sidearm: 'raptor', armor: 'bulwark', rig: 'assault', optics: 'mono', utility: 'breach' },
+      traits: [
+        { name: 'BREACH', eff: '−10% DMG TAKEN', icon: 'i-bolt', desc: 'Front-door breacher · absorbs hits.' },
+        { name: 'JUGGERNAUT', eff: '+8 CARRY', icon: 'i-crate', desc: 'Heavy plate · carries the line.' }
+      ],
+      record: [] },
+    { id: 'suture', name: 'E. HALDEN', callsign: 'SUTURE', realName: 'Elin "Suture" Halden', code: 'CND-006', role: 'Combat Medic · Support', roleKey: 'medic', tag: 'TRIAGE',
+      img: 'assets/op_suture.webp', power: 1, stealth: 0, hp: 100, maxHp: 100, fatigue: 8, morale: 88, status: 'Recruitable', stCls: 'st-cyan',
+      tier: 'TIER II · COMBAT MEDIC', tierNum: 2, rank: 'RANK II', wage: 860, fee: 28000, hired: false, preferred: 'BALANCED · MEDICAL', training: null,
+      trait: 'Triage · bleed drain −50%, medkit +10 HP',
+      skills: { stealth: 46, recon: 44, combat: 62, carry: 56, tech: 52, medical: 92 },
+      gear: { primary: 'carbine', sidearm: 'p9', armor: 'plate', rig: 'med', optics: 'mono', utility: 'medkit' },
+      traits: [
+        { name: 'TRIAGE', eff: 'BLEED −50%', icon: 'i-medic', desc: 'Bleed drain halved · medkit +10 HP.' },
+        { name: 'COMBAT MEDIC', eff: '+8 MEDICAL', icon: 'i-shield', desc: 'Fights and patches under fire.' }
+      ],
+      record: [] },
+    { id: 'static', name: 'K. RHO', callsign: 'STATIC', realName: 'Kian "Static" Rho', code: 'CND-007', role: 'EW Specialist · Signals', roleKey: 'tech', tag: 'JAMMER',
+      img: 'assets/op_static.webp', power: 1, stealth: 2, hp: 100, maxHp: 100, fatigue: 8, morale: 84, status: 'Recruitable', stCls: 'st-cyan',
+      tier: 'TIER II · EW SPECIALIST', tierNum: 2, rank: 'RANK II', wage: 900, fee: 32000, hired: false, preferred: 'STEALTH · SIGNALS', training: null,
+      trait: 'Jammer · loot +8%, contact −6%',
+      skills: { stealth: 66, recon: 72, combat: 44, carry: 42, tech: 94, medical: 30 },
+      gear: { primary: 'smg', sidearm: 'p9', armor: 'liner', rig: 'med', optics: 'nvg', utility: 'drone' },
+      traits: [
+        { name: 'JAMMER', eff: 'ALERT SUPPRESS', icon: 'i-bolt', desc: 'Alarms suppressed · loot +8% · fewer firefights.' },
+        { name: 'GHOST SIGNAL', eff: '+6 STEALTH', icon: 'i-radar', desc: 'Spoofs CCTV loops.' }
       ],
       record: [] }
   ];
@@ -3167,6 +3211,8 @@
   }
 
   function paintPerRoster() {
+    const rosterEl = $('#perRoster');
+    if (rosterEl) rosterEl.classList.toggle('is-many', state.operatives.length > 8);
     $('#perRoster').innerHTML = state.operatives.map(o => {
       const ck = conditionKey(o), cls = COND_CLS[ck];
       const sel = o.id === state.personnelSel;
@@ -6827,6 +6873,12 @@
       const merged = mergeSaved(JSON.parse(INITIAL_STATE_JSON), data.state);
       Object.keys(state).forEach(function (k) { delete state[k]; });
       Object.assign(state, merged);
+      /* 4th pass — an older save carries its own roster array; append any new default candidates */
+      try {
+        JSON.parse(INITIAL_STATE_JSON).operatives.forEach(function (d) {
+          if (!state.operatives.some(function (o) { return o.id === d.id; })) state.operatives.push(cloneJson(d));
+        });
+      } catch (err) {}
       /* re-link runtime pointers */
       if (!contractById(state.activeContractId)) state.activeContractId = CONTRACTS_DEF[0].id;
       CONTRACT = contractById(state.activeContractId) || CONTRACTS_DEF[0];
@@ -7053,6 +7105,7 @@
     setIntelCtxTab, contractRisk, intelScanCost, intelRiskCut, regionThreat, surveyedCount, reportUnlocked, regionUnlockedReportCount,
     openCompany, paintCompany, setCompanyTab, setCompanyCtxTab, upgradeFacility, unlockResearch, dailyUpkeep, medicalCostOf,
     medbayCostMul, medbayRecovery, tradeRepGain, craftFunds, financeSummary, finLog, totalFacilityLv, researchCount,
+    recalcReadiness, paintTopbar,
     completedMilestones, recalcCapacity, recalcIntelMods,
     INTEL_REGIONS, FACILITY_DEFS, RESEARCH_DEFS, MILESTONES,
     openArchive, paintArchive, setArchiveSection, setArchiveCtxTab, archiveStats, archiveFiltered, archiveSelected, loreEntries, archiveRecordFromResult, ARCHIVE_SEED,

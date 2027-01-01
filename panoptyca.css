@@ -728,3 +728,148 @@ body.pano-command-mode .pm-grades{display:flex}
   .pm-tt b{font-size:15.5px}
   .pm-grades{gap:3px;margin-left:4px}
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   4th pass — trait tags · OPTICS/RIG modules · weight · RECRUIT
+   ═══════════════════════════════════════════════════════════════ */
+/* ── command bar: RECRUIT button + compact bar on 1280 desktops ── */
+.pb-recruit{border-color:rgba(120,168,190,.55);color:#cfe3ea;background:linear-gradient(180deg,rgba(18,34,42,.7),rgba(10,16,20,.85))}
+.pb-recruit:hover{border-color:var(--cyan-b);color:#eaf6fb}
+.pb-recruit.is-on{background:linear-gradient(180deg,#ecae52,#c98c2c);border-color:#f3cf85;color:#17130a}
+@media (min-width:1024px) and (max-width:1400px){
+  .pano-bar{gap:5px 6px;padding:5px 7px 5px 8px}
+  .pano-bar .pano-order{padding:0 6px}
+  .pano-bar .pano-btn{padding:0 8px}
+  .pano-bar .pb-track{width:56px}
+}
+@media (min-width:1401px) and (max-width:1560px){
+  .pano-bar{gap:5px 8px}
+  .pano-bar .pano-btn{padding:0 9px}
+  .pano-bar .pb-track{width:64px}
+}
+
+/* ── slot header: trait tag + optics / rig marker ─────────────── */
+.ps-head .ps-id{flex:0 1 auto}
+.ps-id b{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ps-tag{
+  flex:none;display:inline-flex;align-items:center;height:19px;padding:0 5px;
+  border:1px solid rgba(236,174,82,.5);background:rgba(58,43,17,.5);color:#ffd79a;
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.1em;white-space:nowrap;
+}
+.ps-tag[hidden]{display:none}
+.ps-tag[data-tag="BREACH"]{border-color:rgba(207,74,59,.55);color:#ffb3a0;background:rgba(66,20,14,.5)}
+.ps-tag[data-tag="TRIAGE"]{border-color:rgba(134,168,114,.6);color:#cfe0b8;background:rgba(30,42,22,.55)}
+.ps-tag[data-tag="JAMMER"]{border-color:rgba(120,168,190,.6);color:#bfe0ee;background:rgba(18,34,42,.55)}
+.ps-gear{
+  flex:none;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.01em;color:var(--muted);
+  white-space:nowrap;
+}
+.bd-kg.is-over{border-color:rgba(207,74,59,.65);background:rgba(66,20,14,.45)}
+.bd-kg.is-over b{color:#ff9d8a}
+
+/* ── ARMORY: OPTICS / RIG module boxes ───────────────────────── */
+.mod-grid{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+.mod-box{display:flex;flex-direction:column;gap:3px;min-width:0;padding:4px 5px 5px;border:1px solid var(--line-soft);background:rgba(0,0,0,.22)}
+.mod-head{display:flex;align-items:baseline;gap:6px;min-width:0}
+.mod-k{flex:none;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.11em;color:#e9ebdc;white-space:nowrap}
+.mod-cur{margin-left:auto;flex:none;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--amber-b);white-space:nowrap}
+.mod-row{display:flex;gap:3px}
+.mod-opt{
+  flex:1 1 0;min-width:0;height:21px;padding:0 3px;
+  border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--text-2);
+  font-family:'JetBrains Mono',monospace;font-size:9px;white-space:nowrap;
+}
+.mod-opt b{font:inherit;font-weight:700}
+.mod-opt:hover:not(:disabled){border-color:var(--cyan-b);color:#eef0e2}
+.mod-opt.is-on{border-color:var(--amber-b);color:#ffe1ad;background:rgba(58,43,17,.6)}
+.mod-opt:disabled:not(.is-on){opacity:.32}
+.mod-desc{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.mod-kg{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-2);white-space:nowrap}
+.mod-kg::before{content:'';display:inline-block;width:0}
+.mod-kg[data-over="1"]{color:#ff9d8a}
+
+/* ── RECRUIT overlay ─────────────────────────────────────────── */
+.pano-recruit{
+  position:absolute;top:50px;right:10px;width:460px;max-width:calc(100% - 20px);z-index:41;
+  display:flex;flex-direction:column;gap:4px;padding:8px 10px 9px;
+  max-height:calc(100vh - 220px);overflow-y:auto;
+  border:1px solid var(--line-2);border-top:2px solid var(--cyan-b);background:rgba(12,15,11,.985);
+  box-shadow:0 16px 44px rgba(0,0,0,.65);
+}
+.pano-recruit[hidden]{display:none}
+.rec-list{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
+.rec-row{display:flex;align-items:center;gap:5px;min-width:0;padding:3px 5px;border:1px solid var(--line-soft);background:rgba(0,0,0,.22)}
+.rec-row.is-hired{border-color:rgba(134,168,114,.32)}
+.rec-port{flex:none;width:26px;height:26px;object-fit:cover;border:1px solid var(--line-2);background:#0a0c09;filter:saturate(.8)}
+.rec-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.05}
+.rec-main b{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.08em;color:#eef0e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-main small{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:9.5px;letter-spacing:.05em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-tag{
+  align-self:flex-start;display:inline-flex;align-items:center;height:15px;margin-top:2px;padding:0 4px;
+  border:1px solid rgba(236,174,82,.45);background:rgba(58,43,17,.45);color:#ffd79a;
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:9px;letter-spacing:.1em;white-space:nowrap;
+}
+.rec-tag[data-tag="BREACH"]{border-color:rgba(207,74,59,.5);color:#ffb3a0;background:rgba(66,20,14,.45)}
+.rec-tag[data-tag="TRIAGE"]{border-color:rgba(134,168,114,.55);color:#cfe0b8;background:rgba(30,42,22,.5)}
+.rec-tag[data-tag="JAMMER"]{border-color:rgba(120,168,190,.55);color:#bfe0ee;background:rgba(18,34,42,.5)}
+.rec-fee{flex:none;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--amber-b);white-space:nowrap}
+.rec-slots{flex:none;display:flex;gap:2px}
+.rec-slot{
+  width:24px;height:22px;padding:0;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);
+  font-family:'JetBrains Mono',monospace;font-size:9px;line-height:1;
+}
+.rec-slot:hover{border-color:var(--amber-b);color:#ffe1ad}
+.rec-slot.is-on{background:var(--amber-b);border-color:var(--amber-b);color:#17130a;font-weight:700}
+.rec-btn{
+  flex:none;height:22px;padding:0 8px;white-space:nowrap;
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.08em;
+}
+.rec-hire{border:1px solid var(--amber-b);background:linear-gradient(180deg,#ecae52,#c98c2c);color:#17130a}
+.rec-hire:disabled{opacity:.32;border-color:var(--line);background:rgba(0,0,0,.2);color:var(--dim)}
+.rec-fire{border:1px solid rgba(190,90,70,.55);background:rgba(0,0,0,.25);color:#ffb3a6}
+.rec-fire:hover{border-color:var(--red);color:#ffd2c8}
+.rec-empty{padding:4px 6px;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10.5px;color:var(--dim)}
+
+/* ── DUO STRIKE: trait + optics badges · night mods line ─────── */
+.duo-tags{flex:none;display:flex;gap:3px;min-width:0}
+.duo-tag{
+  display:inline-flex;align-items:center;height:16px;padding:0 5px;
+  border:1px solid rgba(236,174,82,.45);background:rgba(58,43,17,.45);color:#ffd79a;
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:9px;letter-spacing:.1em;white-space:nowrap;
+}
+.duo-tag[data-tag="BREACH"]{border-color:rgba(207,74,59,.5);color:#ffb3a0;background:rgba(66,20,14,.45)}
+.duo-tag[data-tag="TRIAGE"]{border-color:rgba(134,168,114,.55);color:#cfe0b8;background:rgba(30,42,22,.5)}
+.duo-tag[data-tag="JAMMER"]{border-color:rgba(120,168,190,.55);color:#bfe0ee;background:rgba(18,34,42,.5)}
+.duo-tag.duo-opt{color:var(--muted);border-color:var(--line);background:rgba(0,0,0,.25);letter-spacing:.06em}
+.duo-tag.duo-opt.is-on{color:#cfe3ea;border-color:rgba(120,168,190,.6);background:rgba(18,34,42,.55)}
+.duo-mods{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.01em;color:var(--text-2);white-space:nowrap}
+
+/* ── 4th pass mobile / tablet ────────────────────────────────── */
+@media (max-width:1023.98px){
+  .ps-tag{height:22px;font-size:10px;padding:0 6px}
+  .ps-gear{font-size:10px}
+  .mod-opt{height:30px;font-size:10px}
+  .mod-k,.mod-cur{font-size:11px}
+  .mod-desc,.mod-kg{font-size:11px}
+  .pano-recruit{position:fixed;left:10px;right:10px;top:146px;width:auto;max-width:none;max-height:calc(100vh - 170px);overflow:auto;z-index:45}
+  .rec-row{flex-wrap:wrap;row-gap:4px;padding:5px 6px}
+  .rec-main{flex:1 1 calc(100% - 40px)}
+  .rec-fee{margin-left:auto}
+  .rec-slots{margin-left:auto}
+  .rec-main b{font-size:13px}
+  .rec-main small{font-size:10.5px}
+  .rec-tag{height:18px;font-size:10px;padding:0 6px}
+  .rec-fee{font-size:11px}
+  .rec-btn{height:32px;font-size:11.5px;padding:0 10px}
+  .rec-slot{width:32px;height:32px;font-size:10px}
+  .rec-empty{font-size:11px}
+  .duo-tag{height:20px;font-size:10px}
+  .duo-mods{font-size:10.5px}
+}
+
+/* personnel roster strip with 11+ operatives — tighter thumbnails (added 4th pass) */
+.per-roster.is-many{gap:4px}
+.per-roster.is-many .pr-item{width:46px;height:43px}
+@media (max-width:1360px){
+  .per-roster.is-many .pr-item{width:38px;height:36px}
+}
