@@ -187,21 +187,19 @@
     if (def === null) return sav === undefined ? null : clone(sav);
     return def;
   }
-  var pfMem = null;      /* in-memory store while detached (no save yet / right after RESET SAVE) */
-  var attached = true;   /* true → state.panoptyca is the live store (saved by the app heartbeat) */
-  function hasSave() { try { return !!window.localStorage.getItem('blackline.web.save.v1'); } catch (e) { return true; } }
-  function PF() { return attached ? ST().panoptyca : pfMem; }
-  function attachPf() {
-    if (attached) return;
-    attached = true;
-    if (isObj(pfMem)) ST().panoptyca = pfMem;
-    pfMem = null; dirty = true;
-    pfFlush();
+  /* PANOPTYCA keeps its own save record (blackline.web.pano.v1) so the app's
+     blackline.web.save.v1 / blackline.web.lang.v1 stay untouched and compatible. */
+  var PANO_KEY = 'blackline.web.pano.v1';
+  var pfStore = null;    /* live panoptyca state (in memory) */
+  var persist = false;   /* false until a save exists or the player acts / a raid completes */
+  function PF() { return pfStore; }
+  function readPano() {
+    try {
+      var raw = window.localStorage.getItem(PANO_KEY); if (!raw) return null;
+      var d = JSON.parse(raw); return (isObj(d) && isObj(d.pf)) ? d.pf : null;
+    } catch (e) { return null; }
   }
-  function detachPf() {
-    if (!attached) return;
-    pfMem = ST().panoptyca; delete ST().panoptyca; attached = false;
-  }
+  function attachPf() { if (persist) return; persist = true; dirty = true; pfFlush(); }
   function hiredOps() {
     var st = ST(); if (!st || !st.operatives) return [];
     return st.operatives.filter(function (o) { return o.hired !== false; });
@@ -228,13 +226,12 @@
     });
     return merged;
   }
-  /* ensure the panoptyca store exists & is schema-merged (attached → state.panoptyca) */
+  /* load the panoptyca record (deep-merged over defaults) or start a fresh board */
   function ensurePf() {
-    var cur = attached ? ST().panoptyca : pfMem;
+    var saved = readPano();
     var status;
-    if (!isObj(cur) || cur.v !== PF_VER) { cur = pfDefaults(); status = 'new'; }
-    else { cur = sanitizePf(cur); status = 'existing'; }
-    if (attached) ST().panoptyca = cur; else pfMem = cur;
+    if (!isObj(saved) || saved.v !== PF_VER) { pfStore = pfDefaults(); status = 'new'; }
+    else { pfStore = sanitizePf(saved); status = 'existing'; persist = true; }
     return status;
   }
 
@@ -269,6 +266,9 @@
     pf.cr = Math.round(crNow() * 10) / 10; pf.crTs = Date.now();
     for (var i = 0; i < SLOT_N; i++) pf.slots[i].rt = rtSnapshot(RT[i]);
     dirty = false; lastFlush = Date.now();
+    if (persist) {
+      try { window.localStorage.setItem(PANO_KEY, JSON.stringify({ v: PF_VER, savedAt: new Date().toISOString(), pf: pf })); } catch (e) {}
+    }
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -516,7 +516,7 @@
     bountyProgress('EXFIL', 1);
     addXp(Math.round(4 + reg.threat * 2));
     dirty = true;
-    if (!attached) attachPf();
+    if (!persist) attachPf();
     if (cfg.ai.repeat) startRaid(i, false);
     else { r.phase = 'IDLE'; cfg.on = false; pushLog(i, 'L IDLE'); }
     if (ctx) ctx.dirty = true;
@@ -583,7 +583,8 @@
     var pf = PF();
     var elapsed = (Date.now() - (pf.rtTs || Date.now())) / 1000;
     elapsed = clamp(elapsed, 0, 7200);
-    if (elapsed < 1.5) return 0;
+    /* a quick reload (< 20s) keeps the restored snapshot byte-identical; longer gaps catch up */
+    if (elapsed < 20) return 0;
     var ctx = { dirty: true };
     simulate(elapsed, ctx);
     return elapsed;
@@ -593,8 +594,7 @@
      ACTIONS
      ══════════════════════════════════════════════════════════ */
   function ensurePfRef() {
-    var p = attached ? ST().panoptyca : pfMem;
-    if (!isObj(p) || p.v !== PF_VER) { ensurePf(); ensureBounty(); bootRuntime(); lastRosterSig = ''; bountySig = ''; }
+    if (!isObj(pfStore) || pfStore.v !== PF_VER) { ensurePf(); ensureBounty(); bootRuntime(); lastRosterSig = ''; bountySig = ''; }
   }
 
   function setRegion(i, regKey) {
@@ -1155,7 +1155,6 @@
   }
 
   function boot() {
-    attached = hasSave();
     var status = ensurePf();
     ensureBounty();
     bootRuntime();
@@ -1166,8 +1165,9 @@
       if (!cfg.op) { cfg.on = false; r.phase = 'IDLE'; }
     }
     initDom();
-    offlineCatchUp();
-    pfFlush();
+    var gap = (Date.now() - (PF().rtTs || Date.now())) / 1000;
+    if (gap >= 20) { offlineCatchUp(); pfFlush(); }
+    lastFlush = Date.now();
     renderAll(true);
     startLoop();
     void status;
@@ -1217,7 +1217,7 @@
 
   /* reset-save / external state replacement guard */
   function guard() {
-    var p = attached ? ST().panoptyca : pfMem;
+    var p = pfStore;
     if (!isObj(p) || p.v !== PF_VER) {
       ensurePf(); ensureBounty(); bootRuntime();
       var pf = PF();
@@ -1229,8 +1229,8 @@
   /* RESET SAVE in the app wipes state → the panoptyca layer detaches and starts a
      fresh in-memory board; it re-attaches (and persists) on the next user gesture */
   function onAppReset() {
-    detachPf();
-    pfMem = pfDefaults();
+    try { window.localStorage.removeItem(PANO_KEY); } catch (e) {}
+    pfStore = pfDefaults(); persist = false;
     ensureBounty(); bootRuntime();
     var pf = PF();
     for (var i = 0; i < SLOT_N; i++) if (pf.slots[i].on && pf.slots[i].op) startRaid(i, true);
@@ -1242,7 +1242,7 @@
     get pf() { return PF(); },
     get rt() { return RT; },
     get mode() { return mode; },
-    get attached() { return attached; },
+    get persisted() { return persist; }, PANO_KEY: PANO_KEY,
     CR_MAX: CR_MAX, CR_START: CR_START, CR_PER_HOUR: CR_PER_HOUR, ORDER_COST: ORDER_COST, ADJT_COST: ADJT_COST, BOOST_COST: BOOST_COST,
     BOX_CAP: BOX_CAP, REGIONS: REGIONS, ORDER_KEYS: ORDER_KEYS,
     crNow: crNow, xpNeed: xpNeed, ammoGrade: ammoGrade, gearWeight: gearWeight,
