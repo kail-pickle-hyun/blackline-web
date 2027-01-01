@@ -987,3 +987,48 @@ body.pano-command-mode .pm-grades{display:flex}
   .spare-row{flex-wrap:wrap;row-gap:3px}
   .spare-n{font-size:11px}
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   7th pass — insurance tiers / history · aim streak · DUO fire mode ·
+   boss armour class badge
+   ═══════════════════════════════════════════════════════════════ */
+.ins-tier{display:flex;align-items:center;gap:5px;min-width:0;flex:none}
+.ins-tier-k{flex:none;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11px;letter-spacing:.1em;color:#f3d9a8;white-space:nowrap}
+.ins-tb{flex:none;height:22px;padding:0 8px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:#c4cfb4;font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.ins-tb:hover{border-color:var(--amber-b);color:#ffe1ad}
+.ins-tb.is-on{border-color:var(--amber-b);background:linear-gradient(180deg,rgba(58,43,17,.75),rgba(24,19,10,.85));color:#ffe1ad}
+.ins-tier-d{min-width:0;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:.04em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-tierm{flex:none;padding:0 4px;border:1px solid var(--line-soft);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.04em;color:var(--text-2);white-space:nowrap}
+.ins-tierm[data-t="PREM"]{border-color:rgba(204,160,64,.6);color:#ffe1ad}
+.ins-hist{flex:none;display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
+.ins-hrow{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 6px;border:1px solid var(--line-soft);background:rgba(0,0,0,.18)}
+.ins-hrow.is-lost{opacity:.6}
+.ins-hcs{flex:none;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;color:#eef0e2;white-space:nowrap}
+.ins-htier{flex:none;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;color:var(--text-2);white-space:nowrap}
+.ins-htier[data-t="PREM"]{color:#ffe1ad}
+.ins-hstate{flex:none;font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;color:var(--amber-b);white-space:nowrap}
+.ins-hrow.is-lost .ins-hstate{color:#ff8f7d}
+.ins-hrow.is-claimed .ins-hstate{color:var(--green)}
+.ins-hamt{flex:1 1 auto;min-width:0;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-htime{flex:none;font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--dim);white-space:nowrap}
+.ins-hempty{padding:3px 6px;border:1px solid var(--line-soft);background:rgba(0,0,0,.14);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:.05em;color:var(--dim);white-space:nowrap}
+.bd-fire .bf-aim{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.02em;color:#ffd79a;white-space:nowrap}
+.bd-fire .bf-aim[hidden]{display:none}
+.bd-fire .bf-aim.is-hot{color:#ffe1ad;text-shadow:0 0 6px rgba(236,174,82,.55)}
+.duo-arm{flex:none;padding:1px 6px;border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:var(--text-2);white-space:nowrap}
+.duo-arm[data-res="PEN"]{border-color:rgba(134,168,114,.7);color:#cfe0b8}
+.duo-arm[data-res="PART"]{border-color:rgba(236,174,82,.65);color:#ffe1ad}
+.duo-arm[data-res="BLUNT"]{border-color:rgba(207,74,59,.75);color:#ff9d8a}
+@media (max-width:1023.98px){
+  .ins-tier{flex-wrap:wrap;row-gap:4px}
+  .ins-tier-k{font-size:12px}
+  .ins-tb{height:32px;font-size:11px;padding:0 10px}
+  .ins-tier-d{flex:1 1 100%;white-space:normal;font-size:11px}
+  .ins-tierm{font-size:10px}
+  .ins-hcs{font-size:12px}
+  .ins-htier,.ins-hstate,.ins-hamt,.ins-htime{font-size:10px}
+  .ins-hempty{font-size:11px}
+  .bd-fire .bf-aim{font-size:10px}
+  .duo-arm{font-size:10px}
+}
