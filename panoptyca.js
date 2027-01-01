@@ -19,6 +19,8 @@
      DUO STRIKE weapon class + suppressor effects · FIRE mode AUTO/SINGLE per slot · SPARE MAG fast reload
    · 7th pass: insurance tiers STD/PREM + INS HISTORY (pf.insTier · pf.insHist) · AIM STREAK (SINGLE stacking pen/taken) ·
      DUO STRIKE fire mode in duoMods/duoSim · boss armour class (WARDEN CL.4 · COLOSSUS CL.5 → PEN/PART/BLUNT) · text compression
+   · 8th pass: weapon-specific AIM STREAK caps (CARBINE 4 · DMR 5 · SMG 2 · SHOTGUN 3) · DRUM MAG (30→45 rds · +0.6 KG ·
+     BENCH 18P craft / ARMOR $2,800) · BENCH SALVAGE (upgraded modules → parts) · OPS HISTORY tier filter (ALL/STD/PREM) · text compression
    storage: blackline.web.pano.v1 (deep-merged on boot)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -92,24 +94,27 @@
   /* 5th pass — weapon classes · muzzle module · reload / magazine · WORKBENCH */
   var WEAPON_KEYS = ['CARBINE', 'SMG', 'DMR', 'SHOTGUN'];
   var WEAPON_DEF = {
-    CARBINE: { k: 'CARBINE', cost: 0,    kg: 0.0,  pen: 0,  rate: 1.00, ff: 1.00, near: 1.00, boss: 1.00, wear: 1.00, rounds: 1 },
-    SMG:     { k: 'SMG',     cost: 1900, kg: -0.9, pen: -4, rate: 1.30, ff: 1.10, near: 0.90, boss: 1.00, wear: 1.00, rounds: 2 },
-    DMR:     { k: 'DMR',     cost: 3400, kg: 1.8,  pen: 8,  rate: 0.92, ff: 0.88, near: 1.06, boss: 0.86, wear: 1.05, rounds: 1 },
-    SHOTGUN: { k: 'SHOTGUN', cost: 2600, kg: 0.4,  pen: -6, rate: 1.00, ff: 1.00, near: 0.82, boss: 0.92, wear: 1.35, rounds: 1 }
+    /* 8th pass — aimMax: per-weapon AIM STREAK cap (CARBINE 4 · DMR 5 · SMG 2 · SHOTGUN 3) */
+    CARBINE: { k: 'CARBINE', cost: 0,    kg: 0.0,  pen: 0,  rate: 1.00, ff: 1.00, near: 1.00, boss: 1.00, wear: 1.00, rounds: 1, aimMax: 4 },
+    SMG:     { k: 'SMG',     cost: 1900, kg: -0.9, pen: -4, rate: 1.30, ff: 1.10, near: 0.90, boss: 1.00, wear: 1.00, rounds: 2, aimMax: 2 },
+    DMR:     { k: 'DMR',     cost: 3400, kg: 1.8,  pen: 8,  rate: 0.92, ff: 0.88, near: 1.06, boss: 0.86, wear: 1.05, rounds: 1, aimMax: 5 },
+    SHOTGUN: { k: 'SHOTGUN', cost: 2600, kg: 0.4,  pen: -6, rate: 1.00, ff: 1.00, near: 0.82, boss: 0.92, wear: 1.35, rounds: 1, aimMax: 3 }
   };
   var MUZZLE_KEYS = ['NONE', 'SUPP'];
   var MUZZLE_DEF = {
     NONE: { k: 'NONE', cost: 0,    kg: 0.0, ff: 1.00, taken: 1.00, bossCh: 0,      pen: 0 },
     SUPP: { k: 'SUPP', cost: 2100, kg: 0.5, ff: 0.78, taken: 0.92, bossCh: -0.012, pen: -2 }
   };
-  var RELOAD_T = 1.8, MAG_SIZE = 30, HP_BONUS = 1.30;
+  var RELOAD_T = 1.8, MAG_BASE = 30, MAG_DRUM = 45, MAG_SIZE = MAG_BASE, HP_BONUS = 1.30;
+  var DRUM_COST = 2800, DRUM_KG = 0.6;
   var CRAFT_RECIPES = [
     { k: 'HP',   kind: 'ammo',   grade: 'HP',  n: 30, parts: 4,  name: 'R HP' },
     { k: 'BP',   kind: 'ammo',   grade: 'BP',  n: 30, parts: 8,  name: 'R BP' },
     { k: 'AP',   kind: 'ammo',   grade: 'AP',  n: 30, parts: 14, name: 'R AP' },
     { k: 'TQ',   kind: 'med',    med: 'TQ',    n: 1,  parts: 5,  name: 'R TQ' },
     { k: 'SURG', kind: 'med',    med: 'SURG',  n: 1,  parts: 18, name: 'R SURG' },
-    { k: 'SUPP', kind: 'muzzle', muzzle: 'SUPP', n: 1, parts: 22, name: 'R SUPP' }
+    { k: 'SUPP', kind: 'muzzle', muzzle: 'SUPP', n: 1, parts: 22, name: 'R SUPP' },
+    { k: 'DRUM', kind: 'drum',   n: 1, parts: 18, name: 'R DRUM' }
   ];
 
   /* 6th pass — insurance recovery · duo kit · fire mode · spare magazine */
@@ -128,6 +133,18 @@
   var INS_HIST_CAP = 8;
   var AIM_MAX = 4, AIM_PEN = 2, AIM_TAKEN = 0.02;
   var BOSS_CL = { 4: 18, 5: 30 }, BOSS_ARM_MUL = { PEN: 1.0, PART: 0.85, BLUNT: 0.72 }, BOSS_ARM_BONUS = 1.5, BOSS_BONUS_MUL = 1.08;
+
+  /* 8th pass — SALVAGE parts refunds (always below purchase price / craft cost) · insurance history filter keys */
+  var SALVAGE_PARTS = {
+    weapon: { SMG: 6, DMR: 12, SHOTGUN: 9 },
+    muzzle: { SUPP: 8 },
+    optics: { NVG: 7, THERMAL: 16 },
+    rig: { LIGHT: 6, HEAVY: 12 },
+    drum: 7,
+    carrier: { 4: 8, 5: 15, 6: 24 },
+    helmet: { 2: 4, 3: 8, 4: 14 }
+  };
+  var HF_KEYS = ['ALL', 'STD', 'PREM'];
 
   /* 3rd pass — DEAD DROP timed contracts + WEEKLY OP */
   var WEEK_TARGET = { boss: 3, bleed: 2, epic: 1 };
@@ -224,14 +241,14 @@
     'ORDER ON': ['{0} ON · −{1} CR', '{0} ON · −{1} CR', '{0} ON · −{1} CR'],
     'ORDER OFF': ['{0} ORDER OFF', '{0} 오더 OFF', '{0}オーダー OFF'],
     'MEDKIT USED': ['MEDKIT — HP +{0} · BLEED STOPPED', '구급 키트 — HP +{0} · 출혈 정지', '救急キット — HP +{0} · 出血停止'],
-    'MEDKIT CD': ['MEDKIT RECHARGING', '구급 키트 재충전 중', '救急キット充填中'],
-    'MEDKIT NA': ['NO WOUND', '치료할 부상 없음', '負傷なし'],
+    'MEDKIT CD': ['MEDKIT CD', '구급 대기', '救急待機'],
+    'MEDKIT NA': ['NO WOUND', '부상 없음', '負傷なし'],
     'EXFIL ORDERED': ['EXFIL ORDERED', '즉시 철수', '即時脱出'],
     'BOOST USED': ['BOOST ×1.5 · −{0} CR', '가속 ×1.5 · −{0} CR', 'ブースト ×1.5 · −{0} CR'],
     'DISPATCHED': ['{0} DISPATCHED → {1}', '{0} 파견 → {1}', '{0} 派遣 → {1}'],
     'RECALLED': ['{0} RECALLED', '{0} 복귀', '{0} 帰還'],
     'NEED OPERATIVE': ['NO OPERATIVE', '요원 없음', '隊員なし'],
-    'BOUNTY ACCEPTED': ['BOUNTY ACCEPTED', '현상금 수락', '懸賞を受注'],
+    'BOUNTY ACCEPTED': ['BOUNTY · ACCEPT', '현상금 수락', '懸賞受注'],
     'BOUNTY CLAIMED': ['BOUNTY · +{0} CR · +${1} · +{2} XP', '현상금 · +{0} CR · +${1} · +{2} XP', '懸賞 · +{0} CR · +${1} · +{2} XP'],
     'BOUNTY REROLLED': ['BOUNTY REROLLED', '현상금 새로고침', '懸賞再抽選'],
     'LV UP': ['CMD LV {0}', '지휘관 Lv {0}', '指揮官Lv {0}'],
@@ -288,7 +305,7 @@
     'AMMO LOADED': ['{0} · {2} RDS · PEN ×{1} · −${3}', '{0} · {2}발 · 관통 ×{1} · −${3}', '{0} · {2}発 · 貫通 ×{1} · −${3}'],
     'AMMO SWITCHED': ['{0} · {1} RDS', '{0} · {1}발', '{0} · {1}発'],
     'AMMO RESUPPLY': ['{0} +{1} RDS · −${2}', '{0} +{1}발 · −${2}', '{0} +{1}発 · −${2}'],
-    'AMMO FULL': ['{0} AT CAP ({1})', '{0} 최대 ({1}발)', '{0} 上限 ({1}発)'],
+    'AMMO FULL': ['{0} · MAX {1}', '{0} · 최대 {1}', '{0} · 上限 {1}'],
     'LOW FUNDS': ['NOT ENOUGH CREDITS', '크레딧이 부족합니다', 'クレジットが不足しています'],
     'L DRY': ['{0} DRY — FMJ', '{0} 소진 — FMJ', '{0} 切れ — FMJ'],
     'MED TQ': ['TQ', '지혈', '止血'],
@@ -300,8 +317,8 @@
     'TQ USED': ['TQ · BLEED STOP', '지혈대 · 출혈 정지', '止血帯 · 出血停止'],
     'PAIN USED': ['PAIN · 45s', '진통제 · 45초', '鎮痛剤 · 45秒'],
     'SURG USED': ['SURG · CRIT OK', '수술 · 중상 복구', '手術 · 重症回復'],
-    'NO BLEED': ['NO BLEED TO STOP', '멈출 출혈 없음', '止める出血なし'],
-    'NO CRIT': ['NO CRIT TO TREAT', '치료할 중상 없음', '処置する重症なし'],
+    'NO BLEED': ['NO BLEED', '출혈 없음', '出血なし'],
+    'NO CRIT': ['NO CRIT', '중상 없음', '重症なし'],
     'NO STOCK': ['OUT OF STOCK', '재고 없음', '在庫なし'],
     'MED BOUGHT': ['{0} +1 · −${1}', '{0} +1 · −${1}', '{0} +1 · −${1}'],
     'FIELD SUPPLY': ['FIELD SUPPLY', '야전 보급', '野戦補給'],
@@ -311,8 +328,8 @@
     'BUY': ['BUY', '구매', '購入'],
     'STOCK': ['STOCK', '재고', '在庫'],
     'TQ DESC': ['BLEED STOP', '출혈 즉시 정지', '出血即時停止'],
-    'PAIN DESC': ['LOW-HP FIGHT 45s', '저체력 교전 45초', '低HP戦闘 45秒'],
-    'SURG DESC': ['CRIT · DOWN RECOVER', '중상·다운 복구', '重症・ダウン回復'],
+    'PAIN DESC': ['LOW HP · 45s', '저체력 · 45초', '低HP · 45秒'],
+    'SURG DESC': ['CRIT · DOWN', '중상·다운', '重症・ダウン'],
     'AMMO HINT': ['TAP AMMO BADGE · +30', '탄약 배지 선택 · +30', '弾薬バッジ選択 · +30'],
     'COMMON': ['COMMON', 'COMMON', 'COMMON'],
     'RARE': ['RARE', 'RARE', 'RARE'],
@@ -333,11 +350,11 @@
     'DUO ABORT': ['ABORT', '중단', '中止'],
     'DUO NO PAIR': ['SELECT 2 OPERATIVES', '요원 2명 선택', '要員2名選択'],
     'DUO BUSY': ['DUO RUNNING', '듀오 진행 중', 'デュオ進行中'],
-    'DUO WIN': ['DUO STRIKE CLEAR · +${0} · +{1} XP · {2}', '듀오 스트라이크 성공 · +${0} · +{1} XP · {2}', 'デュオストライク成功 · +${0} · +{1} XP · {2}'],
+    'DUO WIN': ['DUO CLEAR · +${0} · +{1} XP · {2}', '듀오 성공 · +${0} · +{1} XP · {2}', 'デュオ成功 · +${0} · +{1} XP · {2}'],
     'DUO LOSS': ['DUO FAIL · +{0} XP', '듀오 실패 · +{0} XP', 'デュオ失敗 · +{0} XP'],
     'DUO ABORTED': ['DUO ABORTED', '듀오 중단', 'デュオ中止'],
     'D DEPLOY': ['DUO INSERT → {0}', '듀오 침투 → {0}', 'デュオ潜入 → {0}'],
-    'D HIT': ['{0} HIT — HP {1}', '{0} 피격 — HP {1}', '{0} 被弾 — HP {1}'],
+    'D HIT': ['{0} HIT · HP {1}', '{0} 피격 · HP {1}', '{0} 被弾 · HP {1}'],
     'D DOWN': ['{0} DOWN', '{0} 다운', '{0} ダウン'],
     'D BOSS': ['{0} — HP {1}%', '{0} — HP {1}%', '{0} — HP {1}%'],
     'D WIN': ['{0} DOWN — SITE CLEARED', '{0} 격파 — 구역 확보', '{0} 撃破 — 区域確保'],
@@ -423,7 +440,7 @@
     'HIRED': ['{0} HIRED · −${1}', '{0} 영입 · −${1}', '{0} 雇用 · −${1}'],
     'DISMISSED': ['{0} RELEASED', '{0} 해제', '{0} 契約解除'],
     'ASSIGNED': ['{0} → SLOT {1} · DISPATCHED', '{0} → 슬롯 {1} · 파견', '{0} → スロット{1} · 派遣'],
-    'UNASSIGNED': ['{0} — SLOT CLEAR', '{0} — 배치 해제', '{0} — 配置解除'],
+    'UNASSIGNED': ['{0} · FREE', '{0} · 배치 해제', '{0} · 配置解除'],
     'OPTICS': ['OPTICS', '광학', '光学'],
     'RIG': ['RIG', '리그', 'リグ'],
     'OPT NONE': ['NONE', '없음', 'なし'],
@@ -489,7 +506,7 @@
     'BDESC BP': ['PEN ×1.11 · 30 RDS', '관통 ×1.11 · 30발', '貫通 ×1.11 · 30発'],
     'BDESC AP': ['PEN ×1.25 · 30 RDS', '관통 ×1.25 · 30발', '貫通 ×1.25 · 30発'],
     'BDESC TQ': ['BLEED STOP', '출혈 즉시 정지', '出血即時停止'],
-    'BDESC SURG': ['CRIT · DOWN RECOVER', '중상·다운 복구', '重症・ダウン回復'],
+    'BDESC SURG': ['CRIT · DOWN', '중상·다운', '重症・ダウン'],
     'BDESC SUPP': ['CONTACT −22% · TAKEN ×0.92 · PEN −2', '교전 −22% · 피격 ×0.92 · 관통 −2', '交戦 −22% · 被弾 ×0.92 · 貫通 −2'],
     /* ── 6th pass: insurance recovery · duo kit · fire mode · spare mag ── */
     'INSURANCE': ['INSURANCE', '보험', '保険'],
@@ -534,12 +551,27 @@
     'L INSPREM': ['INS PREM · −$600', '보험 프리미엄 · −$600', '保険プレミアム · −$600'],
     'L INSFB': ['INS STD · LOW FUNDS', '보험 일반 · 자금 부족', '保険標準 · 資金不足'],
     'AIM': ['AIM', '조준', '照準'],
-    'AIM TIP': ['AIM ×{0} · PEN +{1} · TAKEN −{2}%', '연속 조준 ×{0} · 관통 +{1} · 피격 −{2}%', '連続照準 ×{0} · 貫通 +{1} · 被弾 −{2}%'],
+    'AIM TIP': ['AIM ×{0}/{3} · PEN +{1} · TAKEN −{2}%', '연속 조준 ×{0}/{3} · 관통 +{1} · 피격 −{2}%', '連続照準 ×{0}/{3} · 貫通 +{1} · 被弾 −{2}%'],
     'A PEN': ['PEN', '관통', '貫通'],
     'A PART': ['PART', '부분관통', '部分貫通'],
     'A BLUNT': ['BLUNT', '둔기', '鈍的'],
     'BOSS ARM': ['CL.{0} · {1} · {2}', 'CL.{0} · {1} · {2}', 'CL.{0} · {1} · {2}'],
-    'BOSS ARM TIP': ['ARMOR CL.{0} · NEED PEN {1} · TEAM PEN {2}', '방어구 CL.{0} · 요구 관통 {1} · 편성 관통 {2}', '装甲 CL.{0} · 必要貫通 {1} · 編成貫通 {2}']
+    'BOSS ARM TIP': ['ARMOR CL.{0} · NEED PEN {1} · TEAM PEN {2}', '방어구 CL.{0} · 요구 관통 {1} · 편성 관통 {2}', '装甲 CL.{0} · 必要貫通 {1} · 編成貫通 {2}'],
+    /* ── 8th pass: weapon aim caps · DRUM MAG · SALVAGE · insurance history filter ── */
+    'DRUM MAG': ['DRUM MAG', '드럼 탄창', 'ドラムマガジン'],
+    'DRUM ON': ['DRUM', '드럼', 'ドラム'],
+    'DRUM DESC': ['MAG 30 → 45 · +0.6 KG', '탄창 30 → 45 · +0.6 KG', 'マガジン 30 → 45 · +0.6 KG'],
+    'BDESC DRUM': ['MAG 30 → 45 · +0.6 KG · 18P', '탄창 30 → 45 · +0.6 KG · 18P', 'マガジン 30 → 45 · +0.6 KG · 18P'],
+    'R DRUM': ['DRUM ×1', '드럼 ×1', 'ドラム ×1'],
+    'EQUIP': ['EQUIP', '장착', '装備'],
+    'SALVAGE': ['SALVAGE', '해체', '解体'],
+    'SALV TO': ['→ {0}', '→ {0}', '→ {0}'],
+    'SALV PARTS': ['+{0}P', '+{0}P', '+{0}P'],
+    'SALVAGE TOAST': ['SALVAGED · {0} · +{1}P', '해체 · {0} · +{1} 부품', '解体 · {0} · +{1}部品'],
+    'L SALVAGE': ['SALVAGE {0} · +{1}P', '해체 {0} · +{1} 부품', '解体 {0} · +{1}部品'],
+    'HF ALL': ['ALL', '전체', '全て'],
+    'HF STD': ['STD', '일반', '標準'],
+    'HF PREM': ['PREM', '프리미엄', 'プレミアム']
   };
   function lang() { var i = I18N(); return (i && i.lang) || 'en'; }
   function L(k) { var e = TXT[k]; if (!e) return k; var l = lang(); return l === 'ko' ? e[1] : l === 'ja' ? e[2] : e[0]; }
@@ -572,7 +604,7 @@
   function defaultArm() { return { cl: 3, cd: 100, hl: 1, hd: 100 }; }
   function defaultGear() { return { optics: 'NONE', rig: 'STANDARD' }; }
   function defaultSlot(i, opId) {
-    return { op: opId || null, reg: REGIONS[i % REGIONS.length].k, ai: defaultAI(), on: !!opId, rt: null, ammo: 'FMJ', rds: 0, arm: defaultArm(), gear: defaultGear(), weapon: 'CARBINE', muzzle: 'NONE', fireMode: 'AUTO', spare: 0 };
+    return { op: opId || null, reg: REGIONS[i % REGIONS.length].k, ai: defaultAI(), on: !!opId, rt: null, ammo: 'FMJ', rds: 0, arm: defaultArm(), gear: defaultGear(), weapon: 'CARBINE', muzzle: 'NONE', fireMode: 'AUTO', spare: 0, drum: false };
   }
   function medDefaults() { return { TQ: 2, PAIN: 1, SURG: 1 }; }
   function duoDefaults() {
@@ -592,7 +624,7 @@
       boxes: [], slots: slots, rtTs: Date.now(),
       med: medDefaults(), duo: duoDefaults(), insQueue: [], insTier: 'STD', insHist: [],
       dd: { day: '', list: [] }, week: { key: '', boss: 0, bleed: 0, epic: 0, state: 'open' },
-      stats: { raids: 0, xp: 0, boxes: 0, claimed: 0, downs: 0, adjt: 0, crSpent: 0, ammoSpent: 0, medSpent: 0, armorSpent: 0, gearSpent: 0, spareSpent: 0, hired: 0, dismissed: 0, crafted: 0, partsSpent: 0, insQueued: 0, insLost: 0, insClaims: 0, insPrem: 0, insFees: 0, duoWins: 0, duoLosses: 0, dd: 0, weekly: 0 },
+      stats: { raids: 0, xp: 0, boxes: 0, claimed: 0, downs: 0, adjt: 0, crSpent: 0, ammoSpent: 0, medSpent: 0, armorSpent: 0, gearSpent: 0, spareSpent: 0, hired: 0, dismissed: 0, crafted: 0, partsSpent: 0, salvaged: 0, partsGained: 0, insQueued: 0, insLost: 0, insClaims: 0, insPrem: 0, insFees: 0, duoWins: 0, duoLosses: 0, dd: 0, weekly: 0 },
       bounty: { day: '', rerolls: 0, list: [] }
     };
   }
@@ -667,6 +699,8 @@
       /* fire mode + spare magazine (6th pass) */
       if (FIRE_KEYS.indexOf(s.fireMode) < 0) s.fireMode = 'AUTO';
       s.spare = (typeof s.spare === 'number' && isFinite(s.spare)) ? clamp(Math.round(s.spare), 0, SPARE_MAX) : 0;
+      /* DRUM MAG module (8th pass) — legacy saves merge to false */
+      if (typeof s.drum !== 'boolean') s.drum = false;
       /* armour pieces: carrier Lv.3~6 + helmet Lv.1~4 with durability */
       if (!isObj(s.arm)) s.arm = defaultArm();
       var ar = s.arm, dar = defaultArm();
@@ -719,6 +753,7 @@
       var k = e.kit;
       if (WEAPON_KEYS.indexOf(k.weapon) < 0) k.weapon = 'CARBINE';
       if (MUZZLE_KEYS.indexOf(k.muzzle) < 0) k.muzzle = 'NONE';
+      if (typeof k.drum !== 'boolean') k.drum = false;
       if (OPT_KEYS.indexOf(k.optics) < 0) k.optics = 'NONE';
       if (RIG_KEYS.indexOf(k.rig) < 0) k.rig = 'STANDARD';
       if (CAR_LV.indexOf(k.cl) < 0) k.cl = 3;
@@ -766,21 +801,21 @@
   function freshRt(cfg) {
     return { phase: 'IDLE', t: 0, dur: raidDur(cfg), hp: 100, armr: 100, bleed: false, raidNo: 0,
       lootVal: 0, lootW: 0, evT: 3, boostT: 0, downT: 0, medCd: 0, boss: 0, exfil: false, painT: 0, tqT: 0, eArm: 0, eCls: 0,
-      mag: MAG_SIZE, rldT: 0, aimStk: 0, log: [] };
+      mag: magSizeFor(cfg), rldT: 0, aimStk: 0, log: [] };
   }
   function normRt(r, cfg) {
     var f = freshRt(cfg); var o = clone(f);
     if (isObj(r)) Object.keys(f).forEach(function (k) { if (r[k] !== undefined && typeof r[k] === typeof f[k]) o[k] = r[k]; else if (k === 'log' && Array.isArray(r.log)) o.log = clone(r.log); });
     if (!Array.isArray(o.log)) o.log = [];
     o.hp = clamp(o.hp, 0, 100); o.armr = clamp(o.armr, 0, 100); o.painT = clamp(o.painT || 0, 0, 120); o.tqT = clamp(o.tqT || 0, 0, 60);
-    o.mag = clamp(Math.round(o.mag || 0), 0, MAG_SIZE); o.rldT = clamp(o.rldT || 0, 0, 10); o.aimStk = clamp(Math.round(o.aimStk || 0), 0, AIM_MAX);
+    o.mag = clamp(Math.round(o.mag || 0), 0, magSizeFor(cfg)); o.rldT = clamp(o.rldT || 0, 0, 10); o.aimStk = clamp(Math.round(o.aimStk || 0), 0, aimMaxFor(cfg));
     if (['IDLE', 'RAID', 'DOWN'].indexOf(o.phase) < 0) o.phase = 'IDLE';
     return o;
   }
-  function rtSnapshot(r) {
+  function rtSnapshot(r, cfg) {
     return { phase: r.phase, t: r.t, dur: r.dur, hp: r.hp, armr: r.armr, bleed: r.bleed, raidNo: r.raidNo,
       lootVal: r.lootVal, lootW: r.lootW, evT: r.evT, boostT: r.boostT, downT: r.downT, medCd: r.medCd, boss: r.boss, exfil: r.exfil, painT: r.painT || 0, tqT: r.tqT || 0, eArm: r.eArm || 0, eCls: r.eCls || 0,
-      mag: r.mag || 0, rldT: r.rldT || 0, aimStk: r.aimStk || 0, log: r.log.slice(-6) };
+      mag: r.mag || 0, rldT: r.rldT || 0, aimStk: clamp(Math.round(r.aimStk || 0), 0, aimMaxFor(cfg)), log: r.log.slice(-6) };
   }
 
   var dirty = false;
@@ -789,7 +824,7 @@
     var pf = PF(); if (!pf) return;
     pf.rtTs = Date.now();
     pf.cr = Math.round(crNow() * 10) / 10; pf.crTs = Date.now();
-    for (var i = 0; i < SLOT_N; i++) pf.slots[i].rt = rtSnapshot(RT[i]);
+    for (var i = 0; i < SLOT_N; i++) pf.slots[i].rt = rtSnapshot(RT[i], pf.slots[i]);
     dirty = false; lastFlush = Date.now();
     if (persist) {
       try { window.localStorage.setItem(PANO_KEY, JSON.stringify({ v: PF_VER, savedAt: new Date().toISOString(), pf: pf })); } catch (e) {}
@@ -1115,7 +1150,14 @@
     return { mode: 'AUTO', pen: 0, taken: 1, rate: 1, auto: true };
   }
   /* ── 7th pass helpers: aim streak · insurance tier · duo fire mode · boss armour class ── */
-  function aimStack(i) { var r = RT[i]; return r ? clamp(Math.round(r.aimStk || 0), 0, AIM_MAX) : 0; }
+  /* 8th pass — AIM STREAK cap follows the slot weapon (CARBINE 4 · DMR 5 · SMG 2 · SHOTGUN 3) */
+  function aimMaxFor(cfg) { var k = cfg && cfg.weapon; return (k && WEAPON_DEF[k] && WEAPON_DEF[k].aimMax) || AIM_MAX; }
+  function aimMaxOf(i) { var cfg = PF() && PF().slots[i]; return aimMaxFor(cfg); }
+  function aimStack(i) { var r = RT[i]; return r ? clamp(Math.round(r.aimStk || 0), 0, aimMaxOf(i)) : 0; }
+  /* 8th pass — DRUM MAG: 30 → 45 rounds, +0.6 KG */
+  function slotDrum(i) { var cfg = PF() && PF().slots[i]; return !!(cfg && cfg.drum); }
+  function magSize(i) { return slotDrum(i) ? MAG_DRUM : MAG_BASE; }
+  function magSizeFor(cfg) { return (cfg && cfg.drum) ? MAG_DRUM : MAG_BASE; }
   function insTierOf() { var pf = PF(); return (pf && INS_TIER_KEYS.indexOf(pf.insTier) >= 0) ? pf.insTier : 'STD'; }
   function insTierDef(t) { return (t && INS_TIERS[t]) || INS_TIERS.STD; }
   function duoFire(op) { var i = op ? slotOfOp(op.id) : -1; return fireMods(i); }
@@ -1148,7 +1190,7 @@
   function armorKg(arm) { var a = arm || defaultArm(); return armorPartKg('c', a.cl) + armorPartKg('h', a.hl); }
   function slotKg(i) {
     var pf = PF(), cfg = pf && pf.slots[i]; if (!cfg) return 0;
-    var kg = gearWeight(opDef(cfg.op)) + armorKg(cfg.arm) + slotOpt(i).kg + slotRig(i).kg + slotWeapon(i).kg + slotMuzzle(i).kg;
+    var kg = gearWeight(opDef(cfg.op)) + armorKg(cfg.arm) + slotOpt(i).kg + slotRig(i).kg + slotWeapon(i).kg + slotMuzzle(i).kg + (cfg.drum ? DRUM_KG : 0);
     if (RT[i] && RT[i].phase === 'RAID') kg += (RT[i].lootW || 0);
     return Math.max(0, Math.round(kg * 10) / 10);
   }
@@ -1229,7 +1271,7 @@
     /* fresh hostile wave = new region class; a plate stripped to 0 stays stripped */
     if (r.eCls !== reg.threat) { r.eCls = reg.threat; r.eArm = reg.threat * PLATE_U; }
     var plate = r.eArm, wp = slotWeapon(i), mz = slotMuzzle(i), fm = fireMods(i);
-    var aimS = fm.mode === 'SINGLE' ? clamp(r.aimStk || 0, 0, AIM_MAX) : 0;
+    var aimS = fm.mode === 'SINGLE' ? clamp(r.aimStk || 0, 0, aimMaxFor(cfg)) : 0;
     var pen = Math.max(1, (ARMOR_PEN_VAL[grade] || ARMOR_PEN_VAL.FMJ) + wp.pen + mz.pen + fm.pen + AIM_PEN * aimS);
     var res = pen >= plate ? 'PEN' : (pen * 1.6 >= plate ? 'PART' : 'BLUNT');
     var maxPlate = reg.threat * PLATE_U;
@@ -1267,20 +1309,20 @@
   /* ── 6th pass: INSURANCE RECOVERY — DOWN drops the kit into pf.insQueue ── */
   function kitSnapshot(cfg) {
     var arm = (cfg && cfg.arm) || defaultArm(), g = (cfg && cfg.gear) || defaultGear();
-    return { weapon: (cfg && cfg.weapon) || 'CARBINE', muzzle: (cfg && cfg.muzzle) || 'NONE', optics: g.optics || 'NONE', rig: g.rig || 'STANDARD', cl: arm.cl, hl: arm.hl, cd: Math.round(arm.cd), hd: Math.round(arm.hd) };
+    return { weapon: (cfg && cfg.weapon) || 'CARBINE', muzzle: (cfg && cfg.muzzle) || 'NONE', optics: g.optics || 'NONE', rig: g.rig || 'STANDARD', drum: !!(cfg && cfg.drum), cl: arm.cl, hl: arm.hl, cd: Math.round(arm.cd), hd: Math.round(arm.hd) };
   }
   function kitBase(k) {
-    return !!k && k.weapon === 'CARBINE' && k.muzzle === 'NONE' && k.optics === 'NONE' && k.rig === 'STANDARD' && k.cl === 3 && k.hl === 1;
+    return !!k && k.weapon === 'CARBINE' && k.muzzle === 'NONE' && k.optics === 'NONE' && k.rig === 'STANDARD' && !k.drum && k.cl === 3 && k.hl === 1;
   }
   function kitValue(k) {
     if (!k) return 0;
     var wp = WEAPON_DEF[k.weapon] || WEAPON_DEF.CARBINE, mz = MUZZLE_DEF[k.muzzle] || MUZZLE_DEF.NONE;
     var op = OPT_DEF[k.optics] || OPT_DEF.NONE, rg = RIG_DEF[k.rig] || RIG_DEF.STANDARD;
-    return (wp.cost || 0) + (mz.cost || 0) + (op.cost || 0) + (rg.cost || 0) + (CAR_COST[k.cl] || 0) + (HELM_COST[k.hl] || 0);
+    return (wp.cost || 0) + (mz.cost || 0) + (op.cost || 0) + (rg.cost || 0) + (k.drum ? DRUM_COST : 0) + (CAR_COST[k.cl] || 0) + (HELM_COST[k.hl] || 0);
   }
   function kitReset(cfg) {
     if (!cfg) return;
-    cfg.weapon = 'CARBINE'; cfg.muzzle = 'NONE';
+    cfg.weapon = 'CARBINE'; cfg.muzzle = 'NONE'; cfg.drum = false;
     if (!isObj(cfg.gear)) cfg.gear = defaultGear();
     cfg.gear.optics = 'NONE'; cfg.gear.rig = 'STANDARD';
     cfg.arm = defaultArm();
@@ -1292,6 +1334,7 @@
     if (k.muzzle === 'SUPP') out.push(L('MZ SUPP'));
     if (k.optics !== 'NONE') out.push(L('OPT ' + k.optics));
     if (k.rig !== 'STANDARD') out.push(L('GS ' + k.rig));
+    if (k.drum) out.push(L('DRUM MAG'));
     if (k.cl > 3) out.push(L('CARRIER') + ' Lv' + k.cl);
     if (k.hl > 1) out.push(L('HELMET') + ' Lv' + k.hl);
     return out.length ? out.join(' · ') : L('BASE KIT');
@@ -1376,7 +1419,8 @@
       cfg.muzzle = MUZZLE_DEF[kk.muzzle] ? kk.muzzle : 'NONE';
       cfg.gear = { optics: OPT_DEF[kk.optics] ? kk.optics : 'NONE', rig: RIG_DEF[kk.rig] ? kk.rig : 'STANDARD' };
       cfg.arm = { cl: CAR_LV.indexOf(kk.cl) >= 0 ? kk.cl : 3, cd: 100, hl: HELM_LV.indexOf(kk.hl) >= 0 ? kk.hl : 1, hd: 100 };
-      if (RT[i]) RT[i].armr = cfg.arm.cd;
+      cfg.drum = !!kk.drum;
+      if (RT[i]) { RT[i].armr = cfg.arm.cd; if (RT[i].rldT <= 0) RT[i].mag = magSize(i); }
       out.restored = true;
       pushLog(i, 'L INSCLAIM');
     } else {
@@ -1408,6 +1452,7 @@
     pushLog(i, 'L DOWN');
     if (carried) {
       kitReset(cfg);   /* the kit drops with the operative */
+      if (RT[i] && RT[i].mag > MAG_BASE) RT[i].mag = MAG_BASE;
       if (insured()) { insEnqueue(i, cfg, kit); pushLog(i, 'L INSQ'); }
       else { pf.stats.insLost = (pf.stats.insLost || 0) + 1; pushLog(i, 'L INSUNINS'); }
     }
@@ -1429,7 +1474,7 @@
     /* one round per combat contact; empty magazine → RELOAD cooldown; special grade dry → FMJ fallback */
     var pf = PF(), cfg = pf.slots[i], r = RT[i];
     if (!cfg) return 'FMJ';
-    if (typeof r.mag !== 'number' || !isFinite(r.mag)) r.mag = MAG_SIZE;
+    if (typeof r.mag !== 'number' || !isFinite(r.mag)) r.mag = magSize(i);
     if (cfg.ammo === 'FMJ') {
       r.mag -= 1;
       if (r.mag <= 0) { r.mag = 0; startReload(i); }
@@ -1450,7 +1495,8 @@
     var sa = slotAmmo(i);
     var tm = tagMods(op), od = slotOpt(i), wp = slotWeapon(i), mz = slotMuzzle(i), fm = fireMods(i);
     var dmgMul = (ai.target === 'NEAR' ? 0.85 : 1) * (ai.engage === 'CLEAR' ? 0.9 : 1) * (ai.engage === 'BOSS' ? 1.12 : 1);
-    var aimS = fm.auto ? 0 : clamp(r.aimStk || 0, 0, AIM_MAX);
+    var aMax = aimMaxFor(cfg);
+    var aimS = fm.auto ? 0 : clamp(r.aimStk || 0, 0, aMax);
     if (fm.auto && r.aimStk) r.aimStk = 0;   /* AUTO clears the aim streak */
     var pre = (tm.dmgTaken || 1) * od.taken * weightHit(i) * mz.taken * fm.taken * (1 - AIM_TAKEN * aimS);   /* BREACH plate · optics pre-empt · overload · suppressor · SINGLE aim */
     var nearMul = ai.target === 'NEAR' ? wp.near : 1;   /* SMG / SHOTGUN close-range edge */
@@ -1471,7 +1517,7 @@
         r.lootVal += bonus; r.lootW += rnd(0.8, 1.6);
         pushLog(i, pr.code, Math.round(r.hp), Math.round(r.armr));
         pushLog(i, 'L BOSSK', fmtC(bonus));
-        if (!fm.auto) r.aimStk = clamp(aimS + 1, 0, AIM_MAX);
+        if (!fm.auto) r.aimStk = clamp(aimS + 1, 0, aMax);
       } else {
         pushLog(i, 'L BOSSA');
       }
@@ -1487,7 +1533,7 @@
       hitSlot(i, dmg);
       if (r.hp <= 0) { downSlot(i); return; }
       pushLog(i, pr2.code, Math.round(r.hp), Math.round(r.armr));
-      if (!fm.auto) r.aimStk = clamp(aimS + 1, 0, AIM_MAX);
+      if (!fm.auto) r.aimStk = clamp(aimS + 1, 0, aMax);
       return;
     }
     if (roll < bossCh + ffW + 0.38) {
@@ -1582,7 +1628,7 @@
     if (r.rldT > 0) {
       /* RELOAD cooldown — fire held until the fresh magazine is seated */
       r.rldT = Math.max(0, r.rldT - dt);
-      if (r.rldT <= 0) { r.rldT = 0; r.mag = MAG_SIZE; pushLog(i, 'L RLDOK'); dirty = true; }
+      if (r.rldT <= 0) { r.rldT = 0; r.mag = magSize(i); pushLog(i, 'L RLDOK'); dirty = true; }
     } else {
       r.evT -= dt * sp * wp.rate * fireMods(i).rate;   /* cadence: weapon rate × fire mode (SINGLE −10%) */
       var guard = 0;
@@ -1771,7 +1817,7 @@
     var cs = (opDef(cfg.op) || {}).callsign || ('SLOT ' + (i + 1));
     try { BL().finLog('EXPENSE', 'AMMO', grade + ' ×' + AMMO_PACK + ' · ' + cs, cost); } catch (e) {}
     cfg.ammo = grade; cfg.rds = add;
-    if (!same && RT[i] && RT[i].rldT <= 0) RT[i].mag = Math.min(MAG_SIZE, add);
+    if (!same && RT[i] && RT[i].rldT <= 0) RT[i].mag = Math.min(magSize(i), add);
     dirty = true; pfFlush(); refreshApp(); renderAll(true);
     if (same) pToast(LF('AMMO RESUPPLY', grade, AMMO_PACK, fmtC(cost)));
     else pToast(LF('AMMO LOADED', grade, AMMO_PEN[grade], add, fmtC(cost)));
@@ -1784,7 +1830,7 @@
     if (cfg.ammo === grade) return false;
     if (grade === 'FMJ') {
       cfg.ammo = 'FMJ'; cfg.rds = 0;
-      if (RT[i] && RT[i].rldT <= 0) RT[i].mag = MAG_SIZE;
+      if (RT[i] && RT[i].rldT <= 0) RT[i].mag = magSize(i);
       dirty = true; pfFlush(); renderAll(true);
       pToast(LF('AMMO SWITCHED', 'FMJ', 0));
       return true;
@@ -1861,7 +1907,7 @@
     var el = byId('panoSupply'); if (!el || el.hidden) return;
     var pf = PF(), st = ST(); if (!pf) return;
     var sig = lang() + '|' + supTab + '|' + armSlot + '|' + Math.round(st.funds) + '|' + (st.parts || 0) + '|' + (pf.stats.crafted || 0) + '|' + MED_KEYS.map(function (k) { return pf.med[k] || 0; }).join(',') + '|' +
-      pf.slots.map(function (s) { var a = s.arm || defaultArm(), g = s.gear || defaultGear(); return s.op + s.ammo + s.rds + ':' + a.cl + ':' + Math.round(a.cd) + ':' + a.hl + ':' + Math.round(a.hd) + ':' + g.optics + ':' + g.rig + ':' + (s.weapon || 'CARBINE') + ':' + (s.muzzle || 'NONE') + ':' + (s.fireMode || 'AUTO') + ':' + (s.spare || 0); }).join(',');
+      pf.slots.map(function (s) { var a = s.arm || defaultArm(), g = s.gear || defaultGear(); return s.op + s.ammo + s.rds + ':' + a.cl + ':' + Math.round(a.cd) + ':' + a.hl + ':' + Math.round(a.hd) + ':' + g.optics + ':' + g.rig + ':' + (s.weapon || 'CARBINE') + ':' + (s.muzzle || 'NONE') + ':' + (s.fireMode || 'AUTO') + ':' + (s.spare || 0) + ':' + (s.drum ? 1 : 0); }).join(',');
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig;
     var tabs = '<div class="sup-tabs">' + ['SUPPLY', 'ARMOR', 'BENCH'].map(function (t) {
@@ -1916,12 +1962,18 @@
           '<div class="mod-row">' + btns + '</div>' +
           '<div class="mod-desc">' + L(descPfx + cur) + '</div></div>';
       };
+      /* 8th pass — DRUM MAG module purchase ($2,800 · MAG 30 → 45 · +0.6 KG) */
+      var drumOn = !!pf.slots[sl].drum, drumCan = !drumOn && st.funds >= DRUM_COST;
+      var drumBox = '<div class="wpn-box drum-box" data-drumbox="1">' +
+        '<div class="mod-head"><b class="mod-k">' + L('DRUM MAG') + '</b><span class="mod-cur mono">' + L(drumOn ? 'ON' : 'OFF') + '</span></div>' +
+        '<div class="mod-row"><button type="button" class="wpn-opt drum-buy' + (drumOn ? ' is-on' : '') + '" id="drumBuy" data-pano-drum="buy"' + (drumCan ? '' : ' disabled') + '><b>' + L(drumOn ? 'DRUM ON' : 'EQUIP') + '</b>' + (drumOn ? '' : ' $' + fmtC(DRUM_COST)) + '</button></div>' +
+        '<div class="mod-desc">' + L('DRUM DESC') + '</div></div>';
       var kgNow = slotKg(sl), kgOver = Math.max(0, kgNow - KG_SOFT);
       body = '<div class="sup-sec">' + L('ARMOR') + ' <span class="sup-cred">$' + fmtC(st.funds) + '</span></div>' +
         '<div class="arm-slots">' + slotBtns + '</div>' +
         piece('c', L('CARRIER'), sa.cl, sa.cd, CAR_LV, CAR_COST) +
         piece('h', L('HELMET'), sa.hl, sa.hd, HELM_LV, HELM_COST) +
-        '<div class="wpn-grid">' + wpnRow('weapon', L('WEAPON'), WEAPON_KEYS, WEAPON_DEF, wsel, 'W ', 'WDESC ') + wpnRow('muzzle', L('MUZZLE'), MUZZLE_KEYS, MUZZLE_DEF, msel, 'MZ ', 'MDESC ') + '</div>' +
+        '<div class="wpn-grid">' + wpnRow('weapon', L('WEAPON'), WEAPON_KEYS, WEAPON_DEF, wsel, 'W ', 'WDESC ') + wpnRow('muzzle', L('MUZZLE'), MUZZLE_KEYS, MUZZLE_DEF, msel, 'MZ ', 'MDESC ') + drumBox + '</div>' +
         '<div class="mod-grid">' + modRow('optics', L('OPTICS'), OPT_KEYS, OPT_DEF) + modRow('rig', L('RIG'), RIG_KEYS, RIG_DEF) + '</div>' +
         '<div class="mod-kg mono" id="modKgHint" data-over="' + (kgOver > 0 ? '1' : '0') + '">KG ' + kgNow.toFixed(1) + ' / ' + KG_SOFT + ' · ' + L(kgOver > 0 ? 'KG OVER' : 'KG READY') + '</div>' +
         '<div class="sup-hint">' + L('ARMOR HINT') + '</div>';
@@ -1938,6 +1990,7 @@
         if (rc.kind === 'ammo') { var c0 = pf.slots[sl2], sameG = c0.ammo === rc.grade; if (sameG && (c0.rds || 0) + rc.n > ammoCap(sl2)) cap = true; }
         else if (rc.kind === 'med') { if ((pf.med[rc.med] || 0) >= medCap()) cap = true; }
         else if (rc.kind === 'muzzle') { if ((pf.slots[sl2].muzzle || 'NONE') === rc.muzzle) owned = true; }
+        else if (rc.kind === 'drum') { if (!!pf.slots[sl2].drum) owned = true; }
         var dis = !can || cap || owned;
         var desc = rc.kind === 'ammo' ? L('BDESC ' + rc.grade) : L('BDESC ' + rc.k);
         return '<li class="bench-row' + (dis ? ' is-off' : '') + '" data-recipe="' + rc.k + '">' +
@@ -1950,10 +2003,20 @@
         '<div class="mod-head"><b class="mod-k">' + L('SPARE MAG') + '</b><span class="spare-n mono" id="spareN">' + LF('SPARE N', spNow, SPARE_MAX) + '</span></div>' +
         '<div class="spare-row"><em class="spare-d">' + L('SPARE DESC') + '</em>' +
         '<button type="button" class="spare-buy" id="spareBuy" data-pano-spare="buy"' + (spCan ? '' : ' disabled') + '>' + L('BUY') + ' $' + fmtC(SPARE_COST) + '</button></div></div>';
+      /* 8th pass — SALVAGE: strip an upgraded module back to base for parts */
+      var slv = salvageOpts(sl2);
+      var salvRows = slv.length ? slv.map(function (o) {
+        return '<li class="salv-row" data-salvage="' + o.kind + '">' +
+          '<span class="salv-k">' + o.title + '</span><em class="salv-d">' + LF('SALV TO', o.to) + '</em>' +
+          '<span class="salv-c mono">' + LF('SALV PARTS', o.parts) + '</span>' +
+          '<button type="button" class="salv-btn" data-pano-salvage="' + o.kind + '" data-slot="' + sl2 + '">' + L('SALVAGE') + '</button></li>';
+      }).join('') : '<li class="salv-empty">' + L('BASE KIT') + '</li>';
+      var salvBox = '<div class="salv-box" data-salvbox="1"><div class="mod-head"><b class="mod-k">' + L('SALVAGE') + '</b></div>' +
+        '<ul class="salv-list">' + salvRows + '</ul></div>';
       body = '<div class="sup-sec">' + L('WORKBENCH') + ' <span class="sup-cred">' + L('PARTS') + ' ' + fmtC(partsNow) + '</span></div>' +
         '<div class="arm-slots">' + slotBtns2 + '</div>' +
         '<ul class="bench-list">' + craftRows + '</ul>' +
-        spareBox +
+        spareBox + salvBox +
         '<div class="sup-hint">' + L('BENCH HINT') + '</div>';
     } else {
       var medRows = MED_KEYS.map(function (k) {
@@ -2023,13 +2086,17 @@
       var add = (sameG ? (cfg.rds || 0) : 0) + rc.n;
       if (add > ammoCap(i)) { pToast(L('CRAFT CAP')); return { ok: false, reason: 'cap' }; }
       cfg.ammo = rc.grade; cfg.rds = add;
-      if (!sameG && RT[i] && RT[i].rldT <= 0) RT[i].mag = Math.min(MAG_SIZE, add);
+      if (!sameG && RT[i] && RT[i].rldT <= 0) RT[i].mag = Math.min(magSize(i), add);
     } else if (rc.kind === 'med') {
       if ((pf.med[rc.med] || 0) >= medCap()) { pToast(L('CRAFT STOCK')); return { ok: false, reason: 'cap' }; }
       pf.med[rc.med] = (pf.med[rc.med] || 0) + rc.n;
     } else if (rc.kind === 'muzzle') {
       if ((cfg.muzzle || 'NONE') === rc.muzzle) { pToast(L('CRAFT OWNED')); return { ok: false, reason: 'owned' }; }
       cfg.muzzle = rc.muzzle;
+    } else if (rc.kind === 'drum') {
+      if (cfg.drum) { pToast(L('CRAFT OWNED')); return { ok: false, reason: 'owned' }; }
+      cfg.drum = true;
+      if (RT[i] && RT[i].rldT <= 0) RT[i].mag = magSize(i);
     }
     st.parts = have - rc.parts;
     pf.stats.crafted = (pf.stats.crafted || 0) + 1;
@@ -2062,6 +2129,85 @@
     dirty = true; pfFlush(); refreshApp(); renderAll(true);
     pToast(LF('SPARE BOUGHT', fmtC(SPARE_COST)));
     return { ok: true, spare: cfg.spare, cost: SPARE_COST, slot: i2 };
+  }
+
+  /* 8th pass — DRUM MAG: ARMOR credits purchase ($2,800) · BENCH 18P craft · 30 → 45 rds · +0.6 KG */
+  function buyDrum(i) {
+    attachPf();
+    var pf = PF(), st = ST(), i2 = clamp(typeof i === 'number' ? i : armSlot, 0, SLOT_N - 1), cfg = pf.slots[i2];
+    if (!cfg) return { ok: false, reason: 'slot' };
+    if (cfg.drum) { pToast(L('CRAFT OWNED')); return { ok: false, reason: 'owned' }; }
+    if ((st.funds || 0) < DRUM_COST) { pToast(L('LOW FUNDS')); return { ok: false, reason: 'funds' }; }
+    st.funds -= DRUM_COST;
+    cfg.drum = true;
+    if (RT[i2] && RT[i2].rldT <= 0) RT[i2].mag = magSize(i2);
+    pf.stats.gearSpent = (pf.stats.gearSpent || 0) + DRUM_COST;
+    var cs = (opDef(cfg.op) || {}).callsign || ('SLOT ' + (i2 + 1));
+    try { BL().finLog('EXPENSE', 'GEAR', 'DRUM MAG · ' + cs, DRUM_COST); } catch (e) {}
+    dirty = true; pfFlush(); refreshApp(); renderAll(true);
+    pToast(LF('GEAR EQUIPPED', L('DRUM MAG'), fmtC(DRUM_COST)));
+    return { ok: true, cost: DRUM_COST, slot: i2, drum: true };
+  }
+
+  /* 8th pass — SALVAGE: upgraded modules return to base for parts (refund < price / craft cost) */
+  function salvageOpts(i) {
+    var pf = PF(), cfg = pf && pf.slots[i]; if (!cfg) return [];
+    var arm = cfg.arm || defaultArm(), g = cfg.gear || defaultGear(), out = [];
+    if (cfg.weapon && cfg.weapon !== 'CARBINE' && SALVAGE_PARTS.weapon[cfg.weapon]) out.push({ kind: 'weapon', title: L('W ' + cfg.weapon), to: L('W CARBINE'), parts: SALVAGE_PARTS.weapon[cfg.weapon] });
+    if (cfg.muzzle === 'SUPP') out.push({ kind: 'muzzle', title: L('MZ SUPP'), to: L('MZ NONE'), parts: SALVAGE_PARTS.muzzle.SUPP });
+    if (g.optics && g.optics !== 'NONE' && SALVAGE_PARTS.optics[g.optics]) out.push({ kind: 'optics', title: L('OPT ' + g.optics), to: L('OPT NONE'), parts: SALVAGE_PARTS.optics[g.optics] });
+    if (g.rig && g.rig !== 'STANDARD' && SALVAGE_PARTS.rig[g.rig]) out.push({ kind: 'rig', title: L('RIG ' + g.rig), to: L('RIG STANDARD'), parts: SALVAGE_PARTS.rig[g.rig] });
+    if (cfg.drum) out.push({ kind: 'drum', title: L('DRUM MAG'), to: L('OFF'), parts: SALVAGE_PARTS.drum });
+    if (arm.cl > 3 && SALVAGE_PARTS.carrier[arm.cl]) out.push({ kind: 'carrier', title: L('CARRIER') + ' Lv' + arm.cl, to: L('LV') + '3', parts: SALVAGE_PARTS.carrier[arm.cl] });
+    if (arm.hl > 1 && SALVAGE_PARTS.helmet[arm.hl]) out.push({ kind: 'helmet', title: L('HELMET') + ' Lv' + arm.hl, to: L('LV') + '1', parts: SALVAGE_PARTS.helmet[arm.hl] });
+    return out;
+  }
+  function salvageItem(kind, i) {
+    attachPf();
+    var pf = PF(), st = ST(), i2 = clamp(typeof i === 'number' ? i : armSlot, 0, SLOT_N - 1), cfg = pf.slots[i2];
+    if (!cfg) return { ok: false, reason: 'slot' };
+    if (!isObj(cfg.arm)) cfg.arm = defaultArm();
+    if (!isObj(cfg.gear)) cfg.gear = defaultGear();
+    var arm = cfg.arm, g = cfg.gear, title = '', parts = 0;
+    if (kind === 'weapon') {
+      if (cfg.weapon === 'CARBINE' || !SALVAGE_PARTS.weapon[cfg.weapon]) return { ok: false, reason: 'base' };
+      parts = SALVAGE_PARTS.weapon[cfg.weapon]; title = L('W ' + cfg.weapon); cfg.weapon = 'CARBINE';
+      if (RT[i2]) RT[i2].aimStk = 0;
+    } else if (kind === 'muzzle') {
+      if (cfg.muzzle !== 'SUPP') return { ok: false, reason: 'base' };
+      parts = SALVAGE_PARTS.muzzle.SUPP; title = L('MZ SUPP'); cfg.muzzle = 'NONE';
+    } else if (kind === 'optics') {
+      if (g.optics === 'NONE' || !SALVAGE_PARTS.optics[g.optics]) return { ok: false, reason: 'base' };
+      parts = SALVAGE_PARTS.optics[g.optics]; title = L('OPT ' + g.optics); g.optics = 'NONE';
+    } else if (kind === 'rig') {
+      if (g.rig === 'STANDARD' || !SALVAGE_PARTS.rig[g.rig]) return { ok: false, reason: 'base' };
+      parts = SALVAGE_PARTS.rig[g.rig]; title = L('RIG ' + g.rig); g.rig = 'STANDARD';
+      var cap = ammoCap(i2); if (cfg.rds > cap) cfg.rds = cap;
+    } else if (kind === 'drum') {
+      if (!cfg.drum) return { ok: false, reason: 'base' };
+      parts = SALVAGE_PARTS.drum; title = L('DRUM MAG'); cfg.drum = false;
+      if (RT[i2] && RT[i2].mag > MAG_BASE) RT[i2].mag = MAG_BASE;
+    } else if (kind === 'carrier') {
+      if (!(arm.cl > 3) || !SALVAGE_PARTS.carrier[arm.cl]) return { ok: false, reason: 'base' };
+      parts = SALVAGE_PARTS.carrier[arm.cl]; title = L('CARRIER') + ' Lv' + arm.cl; arm.cl = 3;
+      if (RT[i2]) RT[i2].armr = Math.min(RT[i2].armr || 0, arm.cd);
+    } else if (kind === 'helmet') {
+      if (!(arm.hl > 1) || !SALVAGE_PARTS.helmet[arm.hl]) return { ok: false, reason: 'base' };
+      parts = SALVAGE_PARTS.helmet[arm.hl]; title = L('HELMET') + ' Lv' + arm.hl; arm.hl = 1;
+    } else return { ok: false, reason: 'kind' };
+    st.parts = (st.parts || 0) + parts;
+    pf.stats.salvaged = (pf.stats.salvaged || 0) + 1;
+    pf.stats.partsGained = (pf.stats.partsGained || 0) + parts;
+    var cs = (opDef(cfg.op) || {}).callsign || ('SLOT ' + (i2 + 1));
+    if (isObj(st.finance) && Array.isArray(st.finance.log)) {
+      st.finance.seq = (st.finance.seq || 0) + 1;
+      st.finance.log.unshift({ id: 'fin-' + st.finance.seq, day: 'DAY ' + st.day, t: '', kind: 'CRAFT', cat: 'SALVAGE', label: 'SALVAGE · ' + title + ' · ' + cs, amount: 0 });
+      if (st.finance.log.length > 40) st.finance.log.length = 40;
+    }
+    pushLog(i2, 'L SALVAGE', title, parts);
+    dirty = true; pfFlush(); refreshApp(); renderAll(true);
+    pToast(LF('SALVAGE TOAST', title, parts));
+    return { ok: true, kind: kind, parts: parts, slot: i2, title: title };
   }
 
   /* 6th pass — FIRE mode: AUTO (weapon cadence / SMG burst) ↔ SINGLE (pen +3 · aim taken ×0.92 · 1 rd · rate −10%) */
@@ -2473,7 +2619,8 @@
         '<button type="button" class="ins-tb" id="insTierPREM" data-pano-instier="PREM">PREM · 92% · $600</button>' +
         '<span class="ins-tier-d" id="insTierD"></span></div>' +
       '<ul class="ins-list" id="insList"></ul>' +
-      '<div class="ops-head"><b id="insHistT">HISTORY</b><span id="insHistSub"></span></div>' +
+      '<div class="ops-head"><b id="insHistT">HISTORY</b><span id="insHistSub"></span>' +
+        '<div class="ins-hf" id="insHistF">' + HF_KEYS.map(function (k) { return '<button type="button" class="hf-b" id="hf' + k + '" data-pano-hf="' + k + '">' + k + '</button>'; }).join('') + '</div></div>' +
       '<ul class="ins-hist" id="insHist"></ul>' +
       '<div class="ops-head"><b id="opsTitle">DEAD DROP</b><span id="opsSub">DAILY · TIMED</span></div>' +
       '<ul class="dd-list" id="ddList"></ul>' +
@@ -2484,7 +2631,12 @@
       '</div>' +
     '</div>';
   }
-  var opsDdSig = '', opsWkSig = '', opsInsSig = '';
+  var opsDdSig = '', opsWkSig = '', opsInsSig = '', insHistFilter = 'ALL';
+  function setInsHistFilter(f) {
+    if (HF_KEYS.indexOf(f) < 0) return false;
+    if (insHistFilter === f) return true;
+    insHistFilter = f; renderOps(); return true;
+  }
   function opsClock(sec) { sec = Math.max(0, Math.round(sec)); return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
   function renderOps() {
     if (mode !== 'ops' || ST().screen !== 'monitor') return;
@@ -2522,12 +2674,21 @@
         }).join('') : '<li class="ins-empty">' + L('INS NONE') + '</li>';
       }
       iq.forEach(function (e, idx) { if (e.state === 'PENDING') setText('insT' + idx, opsClock((e.due - now) / 1000)); });
-      /* 7th pass — recent recovery history (max 8, newest first) */
+      /* 7th pass — recent recovery history (max 8, newest first) · 8th pass tier filter ALL / STD / PREM */
       setText('insHistT', L('INS HIST'));
+      HF_KEYS.forEach(function (k) {
+        var hb = byId('hf' + k);
+        if (!hb) return;
+        setText('hf' + k, L('HF ' + k));
+        hb.classList.toggle('is-on', insHistFilter === k);
+        hb.setAttribute('aria-pressed', insHistFilter === k ? 'true' : 'false');
+        hb.dataset.on = insHistFilter === k ? '1' : '0';
+      });
       var histEl = byId('insHist');
       if (histEl) {
-        var hs = (pf.insHist || []).slice(-INS_HIST_CAP).sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
-        var hsig = lang() + '|' + hs.map(function (h) { return h.eid + ':' + h.state + ':' + h.tier + ':' + h.at + ':' + h.payout + ':' + h.parts + ':' + (h.restored ? 1 : 0) + ':' + h.cs; }).join(',');
+        var allH = (pf.insHist || []).slice(-INS_HIST_CAP).sort(function (x, y) { return (y.at || 0) - (x.at || 0); });
+        var hs = insHistFilter === 'ALL' ? allH : allH.filter(function (h) { return h.tier === insHistFilter; });
+        var hsig = lang() + '|' + insHistFilter + '|' + hs.map(function (h) { return h.eid + ':' + h.state + ':' + h.tier + ':' + h.at + ':' + h.payout + ':' + h.parts + ':' + (h.restored ? 1 : 0) + ':' + h.cs; }).join(',');
         if (histEl.dataset.sig !== hsig) {
           histEl.dataset.sig = hsig;
           histEl.innerHTML = hs.length ? hs.map(function (h) {
@@ -2746,6 +2907,12 @@
       if (fib) { cycleFire(+fib.dataset.slot); return; }
       var spb = t.closest('[data-pano-spare]');
       if (spb) { buySpare(armSlot); return; }
+      var drb = t.closest('[data-pano-drum]');
+      if (drb) { buyDrum(armSlot); return; }
+      var svb = t.closest('[data-pano-salvage]');
+      if (svb) { salvageItem(svb.dataset.panoSalvage, +svb.dataset.slot || armSlot); return; }
+      var hfb = t.closest('[data-pano-hf]');
+      if (hfb) { setInsHistFilter(hfb.dataset.panoHf); return; }
       var itb = t.closest('[data-pano-instier]');
       if (itb) { setInsTier(itb.dataset.panoInstier); return; }
       var inb = t.closest('[data-pano-ins]');
@@ -2929,6 +3096,7 @@
     if (code === 'L CACHE') return LF(code, a[0]);
     if (code === 'L DRY') return LF(code, a[0]);
     if (code === 'L RELOAD' || code === 'L MAGSWAP') return LF(code, a[0]);
+    if (code === 'L SALVAGE') return LF(code, a[0], a[1]);
     if (code === 'D KIT') return LF(code, a[0], L('W ' + a[1]), a[2], L('MZ ' + a[3]), L('FM ' + (a[4] || 'AUTO')));
     if (code === 'D DOWN' || code === 'D WIN') return LF(code, a[0]);
     return L(code);
@@ -3103,7 +3271,7 @@
     var acyc = byId('psAmmoCyc' + i);
     if (acyc) {
       var effPen = Math.max(1, (ARMOR_PEN_VAL[sa.g] || ARMOR_PEN_VAL.FMJ) + wp.pen + mz.pen);
-      acyc.title = L('AMMO') + ' · ' + sa.g + ' · ' + L('PEN') + ' ' + effPen + ' · ' + L('MAG') + ' ' + Math.max(0, Math.round(r.mag || 0)) + '/' + MAG_SIZE + (sa.g === 'HP' ? ' · ' + L('HPB') : '');
+      acyc.title = L('AMMO') + ' · ' + sa.g + ' · ' + L('PEN') + ' ' + effPen + ' · ' + L('MAG') + ' ' + Math.max(0, Math.round(r.mag || 0)) + '/' + magSize(i) + (sa.g === 'HP' ? ' · ' + L('HPB') : '');
     }
     /* weapon · muzzle · reload badges (5th pass) */
     setText('psWpnK' + i, L('WPN'));
@@ -3136,6 +3304,7 @@
       var kgT = L('CARRIER') + ' ' + armorPartKg('c', arm.cl).toFixed(1) + ' · ' + L('HELMET') + ' ' + armorPartKg('h', arm.hl).toFixed(1) +
         ' · ' + L('OPTICS') + ' ' + slotOpt(i).kg.toFixed(1) + ' · ' + L('RIG') + ' ' + slotRig(i).kg.toFixed(1) +
         ' · ' + L('WEAPON') + ' ' + wp.kg.toFixed(1) + ' · ' + L('MUZZLE') + ' ' + mz.kg.toFixed(1) +
+        ' · ' + L('DRUM MAG') + ' ' + (slotDrum(i) ? DRUM_KG.toFixed(1) : '0.0') +
         ' · ' + L('LOOT') + ' ' + (r.phase === 'RAID' ? (r.lootW || 0) : 0).toFixed(1);
       if (kgBox.title !== kgT) kgBox.title = kgT;
     }
@@ -3143,15 +3312,18 @@
     var fmKey = fireModeOf(i);
     setText('psFmK' + i, L('FIRE'));
     setText('psFm' + i, L('FM ' + fmKey));
-    /* 7th pass — aim streak readout: S×n (SINGLE only) · title AIM +pen · taken −n% */
+    /* 7th pass — aim streak readout: S×n (SINGLE only) · 8th pass weapon cap ×n/max · is-cap at the ceiling */
+    var aMax = aimMaxOf(i);
     var aimS = fmKey === 'SINGLE' ? aimStack(i) : 0;
     var aimTxt = 'S×' + aimS;
-    var aimTip = LF('AIM TIP', aimS, AIM_PEN * aimS, Math.round(AIM_TAKEN * aimS * 100));
+    var aimTip = LF('AIM TIP', aimS, AIM_PEN * aimS, Math.round(AIM_TAKEN * aimS * 100), aMax);
     var aimEl = byId('psAim' + i);
     if (aimEl) {
       aimEl.hidden = fmKey !== 'SINGLE';
       if (aimEl.textContent !== aimTxt) aimEl.textContent = aimTxt;
       aimEl.classList.toggle('is-hot', aimS > 0);
+      aimEl.classList.toggle('is-cap', aMax > 0 && aimS >= aMax);
+      aimEl.dataset.max = String(aMax);
       if (aimEl.title !== aimTip) aimEl.title = aimTip;
     }
     var fireBox = byId('psFireBox' + i);
@@ -3461,6 +3633,10 @@
     armorKg: armorKg, armorPartKg: armorPartKg, duoOpt: duoOpt, duoMods: duoMods, slotOfOp: slotOfOp,
     gearBuy: gearBuy, toggleRecruit: toggleRecruit, panoHire: panoHire, panoDismiss: panoDismiss, recruitAssign: recruitAssign, renderRecruit: renderRecruit,
     WEAPON_DEF: WEAPON_DEF, WEAPON_KEYS: WEAPON_KEYS, MUZZLE_DEF: MUZZLE_DEF, MUZZLE_KEYS: MUZZLE_KEYS, RELOAD_T: RELOAD_T, MAG_SIZE: MAG_SIZE, HP_BONUS: HP_BONUS,
+    MAG_BASE: MAG_BASE, MAG_DRUM: MAG_DRUM, DRUM_COST: DRUM_COST, DRUM_KG: DRUM_KG, slotDrum: slotDrum, magSize: magSize, buyDrum: buyDrum,
+    SALVAGE_PARTS: SALVAGE_PARTS, salvageOpts: salvageOpts, salvageItem: salvageItem,
+    HF_KEYS: HF_KEYS, setInsHistFilter: setInsHistFilter, insHistFilter: function () { return insHistFilter; },
+    aimMaxFor: aimMaxFor, aimMaxOf: aimMaxOf,
     CRAFT_RECIPES: CRAFT_RECIPES, slotWeapon: slotWeapon, slotMuzzle: slotMuzzle, craftItem: craftItem, spendRound: spendRound, startReload: startReload,
     INS_CHANCE: INS_CHANCE, INS_MIN_T: INS_MIN_T, INS_MAX_T: INS_MAX_T, INS_CAP: INS_CAP, INS_PAYOUT: INS_PAYOUT, INS_PARTS: INS_PARTS, INS_KEEP_MS: INS_KEEP_MS,
     INS_TIER_KEYS: INS_TIER_KEYS, INS_TIERS: INS_TIERS, INS_HIST_CAP: INS_HIST_CAP, insTierOf: insTierOf, insTierDef: insTierDef, setInsTier: setInsTier, insHistPush: insHistPush,

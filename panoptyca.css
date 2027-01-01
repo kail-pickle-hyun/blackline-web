@@ -1032,3 +1032,33 @@ body.pano-command-mode .pm-grades{display:flex}
   .bd-fire .bf-aim{font-size:10px}
   .duo-arm{font-size:10px}
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   8th pass — weapon aim caps · DRUM MAG · SALVAGE · insurance history filter
+   ═══════════════════════════════════════════════════════════════ */
+.bd-fire .bf-aim.is-cap{color:#ffe9c4;text-shadow:0 0 7px rgba(236,174,82,.95),0 0 2px rgba(255,225,173,.9)}
+.drum-box .mod-row{display:flex;gap:4px}
+.drum-buy{flex:1 1 auto}
+.drum-buy.is-on{border-color:var(--amber-b);color:#ffe1ad;background:rgba(58,43,17,.6)}
+.salv-box{display:flex;flex-direction:column;gap:3px;min-width:0;margin-top:2px;padding:4px 5px 5px;border:1px solid var(--line-soft);background:rgba(0,0,0,.22)}
+.salv-list{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
+.salv-row{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 5px;border:1px solid var(--line-soft);background:rgba(0,0,0,.18)}
+.salv-k{flex:none;min-width:46px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.07em;color:#e9ebdc;white-space:nowrap}
+.salv-d{flex:1 1 auto;min-width:0;font-style:normal;font-family:'Rajdhani',sans-serif;font-weight:500;font-size:10.5px;letter-spacing:.03em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.salv-c{flex:none;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--green);white-space:nowrap}
+.salv-btn{flex:none;height:22px;padding:0 8px;border:1px solid #b9d6a2;background:linear-gradient(180deg,#93b07a,#5c7c4a);color:#0d150a;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.06em;white-space:nowrap}
+.salv-empty{padding:3px 6px;border:1px solid var(--line-soft);background:rgba(0,0,0,.14);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:.05em;color:var(--dim);white-space:nowrap}
+.ins-hf{display:flex;align-items:center;gap:4px;margin-left:auto;flex:none}
+.hf-b{flex:none;height:20px;padding:0 7px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:#c4cfb4;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.hf-b:hover{border-color:var(--amber-b);color:#ffe1ad}
+.hf-b.is-on{border-color:var(--amber-b);background:linear-gradient(180deg,rgba(58,43,17,.75),rgba(24,19,10,.85));color:#ffe1ad}
+@media (max-width:1023.98px){
+  .salv-row{flex-wrap:wrap;row-gap:3px;padding:5px 6px}
+  .salv-k{font-size:12px;min-width:0}
+  .salv-d{flex:1 1 100%;order:4;font-size:11px;white-space:normal;overflow:visible}
+  .salv-c{font-size:11px;margin-left:auto}
+  .salv-btn{height:32px;font-size:11.5px;padding:0 10px}
+  .salv-empty{font-size:11px}
+  .hf-b{height:28px;font-size:10px;padding:0 9px}
+}
