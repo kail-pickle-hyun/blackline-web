@@ -923,3 +923,67 @@ body.pano-command-mode .pm-grades{display:flex}
   .wpn-box{padding:3px 5px 4px}
   .mod-grid{margin-top:0}
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   6th pass — insurance recovery · fire mode · spare magazine ·
+   DUO weapon/suppressor kit
+   ═══════════════════════════════════════════════════════════════ */
+/* ── fire mode badge (slot) ───────────────────────────────────── */
+.bd-fire{gap:2px;padding:0 4px}
+.bd-fire .bf-cyc{
+  height:15px;padding:0 4px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:#c4cfb4;
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;line-height:1;white-space:nowrap;
+}
+.bd-fire .bf-cyc:hover{border-color:var(--amber-b);color:#ffe1ad}
+.bd-fire.is-single{border-color:rgba(236,174,82,.6);background:rgba(58,43,17,.45)}
+.bd-fire.is-single .bf-cyc{border-color:var(--amber-b);color:#ffe1ad;background:rgba(64,46,16,.55)}
+
+/* ── OPS tab insurance count badge ─────────────────────────────── */
+.pano-mode.has-ins{position:relative}
+.pano-mode.has-ins::after{
+  content:attr(data-ins);display:inline-block;margin-left:4px;padding:0 4px;border-radius:2px;
+  background:rgba(207,74,59,.85);color:#fff;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;
+  vertical-align:1px;
+}
+
+/* ── OPS pane: INSURANCE RECOVERY ──────────────────────────────── */
+.ins-list{flex:none;display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.ins-row{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 6px;border:1px solid var(--line-soft);background:rgba(0,0,0,.22)}
+.ins-row.is-pending{border-color:rgba(236,174,82,.45)}
+.ins-row.is-recovered{border-color:rgba(134,168,114,.65);box-shadow:inset 2px 0 0 var(--green)}
+.ins-row.is-lost{opacity:.55;box-shadow:inset 2px 0 0 var(--red)}
+.ins-row.is-claimed{opacity:.45}
+.ins-cs{flex:none;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;letter-spacing:.07em;color:#eef0e2;white-space:nowrap}
+.ins-kit{flex:1 1 auto;min-width:0;font-style:normal;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:.04em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ins-tag{flex:none;font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:var(--amber-b);white-space:nowrap}
+.ins-tag.is-ok{color:var(--green)}
+.ins-tag.is-lost{color:#ff8f7d}
+.ins-t{flex:none;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber-b);white-space:nowrap;min-width:36px;text-align:right}
+.ins-btn{flex:none;height:24px;padding:0 9px;border:1px solid #b9d6a2;background:linear-gradient(180deg,#93b07a,#5c7c4a);color:#0d150a;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.08em;white-space:nowrap}
+.ins-empty{padding:4px 6px;border:1px solid var(--line-soft);background:rgba(0,0,0,.18);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10.5px;letter-spacing:.05em;color:var(--dim);white-space:nowrap}
+
+/* ── BENCH: SPARE MAG box ──────────────────────────────────────── */
+.spare-box{display:flex;flex-direction:column;gap:3px;min-width:0;margin-top:2px;padding:4px 5px 5px;border:1px solid var(--line-soft);background:rgba(0,0,0,.22)}
+.spare-n{margin-left:auto;flex:none;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--amber-b);white-space:nowrap}
+.spare-row{display:flex;align-items:center;gap:6px;min-width:0}
+.spare-d{flex:1 1 auto;min-width:0;font-style:normal;font-family:'Rajdhani',sans-serif;font-weight:500;font-size:10.5px;letter-spacing:.04em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spare-buy{flex:none;height:22px;padding:0 8px;border:1px solid var(--amber-b);background:linear-gradient(180deg,#ecae52,#c98c2c);color:#17130a;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;white-space:nowrap}
+.spare-buy:disabled{opacity:.35;background:rgba(0,0,0,.2);border-color:var(--line);color:var(--dim)}
+
+/* ── DUO MODS line now carries weapon/muzzle — wrap instead of clipping ── */
+.duo-mods{white-space:normal;line-height:1.35}
+
+@media (max-width:1023.98px){
+  .bd-fire .bf-cyc{height:20px;font-size:10px;padding:0 6px}
+  .ins-row{flex-wrap:wrap;row-gap:3px;padding:5px 6px}
+  .ins-kit{flex:1 1 60%;white-space:normal;overflow:visible;font-size:11px}
+  .ins-btn{height:32px;font-size:11.5px;padding:0 10px}
+  .ins-t{font-size:12px}
+  .ins-tag{font-size:10px}
+  .ins-empty{font-size:11px}
+  .spare-buy{height:32px;font-size:11.5px;padding:0 10px}
+  .spare-d{white-space:normal;overflow:visible;flex:1 1 100%;order:4;font-size:11px}
+  .spare-row{flex-wrap:wrap;row-gap:3px}
+  .spare-n{font-size:11px}
+}
