@@ -154,7 +154,7 @@
      STATE — persistent config + accumulators (state.panoptyca)
      ══════════════════════════════════════════════════════════ */
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-  function xpNeed(lv) { return 100 + (lv - 1) * 60; }
+  function xpNeed(lv) { return 120 + (lv - 1) * 80; }
   function defaultAI() { return { route: 'SHORT', engage: 'BOSS', target: 'RANK', retreat: 30, repeat: true }; }
   function defaultSlot(i, opId) {
     return { op: opId || null, reg: REGIONS[i % REGIONS.length].k, ai: defaultAI(), on: !!opId, rt: null };
@@ -392,7 +392,7 @@
     return w;
   }
   function insured() { var st = ST(); return !!(st && st.prep && st.prep.insurance); }
-  function condOf(rt) { if (rt.hp <= 15) return 'CRIT'; if (rt.bleed || rt.hp < 40) return 'BLEED'; return 'OK'; }
+  function condOf(rt) { if (rt.hp <= 15) return 'CRIT'; if (rt.bleed || rt.hp < 35) return 'BLEED'; return 'OK'; }
 
   /* ══════════════════════════════════════════════════════════
      SIMULATION
@@ -410,25 +410,25 @@
     if (!cfg || !cfg.op) return;
     r.phase = 'RAID'; r.t = 0; r.dur = raidDur(cfg); r.exfil = false;
     r.evT = rnd(2.4, 4.2); r.lootVal = 0; r.lootW = 0; r.boss = 0; r.raidNo = (r.raidNo || 0) + 1;
-    if (!keepQuiet) { r.hp = Math.min(100, r.hp + 12); r.armr = Math.min(100, r.armr + 18); r.bleed = r.hp < 40; pushLog(i, 'L DEPLOY', regionOf(cfg.reg).name); }
+    if (!keepQuiet) { r.hp = Math.min(100, r.hp + (r.hp < 55 ? 24 + (55 - r.hp) * 0.7 : 16)); r.armr = Math.min(100, r.armr + 24); r.bleed = r.hp < 35; pushLog(i, 'L DEPLOY', regionOf(cfg.reg).name); }
     dirty = true;
   }
   function hitSlot(i, dmg) {
     var r = RT[i];
     if (r.armr > 0) {
       var abs = Math.min(r.armr, dmg * 0.6);
-      r.armr = Math.max(0, r.armr - abs * 1.35);
+      r.armr = Math.max(0, r.armr - abs * 1.3);
       r.hp = Math.max(0, r.hp - (dmg - abs));
       if (r.armr <= 0) pushLog(i, 'L ARMORBRK');
     } else {
       r.hp = Math.max(0, r.hp - dmg);
     }
-    if (r.hp < 40 && r.hp > 0) r.bleed = true;
+    if (r.hp < 35 && r.hp > 0) r.bleed = true;
   }
   function downSlot(i) {
     var pf = PF(), r = RT[i];
     r.phase = 'DOWN'; r.hp = 0; r.bleed = false; r.exfil = false;
-    r.downT = insured() ? 14 : 28; r.lootVal = 0; r.lootW = 0;
+    r.downT = insured() ? 15 : 30; r.lootVal = 0; r.lootW = 0;
     pf.stats.downs = (pf.stats.downs || 0) + 1;
     pushLog(i, 'L DOWN'); dirty = true;
     renderAll(true);
@@ -439,13 +439,13 @@
     var ammo = ammoGrade(op); var aMul = AMMO_MUL[ammoIdx(ammo)];
     var dmgMul = (ai.target === 'NEAR' ? 0.85 : 1) * (ai.engage === 'CLEAR' ? 0.9 : 1) * (ai.engage === 'BOSS' ? 1.12 : 1);
     var roll = Math.random();
-    var bossCh = 0.07 + (ai.engage === 'BOSS' ? 0.10 : 0) + (orders.SEARCH ? 0.05 : 0) + (ai.route === 'SWEEP' ? 0.03 : 0);
+    var bossCh = 0.05 + (ai.engage === 'BOSS' ? 0.05 : 0) + (orders.SEARCH ? 0.03 : 0) + (ai.route === 'SWEEP' ? 0.02 : 0);
     var lootMul = reg.loot * (ai.route === 'SWEEP' ? 1.25 : 1) * (orders.SUPPLY ? 1.25 : 1) * (orders.PLUNDER ? 1.1 : 1) * (ai.target === 'RANK' ? 1.08 : 1);
 
     if (roll < bossCh) {
       /* boss contact */
       if (ai.engage === 'BOSS' || Math.random() < 0.35 + (ai.target === 'RANK' ? 0.15 : 0)) {
-        var bd = (5.2 + reg.threat * 2.1) * rnd(0.75, 1.25) * aMul * dmgMul;
+        var bd = (4.8 + reg.threat * 1.75) * rnd(0.75, 1.25) * aMul * dmgMul;
         hitSlot(i, bd);
         if (r.hp <= 0) { downSlot(i); return; }
         r.boss = (r.boss || 0) + 1;
@@ -497,7 +497,7 @@
   function completeRaid(i, ctx) {
     var pf = PF(), cfg = pf.slots[i], r = RT[i], reg = regionOf(cfg.reg), orders = pf.orders;
     var full = pf.boxes.length >= BOX_CAP;
-    var xp = Math.round((10 + reg.threat * 4) * (orders.DRILL ? 1.3 : 1) * (cfg.ai.route === 'SWEEP' ? 1.15 : 1));
+    var xp = Math.round((8 + reg.threat * 3) * (orders.DRILL ? 1.3 : 1) * (cfg.ai.route === 'SWEEP' ? 1.15 : 1));
     if (!full) {
       var credits = Math.round((r.lootVal + 220 + reg.threat * 160) * (1 + (pf.lv - 1) * 0.02));
       var parts = Math.round(2 + reg.threat * 1.5 + Math.random() * 3) + (orders.SEARCH ? 5 : 0) + (r.boss || 0) * 3;
@@ -514,7 +514,7 @@
     bountyProgress('RAIDS', 1);
     if (r.boss) bountyProgress('BOSS', r.boss);
     bountyProgress('EXFIL', 1);
-    addXp(Math.round(4 + reg.threat * 2));
+    addXp(Math.round(3 + reg.threat));
     dirty = true;
     if (!persist) attachPf();
     if (cfg.ai.repeat) startRaid(i, false);
@@ -529,7 +529,7 @@
     if (r.phase === 'DOWN') {
       r.downT -= dt;
       if (r.downT <= 0) {
-        r.hp = 40; r.armr = 100; r.bleed = false;
+        r.hp = 65; r.armr = 100; r.bleed = false;
         if (cfg.on && cfg.ai.repeat) { startRaid(i, true); pushLog(i, 'L RECOVER'); }
         else { r.phase = 'IDLE'; cfg.on = false; pushLog(i, 'L RECOVER'); }
         dirty = true;
