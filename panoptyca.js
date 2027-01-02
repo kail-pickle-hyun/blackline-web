@@ -43,6 +43,9 @@
      DUO STRIKE set wiring (duoSets() reads both party slots → RECON boss dmg +4% · JUGG taken −4% · GHOST boss atk interval +4% · BREACHER boss plate wear +8% per member · #duoSets chips) · text compression
    · 16th pass: KIT SET BONUS 5th set DEADEYE (DMR + NVG/THERMAL optics · pen +2 · boss dmg ×1.08 · SINGLE aim +1 PEN per stack · derived, no save fields) ·
      DUO STRIKE DEADEYE wiring (duoSets() → boss dmg ×1.05 per member · #duoSets chip) · DUO PHASE 2 REGEN rebalance (BOSS_REGEN_PCT 0.04 → 0.03 · WARDEN +13 · COLOSSUS +14) · text compression
+   · 17th pass: KIT SET BONUS 6th set SKIRMISHER (SMG + LIGHT rig · move ×1.05 · combat cadence ×1.06 · derived, no save fields) ·
+     DUO SKIRMISHER wiring (duoSets() → boss dmg ×1.03 per member · #duoSets chip) · DUO PHASE 2 REGEN per zone (zone.regenPct · WARDEN 0.03 · COLOSSUS 0.035) ·
+     DUO INC ×2 burn synergy (DUO_INC2_BURN 0.13 → burnMul 1.23) · text compression
    storage: blackline.web.pano.v1 (deep-merged on boot)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -201,10 +204,11 @@
 
   /* DUO STRIKE — 2-operative night boss raid */
   var DUO_ZONES = [
-    { k: 'bsn', name: 'BLACK SITE NIGHT', threat: 5, risk: 'SEVERE', dur: 46, boss: 'WARDEN', arm: 4, bossHp: 420, dmg: 18, atk: 1.6, credits: 5200, xp: 70, parts: 14, epic: 0.22, plate: 120, brkParts: 4 },
-    { k: 'rbn', name: 'RED BASIN NIGHT', threat: 5, risk: 'EXTREME', dur: 58, boss: 'COLOSSUS', arm: 5, bossHp: 470, dmg: 20, atk: 1.7, credits: 8800, xp: 110, parts: 22, epic: 0.38, plate: 180, brkParts: 6 }
+    { k: 'bsn', name: 'BLACK SITE NIGHT', threat: 5, risk: 'SEVERE', dur: 46, boss: 'WARDEN', arm: 4, bossHp: 420, dmg: 18, atk: 1.6, credits: 5200, xp: 70, parts: 14, epic: 0.22, plate: 120, brkParts: 4, regenPct: 0.03 },   /* 17th pass — per-zone REGEN: WARDEN 3% */
+    { k: 'rbn', name: 'RED BASIN NIGHT', threat: 5, risk: 'EXTREME', dur: 58, boss: 'COLOSSUS', arm: 5, bossHp: 470, dmg: 20, atk: 1.7, credits: 8800, xp: 110, parts: 22, epic: 0.38, plate: 180, brkParts: 6, regenPct: 0.035 }   /* 17th pass — per-zone REGEN: COLOSSUS 3.5% (+16 · half +8) */
   ];
   function duoZone(k) { for (var i = 0; i < DUO_ZONES.length; i++) if (DUO_ZONES[i].k === k) return DUO_ZONES[i]; return DUO_ZONES[0]; }
+  function duoRegenPct(zone) { return (zone && typeof zone.regenPct === 'number') ? zone.regenPct : BOSS_REGEN_PCT; }   /* 17th pass — per-zone PHASE 2 REGEN ratio */
   /* 11th pass — DUO STRIKE boss plate break gauge: 0 → BROKEN · boss dmg ×1.18 · clear bonus parts */
   var PLATE_BREAK_MUL = 1.18, PLATE_WEAR_K = 1.0;
   /* 12th pass — DUO STRIKE boss PHASE 2 (broken plate: attack cadence ×1.12) · DUO STIM tactical dose (12s · party dmg ×1.18 · taken ×1.08) */
@@ -225,6 +229,10 @@
   /* 16th pass — 5th set DEADEYE (DMR + NVG/THERMAL · PEN +2 · boss dmg ×1.08 · SINGLE aim +1 PEN/stack) · DUO DEADEYE boss dmg +5%/member */
   var SET_DEADEYE_PEN = 2, SET_DEADEYE_BOSS = 1.08, SET_DEADEYE_AIM = 1;
   var DUO_SET_DEADEYE_DMG = 0.05;
+  /* 17th pass — 6th set SKIRMISHER (SMG + LIGHT rig · move ×1.05 · combat cadence ×1.06) · DUO SKIRMISHER boss dmg +3%/member · DUO INC ×2 burn synergy +0.13 */
+  var SET_SKIRMISHER_MOVE = 1.05, SET_SKIRMISHER_RATE = 1.06;
+  var DUO_SET_SKIRMISHER_DMG = 0.03;
+  var DUO_INC2_BURN = 0.13;
   /* role-pair combo bonus: dmg (boss damage), def (damage taken), rew (reward) */
   var DUO_COMBOS = {
     'assault+recon': { k: 'OVERWATCH', dmg: 1.25, def: 1.00, rew: 1.10 },
@@ -295,7 +303,7 @@
     'RED BASIN': ['RED BASIN', '레드 베이신', 'レッド・ベイスン'],
     /* toasts */
     'NO BOXES': ['NO BOXES', '상자 없음', '箱なし'],
-    'CLAIMED!': ['CLAIMED {0} BOXES · +${1} · +{2} XP · +{3} PARTS', '상자 {0}개 수령 · +${1} · +{2} XP · +{3} 부품', '箱{0}個受取 · +${1} · +{2} XP · +{3} 部品'],
+    'CLAIMED!': ['CLAIMED ×{0} · +${1} · +{2}XP · +{3}P', '수령 ×{0} · +${1} · +{2}XP · +{3}P', '受取 ×{0} · +${1} · +{2}XP · +{3}P'],
     'ADJT DONE': ['ADJT · {0} RAIDS · +{1} BOXES · +{2} XP', '부관 · 레이드 {0}회 · 상자 +{1} · +{2} XP', '副官 · レイド{0}回 · 箱+{1} · +{2} XP'],
     'NOT ENOUGH CR': ['NO CR', 'CR 부족', 'CR不足'],
     'NO ACTIVE RAID': ['NO ACTIVE RAID', '활성 레이드 없음', '稼働中レイドなし'],
@@ -310,7 +318,7 @@
     'RECALLED': ['{0} RECALLED', '{0} 복귀', '{0} 帰還'],
     'NEED OPERATIVE': ['NO OPERATIVE', '요원 없음', '隊員なし'],
     'BOUNTY ACCEPTED': ['BOUNTY · ACCEPT', '현상금 수락', '懸賞受注'],
-    'BOUNTY CLAIMED': ['BOUNTY · +{0} CR · +${1} · +{2} XP', '현상금 · +{0} CR · +${1} · +{2} XP', '懸賞 · +{0} CR · +${1} · +{2} XP'],
+    'BOUNTY CLAIMED': ['BOUNTY +{0} CR · +${1} · +{2}XP', '현상금 +{0} CR · +${1} · +{2}XP', '懸賞 +{0} CR · +${1} · +{2}XP'],
     'BOUNTY REROLLED': ['BOUNTY REROLLED', '현상금 새로고침', '懸賞再抽選'],
     'LV UP': ['CMD LV {0}', '지휘관 Lv {0}', '指揮官Lv {0}'],
     /* bounty names */
@@ -658,33 +666,33 @@
     /* ── 11th pass: STIM combat stimulant · DUO boss plate break gauge ── */
     'STIM': ['STIM', '각성제', '興奮剤'],
     'MED STIM': ['STIM', '각성제', '興奮剤'],
-    'STIM DESC': ['25s · RATE ×1.18 · MOVE ×1.12 · HIT ×1.08', '25초 · 연사 ×1.18 · 이동 ×1.12 · 피격 ×1.08', '25秒 · 連射 ×1.18 · 移動 ×1.12 · 被弾 ×1.08'],
-    'BDESC STIM': ['25s · RATE ×1.18 · MOVE ×1.12 · HIT ×1.08', '25초 · 연사 ×1.18 · 이동 ×1.12 · 피격 ×1.08', '25秒 · 連射 ×1.18 · 移動 ×1.12 · 被弾 ×1.08'],
+    'STIM DESC': ['25s · RATE+18% · MOVE+12% · TKN+8%', '25초 · 연사+18% · 이동+12% · 피격+8%', '25秒 · 連射+18% · 移動+12% · 被弾+8%'],
+    'BDESC STIM': ['25s · RATE+18% · MOVE+12% · TKN+8%', '25초 · 연사+18% · 이동+12% · 피격+8%', '25秒 · 連射+18% · 移動+12% · 被弾+8%'],
     'R STIM': ['STIM ×1', '각성제 ×1', '興奮剤 ×1'],
     'L STIM': ['STIM · 25s', '각성제 · 25초', '興奮剤 · 25秒'],
     'STIM USED': ['STIM · 25s', '각성제 · 25초', '興奮剤 · 25秒'],
     'STIM ON': ['STIM ACTIVE', '각성제 활성 중', '興奮剤 有効中'],
-    'STIM TIP': ['STIM {0}s · RATE ×1.18 · MOVE ×1.12 · TKN ×1.08', '각성제 {0}초 · 연사 ×1.18 · 이동 ×1.12 · 피격 ×1.08', '興奮剤 {0}秒 · 連射 ×1.18 · 移動 ×1.12 · 被弾 ×1.08'],
+    'STIM TIP': ['STIM {0}s · RATE+18% · MOVE+12% · TKN+8%', '각성제 {0}초 · 연사+18% · 이동+12% · 피격+8%', '興奮剤 {0}秒 · 連射+18% · 移動+12% · 被弾+8%'],
     'STIM SALE': ['MKT −15%', '시세 −15%', '相場 −15%'],
     'STIM SURGE': ['MKT +15%', '시세 +15%', '相場 +15%'],
     'PLATE FMT': ['PLATE {0}/{1}', '방판 {0}/{1}', '装甲板 {0}/{1}'],
     'PLATE BROKEN': ['PLATE BROKEN', '방판 파괴', '装甲板破壊'],
-    'PLATE TIP': ['PLATE {0}/{1} · BREAK → DMG ×1.18 · +{2}P', '방판 {0}/{1} · 파괴 시 피해 ×1.18 · +{2}P', '装甲板 {0}/{1} · 破壊で与ダメ ×1.18 · +{2}P'],
+    'PLATE TIP': ['PLATE {0}/{1} · BRK → ×1.18 · +{2}P', '방판 {0}/{1} · 파괴 → ×1.18 · +{2}P', '装甲板 {0}/{1} · 破壊 → ×1.18 · +{2}P'],
     'PLATE BRK TIP': ['PLATE BROKEN · DMG ×1.18 · +{0}P', '방판 파괴 · 피해 ×1.18 · +{0}P', '装甲板破壊 · 与ダメ ×1.18 · +{0}P'],
     'D PLATE': ['PLATE BROKEN · DMG ×1.18', '방판 파괴 · 피해 ×1.18', '装甲板破壊 · 与ダメ ×1.18'],
     /* ── 12th pass: DUO boss PHASE 2 · DUO STIM administration ── */
     'D P2': ['PHASE 2 · ATK ×1.12', '2페이즈 · 공격 ×1.12', 'フェーズ2 · 攻撃 ×1.12'],
-    'P2 TIP': ['PHASE 2 · BOSS CADENCE ×1.12', '2페이즈 · 보스 공격 속도 ×1.12', 'フェーズ2 · ボス攻撃速度 ×1.12'],
+    'P2 TIP': ['PHASE 2 · CADENCE ×1.12', '2페이즈 · 공격 속도 ×1.12', 'フェーズ2 · 攻撃速度 ×1.12'],
     'D STIM': ['STIM · 12s', '각성제 · 12초', '興奮剤 · 12秒'],
     'DUO STIM TIP': ['STIM {0}s · DMG ×1.18 · TKN ×1.08', '각성제 {0}초 · 화력 ×1.18 · 피격 ×1.08', '興奮剤 {0}秒 · 火力 ×1.18 · 被弾 ×1.08'],
-    'DUO STIM USED': ['STIM · 12s · DMG ×1.18 · TKN ×1.08', '각성제 · 12초 · 화력 ×1.18 · 피격 ×1.08', '興奮剤 · 12秒 · 火力 ×1.18 · 被弾 ×1.08'],
+    'DUO STIM USED': ['STIM 12s · DMG+18% · TKN+8%', '각성제 12초 · 화력+18% · 피격+8%', '興奮剤 12秒 · 火力+18% · 被弾+8%'],
     /* ── 13th pass: DUO PHASE 2 SURGE PULSE · RECRUIT CMD LV hire discount ── */
     'D SURGE': ['SURGE PULSE · DMG ×1.35', '서지 펄스 · 피해 ×1.35', 'サージパルス · 与ダメ ×1.35'],
     'SURGE TAG': ['SURGE', '서지', 'サージ'],
     'SURGE CNT': ['P2 · {0}/{1}', 'P2 · {0}/{1}', 'P2 · {0}/{1}'],
-    'SURGE TIP': ['SURGE PULSE · EVERY 3RD ATK · DMG ×1.35', '서지 펄스 · 3번째 공격마다 · 피해 ×1.35', 'サージパルス · 3回目の攻撃ごと · 与ダメ ×1.35'],
+    'SURGE TIP': ['SURGE · 3RD ATK ×1.35', '서지 · 3타마다 ×1.35', 'サージ · 3回目 ×1.35'],
     'CMD DISC': ['CMD −{0}%', '지휘 −{0}%', '指揮 −{0}%'],
-    'CMD DISC TIP': ['CMD LV {0} · HIRE −{1}% · BASE ${2}', '지휘관 Lv {0} · 고용 −{1}% · 원가 ${2}', '指揮官Lv {0} · 雇用 −{1}% · 定価 ${2}'],
+    'CMD DISC TIP': ['LV {0} · HIRE −{1}% · BASE ${2}', 'Lv {0} · 고용 −{1}% · 원가 ${2}', 'Lv {0} · 雇用 −{1}% · 定価 ${2}'],
     /* ── 14th pass: DUO PHASE 2 boss REGEN + INC anti-regen · KIT SET BONUS ── */
     'D REGEN': ['REGEN +{0}', '재생 +{0}', '再生 +{0}'],
     'D REGEN HALF': ['REGEN +{0} · HALF', '재생 +{0} · 절반', '再生 +{0} · 半減'],
@@ -694,7 +702,7 @@
     'REGEN BLOCK TAG': ['ANTI-REG', '재생 차단', '再生阻止'],
     'REGEN TIP': ['REGEN +{0} / {1}s', '재생 +{0} / {1}초', '再生 +{0} / {1}秒'],
     'REGEN HALF TIP': ['REGEN +{0} / {1}s · INC −50%', '재생 +{0} / {1}초 · 소이 −50%', '再生 +{0} / {1}秒 · 焼夷 −50%'],
-    'REGEN BLOCK TIP': ['ANTI-REGEN · INC BLOCKS HEAL', '재생 차단 · 소이 회복 봉쇄', '再生阻止 · 焼夷で回復不能'],
+    'REGEN BLOCK TIP': ['ANTI-REGEN · HEAL BLOCKED', '재생 차단 · 회복 봉쇄', '再生阻止 · 回復不能'],
     'SET': ['SET', '세트', 'セット'],
     'SET RECON EFF': ['MOVE ×1.06 · BOSS +2%', '이동 ×1.06 · 보스 +2%', '移動 ×1.06 · ボス +2%'],
     'SET JUGG EFF': ['TAKEN ×0.94 · OW −25%', '피격 ×0.94 · 과중량 −25%', '被弾 ×0.94 · 過積載 −25%'],
@@ -717,11 +725,15 @@
     'DUO SET JUGG': ['JUGG ×{0} · TKN ×{1}', 'JUGG ×{0} · 피격 ×{1}', 'JUGG ×{0} · 被弾 ×{1}'],
     'DUO SET GHOST': ['GHOST ×{0} · BOSS ATK +{1}%', 'GHOST ×{0} · 보스 공격 +{1}%', 'GHOST ×{0} · ボス攻撃 +{1}%'],
     'DUO SET BREACHER': ['BREACHER ×{0} · PLATE +{1}%', 'BREACHER ×{0} · 방판 마모 +{1}%', 'BREACHER ×{0} · 装甲摩耗 +{1}%'],
-    'DUO SETS TIP': ['KIT SET BONUS · DUO EFFECTS', '키트 세트 보너스 · 듀오 효과', 'キットセットボーナス · デュオ効果'],
+    'DUO SETS TIP': ['DUO KIT SETS', '듀오 세트 효과', 'デュオセット効果'],
     /* ── 16th pass: 5th set DEADEYE (DMR + optics) · DUO DEADEYE chip ── */
     'SET DEADEYE EFF': ['PEN +2 · BOSS ×1.08', '관통 +2 · 보스 ×1.08', '貫通 +2 · ボス ×1.08'],
     'SET DEADEYE COND': ['DMR + NVG/THM', 'DMR + NVG/THM', 'DMR + NVG/THM'],
-    'DUO SET DEADEYE': ['DEADEYE ×{0} · DMG ×{1}', 'DEADEYE ×{0} · 화력 ×{1}', 'DEADEYE ×{0} · 火力 ×{1}']
+    'DUO SET DEADEYE': ['DEADEYE ×{0} · DMG ×{1}', 'DEADEYE ×{0} · 화력 ×{1}', 'DEADEYE ×{0} · 火力 ×{1}'],
+    /* ── 17th pass: 6th set SKIRMISHER (SMG + LIGHT rig) · DUO SKIRMISHER chip ── */
+    'SET SKIRMISHER EFF': ['MOVE ×1.05 · RATE ×1.06', '이동 ×1.05 · 연사 ×1.06', '移動 ×1.05 · 連射 ×1.06'],
+    'SET SKIRMISHER COND': ['SMG + LIGHT', 'SMG + 경량 리그', 'SMG + 軽量リグ'],
+    'DUO SET SKIRMISHER': ['SKIRMISHER ×{0} · DMG ×{1}', 'SKIRMISHER ×{0} · 화력 ×{1}', 'SKIRMISHER ×{0} · 火力 ×{1}']
   };
   function lang() { var i = I18N(); return (i && i.lang) || 'en'; }
   function L(k) { var e = TXT[k]; if (!e) return k; var l = lang(); return l === 'ko' ? e[1] : l === 'ja' ? e[2] : e[0]; }
@@ -1353,25 +1365,28 @@
      RECON = NVG/THERMAL optics + LIGHT rig · JUGG = carrier CL.5+ + HEAVY rig · GHOST = SUPP muzzle + NVG/THERMAL optics */
   function slotSets(i) {
     var pf = PF(), cfg = pf && pf.slots[i];
-    if (!cfg) return { recon: false, jugg: false, ghost: false, breacher: false, deadeye: false, n: 0, keys: [], move: 1, bossCh: 0, taken: 1, ow: 1, contact: 1, bossTaken: 1, wear: 1, near: 1, pen: 0, bossDmg: 1, aim: 0 };
+    if (!cfg) return { recon: false, jugg: false, ghost: false, breacher: false, deadeye: false, skirmisher: false, n: 0, keys: [], move: 1, bossCh: 0, taken: 1, ow: 1, contact: 1, bossTaken: 1, wear: 1, near: 1, pen: 0, bossDmg: 1, aim: 0, rate: 1 };
     var opt = (cfg.gear && cfg.gear.optics) || 'NONE', rig = (cfg.gear && cfg.gear.rig) || 'STANDARD';
     var cl = (cfg.arm && cfg.arm.cl) || 3, mz = cfg.muzzle || 'NONE', wpn = cfg.weapon || 'CARBINE';
     var opticsOn = (opt === 'NVG' || opt === 'THERMAL');
     var recon = opticsOn && rig === 'LIGHT', jugg = cl >= 5 && rig === 'HEAVY', ghost = mz === 'SUPP' && opticsOn;
     var breacher = wpn === 'SHOTGUN' && cl >= 4;   /* 15th pass — BREACHER: shotgun + carrier CL.4+ (independent of the optics/rig sets) */
     var deadeye = wpn === 'DMR' && opticsOn;   /* 16th pass — DEADEYE: DMR + NVG/THERMAL optics (independent weapon+optics set) */
+    var skirmisher = wpn === 'SMG' && rig === 'LIGHT';   /* 17th pass — SKIRMISHER: SMG + LIGHT rig (independent weapon+rig set) */
     var keys = [];
     if (recon) keys.push('RECON');
     if (jugg) keys.push('JUGG');
     if (ghost) keys.push('GHOST');
     if (breacher) keys.push('BREACHER');
     if (deadeye) keys.push('DEADEYE');
-    return { recon: recon, jugg: jugg, ghost: ghost, breacher: breacher, deadeye: deadeye, n: keys.length, keys: keys,
-      move: recon ? SET_RECON_MOVE : 1, bossCh: recon ? SET_RECON_BOSS : 0,
+    if (skirmisher) keys.push('SKIRMISHER');
+    var setMove = Math.round((recon ? SET_RECON_MOVE : 1) * (skirmisher ? SET_SKIRMISHER_MOVE : 1) * 1000) / 1000;   /* 17th pass — RECON × SKIRMISHER multiply (both need LIGHT rig) */
+    return { recon: recon, jugg: jugg, ghost: ghost, breacher: breacher, deadeye: deadeye, skirmisher: skirmisher, n: keys.length, keys: keys,
+      move: setMove, bossCh: recon ? SET_RECON_BOSS : 0,
       taken: jugg ? SET_JUGG_TAKEN : 1, ow: jugg ? SET_JUGG_OW : 1,
       contact: ghost ? SET_GHOST_CONTACT : 1, bossTaken: ghost ? SET_GHOST_BOSS_TAKEN : 1,
       wear: breacher ? SET_BREACHER_WEAR : 1, near: breacher ? SET_BREACHER_NEAR : 1,
-      pen: deadeye ? SET_DEADEYE_PEN : 0, bossDmg: deadeye ? SET_DEADEYE_BOSS : 1, aim: deadeye ? SET_DEADEYE_AIM : 0 };
+      pen: deadeye ? SET_DEADEYE_PEN : 0, bossDmg: deadeye ? SET_DEADEYE_BOSS : 1, aim: deadeye ? SET_DEADEYE_AIM : 0, rate: skirmisher ? SET_SKIRMISHER_RATE : 1 };
   }
   /* ── 6th pass helpers: fire mode · spare mag · duo kit ── */
   function fireModeOf(i) {
@@ -1455,7 +1470,7 @@
      16th pass — DEADEYE → boss dmg ×(1 + 0.05·n) (multiplied with RECON) */
   function duoSets(pair) {
     var a = pair && pair[0], b = pair && pair[1];
-    var cnt = { RECON: 0, JUGG: 0, GHOST: 0, BREACHER: 0, DEADEYE: 0 };
+    var cnt = { RECON: 0, JUGG: 0, GHOST: 0, BREACHER: 0, DEADEYE: 0, SKIRMISHER: 0 };
     [a, b].forEach(function (o) {
       if (!o) return;
       var si = slotOfOp(o.id); if (si < 0) return;
@@ -1465,13 +1480,14 @@
       if (ss.ghost) cnt.GHOST += 1;
       if (ss.breacher) cnt.BREACHER += 1;
       if (ss.deadeye) cnt.DEADEYE += 1;
+      if (ss.skirmisher) cnt.SKIRMISHER += 1;   /* 17th pass — SKIRMISHER chip */
     });
     var r3 = function (v) { return Math.round(v * 1000) / 1000; };
-    var n = cnt.RECON + cnt.JUGG + cnt.GHOST + cnt.BREACHER + cnt.DEADEYE;
+    var n = cnt.RECON + cnt.JUGG + cnt.GHOST + cnt.BREACHER + cnt.DEADEYE + cnt.SKIRMISHER;
     var keys = [];
-    ['RECON', 'JUGG', 'GHOST', 'BREACHER', 'DEADEYE'].forEach(function (k) { if (cnt[k] > 0) keys.push(k); });
+    ['RECON', 'JUGG', 'GHOST', 'BREACHER', 'DEADEYE', 'SKIRMISHER'].forEach(function (k) { if (cnt[k] > 0) keys.push(k); });
     return { cnt: cnt, n: n, keys: keys,
-      dmg: r3((1 + DUO_SET_RECON_DMG * cnt.RECON) * (1 + DUO_SET_DEADEYE_DMG * cnt.DEADEYE)), taken: r3(1 - DUO_SET_JUGG_TAKEN * cnt.JUGG),
+      dmg: r3((1 + DUO_SET_RECON_DMG * cnt.RECON) * (1 + DUO_SET_DEADEYE_DMG * cnt.DEADEYE) * (1 + DUO_SET_SKIRMISHER_DMG * cnt.SKIRMISHER)), taken: r3(1 - DUO_SET_JUGG_TAKEN * cnt.JUGG),
       jam: r3(DUO_SET_GHOST_ATK * cnt.GHOST), plate: r3(1 + DUO_SET_BREACHER_PLATE * cnt.BREACHER) };
   }
   function duoMods(pair) {
@@ -1499,7 +1515,7 @@
     /* 7th pass — team penetration (better operative) vs boss armour class → PEN / PART / BLUNT */
     /* 10th pass — INC ammo in the party: incendiary burn bonus (dps ×1.05 per INC slot · boss armour need −6% per INC slot) */
     var inc = (duoAmmo(a) === 'INC' ? 1 : 0) + (duoAmmo(b) === 'INC' ? 1 : 0);
-    var burnMul = inc ? Math.round((1 + DUO_BURN_DPS * inc) * 1000) / 1000 : 1;
+    var burnMul = inc ? Math.round((1 + DUO_BURN_DPS * inc + (inc >= 2 ? DUO_INC2_BURN : 0)) * 1000) / 1000 : 1;   /* 17th pass — INC ×2 burn synergy (1.05 / 1.23) */
     var burnArm = Math.round(DUO_BURN_ARM * Math.min(2, inc) * 100) / 100;
     var penA = duoPen(a), penB = duoPen(b), penT = Math.max(penA, penB), arm = bossArmRes(penT, armCl, inc);
     return {
@@ -1918,7 +1934,7 @@
     if (r.phase !== 'RAID') return;
     var tm = tagMods(opDef(cfg.op)), rg = slotRig(i), wp = slotWeapon(i), sets = slotSets(i);   /* 14th pass — KIT SET BONUS */
     var exfilLeg = r.exfil || r.t >= r.dur * 0.78;
-    var sp = (r.boostT > 0 ? 1.5 : 1) * (r.stimT > 0 ? STIM_MOVE : 1) * (exfilLeg ? rg.exfil * weightSlow(i) : rg.move) * sets.move;   /* 11th pass — STIM move/exfil ×1.12 · 14th pass RECON set move/exfil ×1.06 */
+    var sp = (r.boostT > 0 ? 1.5 : 1) * (r.stimT > 0 ? STIM_MOVE : 1) * (exfilLeg ? rg.exfil * weightSlow(i) : rg.move) * sets.move;   /* 11th pass — STIM move/exfil ×1.12 · 14th pass RECON set move/exfil ×1.06 · 17th pass SKIRMISHER ×1.05 */
     if (r.boostT > 0) r.boostT = Math.max(0, r.boostT - dt);
     r.t += dt * sp;
     if (r.bleed && !(r.painT > 0)) { r.hp -= dt * 0.55 * (tm.bleedMul || 1); if (r.hp <= 0) { downSlot(i); return; } }   /* PAIN holds the line at low HP */
@@ -1938,7 +1954,7 @@
       r.rldT = Math.max(0, r.rldT - dt);
       if (r.rldT <= 0) { r.rldT = 0; r.mag = magSize(i); pushLog(i, 'L RLDOK'); dirty = true; }
     } else {
-      r.evT -= dt * sp * wp.rate * fireMods(i).rate * (r.stimT > 0 ? STIM_RATE : 1);   /* cadence: weapon rate × fire mode (SINGLE −10%) × STIM ×1.18 */
+      r.evT -= dt * sp * wp.rate * fireMods(i).rate * sets.rate * (r.stimT > 0 ? STIM_RATE : 1);   /* cadence: weapon rate × fire mode (SINGLE −10%) × 17th-pass SKIRMISHER rate ×1.06 × STIM ×1.18 */
       var guard = 0;
       while (r.evT <= 0 && r.phase === 'RAID' && guard < 3) {
         guard++;
@@ -2295,7 +2311,7 @@
       var kgNow = slotKg(sl), kgOver = Math.max(0, kgNow - KG_SOFT);
       /* 14th pass — KIT SET BONUS summary: active chips show the effect · inactive chips show only the concise condition */
       var ksets = slotSets(sl);
-      var kitSetHtml = '<div class="kit-sets" id="kitSets" data-n="' + ksets.n + '"><b class="kit-set-k">' + L('SET') + '</b>' + ['RECON', 'JUGG', 'GHOST', 'BREACHER', 'DEADEYE'].map(function (k) {   /* 16th pass — 5th chip DEADEYE */
+      var kitSetHtml = '<div class="kit-sets" id="kitSets" data-n="' + ksets.n + '"><b class="kit-set-k">' + L('SET') + '</b>' + ['RECON', 'JUGG', 'GHOST', 'BREACHER', 'DEADEYE', 'SKIRMISHER'].map(function (k) {   /* 17th pass — 6th chip SKIRMISHER */
         var on = ksets[k.toLowerCase()] === true;
         return '<span class="kit-set' + (on ? ' is-on' : '') + '" data-set="' + k + '" data-on="' + (on ? '1' : '0') + '"><b>' + k + '</b><em>' + L('SET ' + k + (on ? ' EFF' : ' COND')) + '</em></span>';
       }).join('') + '</div>';
@@ -2893,7 +2909,7 @@
         if (d.regT <= 0) {
           d.regT = BOSS_REGEN_IV;
           if (d.bossHp > 0 && d.bossHp < d.bossMax) {
-            var regBase = Math.round(d.bossMax * BOSS_REGEN_PCT);
+            var regBase = Math.round(d.bossMax * duoRegenPct(zone));   /* 17th pass — per-zone REGEN (WARDEN 0.03 · COLOSSUS 0.035) */
             if (mods.inc >= 2) duoPush('D NOREG');
             else {
               var regAmt = mods.inc === 1 ? Math.round(regBase * 0.5) : regBase;
@@ -3054,6 +3070,7 @@
         if (k === 'JUGG') return '<span class="duo-set is-on" data-set="JUGG" data-cnt="' + c + '">' + LF('DUO SET JUGG', c, (1 - DUO_SET_JUGG_TAKEN * c).toFixed(2)) + '</span>';
         if (k === 'GHOST') return '<span class="duo-set is-on" data-set="GHOST" data-cnt="' + c + '">' + LF('DUO SET GHOST', c, Math.round(DUO_SET_GHOST_ATK * c * 100)) + '</span>';
         if (k === 'DEADEYE') return '<span class="duo-set is-on" data-set="DEADEYE" data-cnt="' + c + '">' + LF('DUO SET DEADEYE', c, (1 + DUO_SET_DEADEYE_DMG * c).toFixed(2)) + '</span>';   /* 16th pass */
+        if (k === 'SKIRMISHER') return '<span class="duo-set is-on" data-set="SKIRMISHER" data-cnt="' + c + '">' + LF('DUO SET SKIRMISHER', c, (1 + DUO_SET_SKIRMISHER_DMG * c).toFixed(2)) + '</span>';   /* 17th pass */
         return '<span class="duo-set is-on" data-set="BREACHER" data-cnt="' + c + '">' + LF('DUO SET BREACHER', c, Math.round(DUO_SET_BREACHER_PLATE * c * 100)) + '</span>';
       }).join('') : '';
       if (dsEl.dataset.sig !== dsHtml) { dsEl.dataset.sig = dsHtml; dsEl.innerHTML = dsHtml; }
@@ -3115,7 +3132,7 @@
       rgEl.classList.toggle('is-half', rgMode === 'half');
       rgEl.classList.toggle('is-block', rgMode === 'block');
       rgEl.dataset.mode = rgMode;
-      var rgBase = Math.round((inRun ? d.bossMax : zone.bossHp) * BOSS_REGEN_PCT);
+      var rgBase = Math.round((inRun ? d.bossMax : zone.bossHp) * duoRegenPct(zone));   /* 17th pass — per-zone REGEN amount in the badge tooltip */
       var rgAmt = rgMode === 'block' ? 0 : rgMode === 'half' ? Math.round(rgBase * 0.5) : rgBase;
       setText('duoRegen', rgMode === 'block' ? L('REGEN BLOCK TAG') : rgMode === 'half' ? L('REGEN HALF TAG') : L('REGEN TAG'));
       var rgTip = rgMode === 'block' ? L('REGEN BLOCK TIP') : LF(rgMode === 'half' ? 'REGEN HALF TIP' : 'REGEN TIP', rgAmt, String(BOSS_REGEN_IV));
@@ -4273,6 +4290,7 @@
     PKIT_REPAIR: PKIT_REPAIR, SET_BREACHER_WEAR: SET_BREACHER_WEAR, SET_BREACHER_NEAR: SET_BREACHER_NEAR, duoSets: duoSets,
     DUO_SET_RECON_DMG: DUO_SET_RECON_DMG, DUO_SET_JUGG_TAKEN: DUO_SET_JUGG_TAKEN, DUO_SET_GHOST_ATK: DUO_SET_GHOST_ATK, DUO_SET_BREACHER_PLATE: DUO_SET_BREACHER_PLATE,
     SET_DEADEYE_PEN: SET_DEADEYE_PEN, SET_DEADEYE_BOSS: SET_DEADEYE_BOSS, SET_DEADEYE_AIM: SET_DEADEYE_AIM, DUO_SET_DEADEYE_DMG: DUO_SET_DEADEYE_DMG,
+    SET_SKIRMISHER_MOVE: SET_SKIRMISHER_MOVE, SET_SKIRMISHER_RATE: SET_SKIRMISHER_RATE, DUO_SET_SKIRMISHER_DMG: DUO_SET_SKIRMISHER_DMG, DUO_INC2_BURN: DUO_INC2_BURN, duoRegenPct: duoRegenPct, DUO_ZONES: DUO_ZONES,
     REC_FILTERS: REC_FILTERS, REC_SORTS: REC_SORTS, setRecruitFilter: setRecruitFilter, setRecruitSort: setRecruitSort, recruitFilter: recruitFilter, recruitSort: recruitSort,
     SALVAGE_PARTS: SALVAGE_PARTS, salvageOpts: salvageOpts, salvageItem: salvageItem,
     HF_KEYS: HF_KEYS, setInsHistFilter: setInsHistFilter, insHistFilter: function () { return insHistFilter; },

@@ -1118,6 +1118,10 @@ body.pano-command-mode .pm-grades{display:flex}
   .duo-burn{font-size:10px}
   .duo-boss-sub{flex-wrap:wrap;row-gap:3px}
 }
+/* 17th pass — narrow desktop (1024~1400px): DUO boss sub row wraps so CL / REGEN / PLATE / BURN / timer never clip when all badges show */
+@media (min-width:1024px) and (max-width:1400px){
+  .duo-boss-sub{flex-wrap:wrap;row-gap:3px}
+}
 
 
 /* ═══════════════════════════════════════════════════════════════
