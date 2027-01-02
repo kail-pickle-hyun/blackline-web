@@ -41,6 +41,8 @@
    · 15th pass: PKIT field plate repair kit (pf.med.PKIT · $1,200 · BENCH 12P · +PKIT_REPAIR 35 carrier armor · RAID only · ARMOR FULL / OUT OF STOCK · L PKIT · 6th .ps-meds button) ·
      KIT SET BONUS 4th set BREACHER (SHOTGUN + carrier CL.4+ · enemy plate wear ×1.15 · NEAR damage taken ×0.92) ·
      DUO STRIKE set wiring (duoSets() reads both party slots → RECON boss dmg +4% · JUGG taken −4% · GHOST boss atk interval +4% · BREACHER boss plate wear +8% per member · #duoSets chips) · text compression
+   · 16th pass: KIT SET BONUS 5th set DEADEYE (DMR + NVG/THERMAL optics · pen +2 · boss dmg ×1.08 · SINGLE aim +1 PEN per stack · derived, no save fields) ·
+     DUO STRIKE DEADEYE wiring (duoSets() → boss dmg ×1.05 per member · #duoSets chip) · DUO PHASE 2 REGEN rebalance (BOSS_REGEN_PCT 0.04 → 0.03 · WARDEN +13 · COLOSSUS +14) · text compression
    storage: blackline.web.pano.v1 (deep-merged on boot)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -211,8 +213,8 @@
   /* 13th pass — DUO STRIKE PHASE 2 boss SURGE PULSE (every 3rd attack ×1.35) · RECRUIT CMD LV hire discount (LV 1 0% · −2%/LV · cap −20%) */
   var BOSS_SURGE_EVERY = 3, BOSS_SURGE_MUL = 1.35;
   var CMD_HIRE_STEP = 2, CMD_HIRE_MAX = 20;
-  /* 14th pass — DUO PHASE 2 boss REGEN (6s · 4% max HP · INC anti-regen) · KIT SET BONUS (RECON / JUGG / GHOST) */
-  var BOSS_REGEN_IV = 6.0, BOSS_REGEN_PCT = 0.04;
+  /* 14th pass — DUO PHASE 2 boss REGEN (6s · 3% max HP since 16th pass · INC anti-regen) · KIT SET BONUS (RECON / JUGG / GHOST) */
+  var BOSS_REGEN_IV = 6.0, BOSS_REGEN_PCT = 0.03;
   var SET_RECON_MOVE = 1.06, SET_RECON_BOSS = 0.02;
   var SET_JUGG_TAKEN = 0.94, SET_JUGG_OW = 0.75;
   var SET_GHOST_CONTACT = 0.90, SET_GHOST_BOSS_TAKEN = 0.95;
@@ -220,6 +222,9 @@
   var PKIT_REPAIR = 35;
   var SET_BREACHER_WEAR = 1.15, SET_BREACHER_NEAR = 0.92;
   var DUO_SET_RECON_DMG = 0.04, DUO_SET_JUGG_TAKEN = 0.04, DUO_SET_GHOST_ATK = 0.04, DUO_SET_BREACHER_PLATE = 0.08;
+  /* 16th pass — 5th set DEADEYE (DMR + NVG/THERMAL · PEN +2 · boss dmg ×1.08 · SINGLE aim +1 PEN/stack) · DUO DEADEYE boss dmg +5%/member */
+  var SET_DEADEYE_PEN = 2, SET_DEADEYE_BOSS = 1.08, SET_DEADEYE_AIM = 1;
+  var DUO_SET_DEADEYE_DMG = 0.05;
   /* role-pair combo bonus: dmg (boss damage), def (damage taken), rew (reward) */
   var DUO_COMBOS = {
     'assault+recon': { k: 'OVERWATCH', dmg: 1.25, def: 1.00, rew: 1.10 },
@@ -358,9 +363,9 @@
     'O_OFF': ['OFF', 'OFF', 'OFF'],
     'BOSS': ['BOSS', '보스', 'ボス'],
     'EVAC': ['EVAC', '후송', '搬送'],
-    'AMMO LOADED': ['{0} ×{2} · PEN ×{1} · −${3}', '{0} ×{2}발 · 관통 ×{1} · −${3}', '{0} ×{2}発 · 貫通 ×{1} · −${3}'],
+    'AMMO LOADED': ['{0} ×{2} · PEN ×{1} · −${3}', '{0} ×{2} · 관통 ×{1} · −${3}', '{0} ×{2} · 貫通 ×{1} · −${3}'],
     'AMMO SWITCHED': ['{0} · {1} RDS', '{0} · {1}발', '{0} · {1}発'],
-    'AMMO RESUPPLY': ['{0} +{1} · −${2}', '{0} +{1}발 · −${2}', '{0} +{1}発 · −${2}'],
+    'AMMO RESUPPLY': ['{0} +{1} · −${2}', '{0} +{1} · −${2}', '{0} +{1} · −${2}'],
     'AMMO FULL': ['{0} · MAX {1}', '{0} · 최대 {1}', '{0} · 上限 {1}'],
     'LOW FUNDS': ['NO CREDITS', '크레딧 부족', 'クレジット不足'],
     'L DRY': ['{0} DRY — FMJ', '{0} 소진 — FMJ', '{0} 切れ — FMJ'],
@@ -392,7 +397,7 @@
     'EPIC': ['EPIC', 'EPIC', 'EPIC'],
     'CLAIMED!': ['{0} BOXES · C{1} R{2} E{3} · +${4} · +{5} XP · +{6}P', '상자 {0} · C{1} R{2} E{3} · +${4} · +{5} XP · +{6}P', '箱{0} · C{1} R{2} E{3} · +${4} · +{5} XP · +{6}P'],
     'DUO STRIKE': ['DUO STRIKE', '듀오 스트라이크', 'デュオストライク'],
-    'NIGHT BOSS RAID': ['NIGHT RAID · 2 OPERATIVES', '야간 레이드 · 2인', '夜間レイド・2人'],
+    'NIGHT BOSS RAID': ['NIGHT RAID · 2 OPS', '야간 레이드 · 2인', '夜間レイド・2人'],
     'BLACK SITE NIGHT': ['BLACK SITE NIGHT', '블랙 사이트 야간', 'ブラックサイト夜間'],
     'RED BASIN NIGHT': ['RED BASIN NIGHT', '레드 베이신 야간', 'レッドベイスン夜間'],
     'SEVERE': ['SEVERE', '심각', '深刻'],
@@ -423,7 +428,7 @@
     'SIEGE': ['SIEGE', '시즈', 'シージ'],
     'EW SUITE': ['EW SUITE', '전자전', '電子戦'],
     'SYNC': ['SYNC', '싱크', 'シンク'],
-    'COMBO LINE': ['{0} · DMG ×{1} · TAKEN ×{2} · REW ×{3}', '{0} · 피해 ×{1} · 피격 ×{2} · 보상 ×{3}', '{0} · 与ダメ ×{1} · 被弾 ×{2} · 報酬 ×{3}'],
+    'COMBO LINE': ['{0} · DMG ×{1} · TKN ×{2} · REW ×{3}', '{0} · 피해 ×{1} · 피격 ×{2} · 보상 ×{3}', '{0} · 与ダメ ×{1} · 被弾 ×{2} · 報酬 ×{3}'],
     'MOD REWARD': ['${0} · {1} XP · {2}P · RARE · EPIC {3}%', '${0} · {1} XP · {2}P · RARE · EPIC {3}%', '${0} · {1} XP · {2}P · RARE · EPIC {3}%'],
     'BOSS HP': ['BOSS HP', '보스 HP', 'ボスHP'],
     'TIMER': ['TIMER', '타이머', 'タイマー'],
@@ -590,7 +595,7 @@
     'SPARE MAG': ['SPARE MAG', '예비 탄창', '予備マガジン'],
     'SPARE DESC': ['RLD {0}s → {1}s · 1 USE', '장전 {0}초 → {1}초 · 1회', '装填 {0}秒 → {1}秒 · 1回'],
     'SPARE N': ['×{0} / {1}', '×{0} / {1}', '×{0} / {1}'],
-    'SPARE BOUGHT': ['SPARE MAG +1 · −${0}', '예비 탄창 +1 · −${0}', '予備マガジン +1 · −${0}'],
+    'SPARE BOUGHT': ['SPARE +1 · −${0}', '예비 탄창 +1 · −${0}', '予備 +1 · −${0}'],
     'SPARE CAP': ['SPARE MAX', '예비 탄창 최대', '予備マガジン上限'],
     'L MAGSWAP': ['MAG SWAP {0}s', '예비 탄창 교체 {0}초', '予備マガジン交換 {0}秒'],
     'D KIT': ['{0} · {1} ×{2} · {3} · {4}', '{0} · {1} ×{2} · {3} · {4}', '{0} · {1} ×{2} · {3} · {4}'],
@@ -641,10 +646,10 @@
     'S NAME': ['NAME', '이름', '名前'],
     /* ── 10th pass: INC burn DoT · DUO burn · BLACK MARKET daily ticker ── */
     'BURN': ['BURN', '화상', '延焼'],
-    'BURN TIP': ['BURN ×{0} · PLATE −{1} · {2}s', '화상 ×{0} · 방판 −{1} · {2}초', '延焼 ×{0} · 装甲 −{1} · {2}秒'],
+    'BURN TIP': ['BURN ×{0} · PLT −{1} · {2}s', '화상 ×{0} · 방판 −{1} · {2}초', '延焼 ×{0} · 装甲 −{1} · {2}秒'],
     'L BURN': ['BURN ×{0} · ARMR {1}', '화상 ×{0} · 방어 {1}', '延焼 ×{0} · 装甲 {1}'],
     'DUO BURN': ['BURN ×{0}', '화상 ×{0}', '延焼 ×{0}'],
-    'DUO BURN TIP': ['INC BURN · DMG ×{0} · ARMOR −{1}%', '소이 화상 · 피해 ×{0} · 방어 −{1}%', '焼夷延焼 · 与ダメ ×{0} · 装甲 −{1}%'],
+    'DUO BURN TIP': ['INC · DMG ×{0} · ARMOR −{1}%', '소이 · 피해 ×{0} · 방어 −{1}%', '焼夷 · 与ダメ ×{0} · 装甲 −{1}%'],
     'BLACK MARKET': ['BLACK MARKET', '블랙 마켓', 'ブラックマーケット'],
     'SALE': ['SALE', '할인', '割引'],
     'SURGE': ['SURGE', '할증', '割増'],
@@ -665,7 +670,7 @@
     'PLATE FMT': ['PLATE {0}/{1}', '방판 {0}/{1}', '装甲板 {0}/{1}'],
     'PLATE BROKEN': ['PLATE BROKEN', '방판 파괴', '装甲板破壊'],
     'PLATE TIP': ['PLATE {0}/{1} · BREAK → DMG ×1.18 · +{2}P', '방판 {0}/{1} · 파괴 시 피해 ×1.18 · +{2}P', '装甲板 {0}/{1} · 破壊で与ダメ ×1.18 · +{2}P'],
-    'PLATE BRK TIP': ['PLATE BROKEN · BOSS DMG ×1.18 · +{0}P', '방판 파괴 · 보스 피해 ×1.18 · +{0}P', '装甲板破壊 · ボス与ダメ ×1.18 · +{0}P'],
+    'PLATE BRK TIP': ['PLATE BROKEN · DMG ×1.18 · +{0}P', '방판 파괴 · 피해 ×1.18 · +{0}P', '装甲板破壊 · 与ダメ ×1.18 · +{0}P'],
     'D PLATE': ['PLATE BROKEN · DMG ×1.18', '방판 파괴 · 피해 ×1.18', '装甲板破壊 · 与ダメ ×1.18'],
     /* ── 12th pass: DUO boss PHASE 2 · DUO STIM administration ── */
     'D P2': ['PHASE 2 · ATK ×1.12', '2페이즈 · 공격 ×1.12', 'フェーズ2 · 攻撃 ×1.12'],
@@ -687,8 +692,8 @@
     'REGEN TAG': ['REGEN', '재생', '再生'],
     'REGEN HALF TAG': ['REG −50%', '재생 −50%', '再生 −50%'],
     'REGEN BLOCK TAG': ['ANTI-REG', '재생 차단', '再生阻止'],
-    'REGEN TIP': ['REGEN +{0} HP / {1}s', '재생 +{0} HP / {1}초', '再生 +{0} HP / {1}秒'],
-    'REGEN HALF TIP': ['REGEN +{0} HP / {1}s · INC −50%', '재생 +{0} HP / {1}초 · 소이 −50%', '再生 +{0} HP / {1}秒 · 焼夷 −50%'],
+    'REGEN TIP': ['REGEN +{0} / {1}s', '재생 +{0} / {1}초', '再生 +{0} / {1}秒'],
+    'REGEN HALF TIP': ['REGEN +{0} / {1}s · INC −50%', '재생 +{0} / {1}초 · 소이 −50%', '再生 +{0} / {1}秒 · 焼夷 −50%'],
     'REGEN BLOCK TIP': ['ANTI-REGEN · INC BLOCKS HEAL', '재생 차단 · 소이 회복 봉쇄', '再生阻止 · 焼夷で回復不能'],
     'SET': ['SET', '세트', 'セット'],
     'SET RECON EFF': ['MOVE ×1.06 · BOSS +2%', '이동 ×1.06 · 보스 +2%', '移動 ×1.06 · ボス +2%'],
@@ -709,10 +714,14 @@
     'SET BREACHER EFF': ['PLATE ×1.15 · NEAR ×0.92', '방판 마모 ×1.15 · 근접 ×0.92', '装甲摩耗 ×1.15 · 近接 ×0.92'],
     'SET BREACHER COND': ['SHOTGUN + CL.4+', '샷건 + CL.4+', 'ショットガン + CL.4+'],
     'DUO SET RECON': ['RECON ×{0} · DMG ×{1}', 'RECON ×{0} · 화력 ×{1}', 'RECON ×{0} · 火力 ×{1}'],
-    'DUO SET JUGG': ['JUGG ×{0} · TAKEN ×{1}', 'JUGG ×{0} · 피격 ×{1}', 'JUGG ×{0} · 被弾 ×{1}'],
+    'DUO SET JUGG': ['JUGG ×{0} · TKN ×{1}', 'JUGG ×{0} · 피격 ×{1}', 'JUGG ×{0} · 被弾 ×{1}'],
     'DUO SET GHOST': ['GHOST ×{0} · BOSS ATK +{1}%', 'GHOST ×{0} · 보스 공격 +{1}%', 'GHOST ×{0} · ボス攻撃 +{1}%'],
     'DUO SET BREACHER': ['BREACHER ×{0} · PLATE +{1}%', 'BREACHER ×{0} · 방판 마모 +{1}%', 'BREACHER ×{0} · 装甲摩耗 +{1}%'],
-    'DUO SETS TIP': ['KIT SET BONUS · DUO EFFECTS', '키트 세트 보너스 · 듀오 효과', 'キットセットボーナス · デュオ効果']
+    'DUO SETS TIP': ['KIT SET BONUS · DUO EFFECTS', '키트 세트 보너스 · 듀오 효과', 'キットセットボーナス · デュオ効果'],
+    /* ── 16th pass: 5th set DEADEYE (DMR + optics) · DUO DEADEYE chip ── */
+    'SET DEADEYE EFF': ['PEN +2 · BOSS ×1.08', '관통 +2 · 보스 ×1.08', '貫通 +2 · ボス ×1.08'],
+    'SET DEADEYE COND': ['DMR + NVG/THM', 'DMR + NVG/THM', 'DMR + NVG/THM'],
+    'DUO SET DEADEYE': ['DEADEYE ×{0} · DMG ×{1}', 'DEADEYE ×{0} · 화력 ×{1}', 'DEADEYE ×{0} · 火力 ×{1}']
   };
   function lang() { var i = I18N(); return (i && i.lang) || 'en'; }
   function L(k) { var e = TXT[k]; if (!e) return k; var l = lang(); return l === 'ko' ? e[1] : l === 'ja' ? e[2] : e[0]; }
@@ -1344,22 +1353,25 @@
      RECON = NVG/THERMAL optics + LIGHT rig · JUGG = carrier CL.5+ + HEAVY rig · GHOST = SUPP muzzle + NVG/THERMAL optics */
   function slotSets(i) {
     var pf = PF(), cfg = pf && pf.slots[i];
-    if (!cfg) return { recon: false, jugg: false, ghost: false, breacher: false, n: 0, keys: [], move: 1, bossCh: 0, taken: 1, ow: 1, contact: 1, bossTaken: 1, wear: 1, near: 1 };
+    if (!cfg) return { recon: false, jugg: false, ghost: false, breacher: false, deadeye: false, n: 0, keys: [], move: 1, bossCh: 0, taken: 1, ow: 1, contact: 1, bossTaken: 1, wear: 1, near: 1, pen: 0, bossDmg: 1, aim: 0 };
     var opt = (cfg.gear && cfg.gear.optics) || 'NONE', rig = (cfg.gear && cfg.gear.rig) || 'STANDARD';
     var cl = (cfg.arm && cfg.arm.cl) || 3, mz = cfg.muzzle || 'NONE', wpn = cfg.weapon || 'CARBINE';
     var opticsOn = (opt === 'NVG' || opt === 'THERMAL');
     var recon = opticsOn && rig === 'LIGHT', jugg = cl >= 5 && rig === 'HEAVY', ghost = mz === 'SUPP' && opticsOn;
     var breacher = wpn === 'SHOTGUN' && cl >= 4;   /* 15th pass — BREACHER: shotgun + carrier CL.4+ (independent of the optics/rig sets) */
+    var deadeye = wpn === 'DMR' && opticsOn;   /* 16th pass — DEADEYE: DMR + NVG/THERMAL optics (independent weapon+optics set) */
     var keys = [];
     if (recon) keys.push('RECON');
     if (jugg) keys.push('JUGG');
     if (ghost) keys.push('GHOST');
     if (breacher) keys.push('BREACHER');
-    return { recon: recon, jugg: jugg, ghost: ghost, breacher: breacher, n: keys.length, keys: keys,
+    if (deadeye) keys.push('DEADEYE');
+    return { recon: recon, jugg: jugg, ghost: ghost, breacher: breacher, deadeye: deadeye, n: keys.length, keys: keys,
       move: recon ? SET_RECON_MOVE : 1, bossCh: recon ? SET_RECON_BOSS : 0,
       taken: jugg ? SET_JUGG_TAKEN : 1, ow: jugg ? SET_JUGG_OW : 1,
       contact: ghost ? SET_GHOST_CONTACT : 1, bossTaken: ghost ? SET_GHOST_BOSS_TAKEN : 1,
-      wear: breacher ? SET_BREACHER_WEAR : 1, near: breacher ? SET_BREACHER_NEAR : 1 };
+      wear: breacher ? SET_BREACHER_WEAR : 1, near: breacher ? SET_BREACHER_NEAR : 1,
+      pen: deadeye ? SET_DEADEYE_PEN : 0, bossDmg: deadeye ? SET_DEADEYE_BOSS : 1, aim: deadeye ? SET_DEADEYE_AIM : 0 };
   }
   /* ── 6th pass helpers: fire mode · spare mag · duo kit ── */
   function fireModeOf(i) {
@@ -1439,10 +1451,11 @@
   }
   function duoOpt(op) { var i = op ? slotOfOp(op.id) : -1; return i >= 0 ? slotOpt(i) : OPT_DEF.NONE; }
   /* 15th pass — DUO STRIKE KIT SET BONUS: both party slots contribute their slotSets() (pure derived · no save fields)
-     RECON → boss dmg ×(1 + 0.04·n) · JUGG → party taken ×(1 − 0.04·n) · GHOST → boss attack interval +4%·n · BREACHER → boss plate wear ×(1 + 0.08·n) */
+     RECON → boss dmg ×(1 + 0.04·n) · JUGG → party taken ×(1 − 0.04·n) · GHOST → boss attack interval +4%·n · BREACHER → boss plate wear ×(1 + 0.08·n)
+     16th pass — DEADEYE → boss dmg ×(1 + 0.05·n) (multiplied with RECON) */
   function duoSets(pair) {
     var a = pair && pair[0], b = pair && pair[1];
-    var cnt = { RECON: 0, JUGG: 0, GHOST: 0, BREACHER: 0 };
+    var cnt = { RECON: 0, JUGG: 0, GHOST: 0, BREACHER: 0, DEADEYE: 0 };
     [a, b].forEach(function (o) {
       if (!o) return;
       var si = slotOfOp(o.id); if (si < 0) return;
@@ -1451,13 +1464,14 @@
       if (ss.jugg) cnt.JUGG += 1;
       if (ss.ghost) cnt.GHOST += 1;
       if (ss.breacher) cnt.BREACHER += 1;
+      if (ss.deadeye) cnt.DEADEYE += 1;
     });
     var r3 = function (v) { return Math.round(v * 1000) / 1000; };
-    var n = cnt.RECON + cnt.JUGG + cnt.GHOST + cnt.BREACHER;
+    var n = cnt.RECON + cnt.JUGG + cnt.GHOST + cnt.BREACHER + cnt.DEADEYE;
     var keys = [];
-    ['RECON', 'JUGG', 'GHOST', 'BREACHER'].forEach(function (k) { if (cnt[k] > 0) keys.push(k); });
+    ['RECON', 'JUGG', 'GHOST', 'BREACHER', 'DEADEYE'].forEach(function (k) { if (cnt[k] > 0) keys.push(k); });
     return { cnt: cnt, n: n, keys: keys,
-      dmg: r3(1 + DUO_SET_RECON_DMG * cnt.RECON), taken: r3(1 - DUO_SET_JUGG_TAKEN * cnt.JUGG),
+      dmg: r3((1 + DUO_SET_RECON_DMG * cnt.RECON) * (1 + DUO_SET_DEADEYE_DMG * cnt.DEADEYE)), taken: r3(1 - DUO_SET_JUGG_TAKEN * cnt.JUGG),
       jam: r3(DUO_SET_GHOST_ATK * cnt.GHOST), plate: r3(1 + DUO_SET_BREACHER_PLATE * cnt.BREACHER) };
   }
   function duoMods(pair) {
@@ -1530,9 +1544,9 @@
     var pf = PF(), cfg = pf.slots[i], r = RT[i], reg = regionOf(cfg.reg);
     /* fresh hostile wave = new region class; a plate stripped to 0 stays stripped */
     if (r.eCls !== reg.threat) { r.eCls = reg.threat; r.eArm = reg.threat * PLATE_U; }
-    var plate = r.eArm, wp = slotWeapon(i), mz = slotMuzzle(i), fm = fireMods(i);
+    var plate = r.eArm, wp = slotWeapon(i), mz = slotMuzzle(i), fm = fireMods(i), sets = slotSets(i);   /* 16th pass — DEADEYE set */
     var aimS = fm.mode === 'SINGLE' ? clamp(r.aimStk || 0, 0, aimMaxFor(cfg)) : 0;
-    var pen = Math.max(1, (ARMOR_PEN_VAL[grade] || ARMOR_PEN_VAL.FMJ) + wp.pen + mz.pen + fm.pen + AIM_PEN * aimS);
+    var pen = Math.max(1, (ARMOR_PEN_VAL[grade] || ARMOR_PEN_VAL.FMJ) + wp.pen + mz.pen + fm.pen + (AIM_PEN + sets.aim) * aimS + sets.pen);   /* 16th pass — DEADEYE: PEN +2 · SINGLE aim +1 PEN per stack */
     var res = pen >= plate ? 'PEN' : (pen * 1.6 >= plate ? 'PART' : 'BLUNT');
     var maxPlate = reg.threat * PLATE_U;
     var hpK = (grade === 'HP' && (plate <= 0 || plate <= maxPlate * 0.5)) ? HP_BONUS : 1;   /* hollow point on a cracked plate */
@@ -1793,7 +1807,7 @@
         if (r.hp <= 0) { downSlot(i); return; }
         if (pr.inc) applyBurn(r);   /* 10th pass — INC hit ignites the target */
         r.boss = (r.boss || 0) + 1;
-        var bonus = Math.round((900 + reg.threat * 520) * lootMul * (tm.bossLoot || 1) * (od.bossLoot || 1) * rnd(0.85, 1.2));
+        var bonus = Math.round((900 + reg.threat * 520) * lootMul * (tm.bossLoot || 1) * (od.bossLoot || 1) * sets.bossDmg * rnd(0.85, 1.2));   /* 16th pass — DEADEYE: boss dmg ×1.08 */
         r.lootVal += bonus; r.lootW += rnd(0.8, 1.6);
         pushLog(i, pr.code, Math.round(r.hp), Math.round(r.armr));
         pushLog(i, 'L BOSSK', fmtC(bonus));
@@ -2281,7 +2295,7 @@
       var kgNow = slotKg(sl), kgOver = Math.max(0, kgNow - KG_SOFT);
       /* 14th pass — KIT SET BONUS summary: active chips show the effect · inactive chips show only the concise condition */
       var ksets = slotSets(sl);
-      var kitSetHtml = '<div class="kit-sets" id="kitSets" data-n="' + ksets.n + '"><b class="kit-set-k">' + L('SET') + '</b>' + ['RECON', 'JUGG', 'GHOST', 'BREACHER'].map(function (k) {
+      var kitSetHtml = '<div class="kit-sets" id="kitSets" data-n="' + ksets.n + '"><b class="kit-set-k">' + L('SET') + '</b>' + ['RECON', 'JUGG', 'GHOST', 'BREACHER', 'DEADEYE'].map(function (k) {   /* 16th pass — 5th chip DEADEYE */
         var on = ksets[k.toLowerCase()] === true;
         return '<span class="kit-set' + (on ? ' is-on' : '') + '" data-set="' + k + '" data-on="' + (on ? '1' : '0') + '"><b>' + k + '</b><em>' + L('SET ' + k + (on ? ' EFF' : ' COND')) + '</em></span>';
       }).join('') + '</div>';
@@ -3039,6 +3053,7 @@
         if (k === 'RECON') return '<span class="duo-set is-on" data-set="RECON" data-cnt="' + c + '">' + LF('DUO SET RECON', c, (1 + DUO_SET_RECON_DMG * c).toFixed(2)) + '</span>';
         if (k === 'JUGG') return '<span class="duo-set is-on" data-set="JUGG" data-cnt="' + c + '">' + LF('DUO SET JUGG', c, (1 - DUO_SET_JUGG_TAKEN * c).toFixed(2)) + '</span>';
         if (k === 'GHOST') return '<span class="duo-set is-on" data-set="GHOST" data-cnt="' + c + '">' + LF('DUO SET GHOST', c, Math.round(DUO_SET_GHOST_ATK * c * 100)) + '</span>';
+        if (k === 'DEADEYE') return '<span class="duo-set is-on" data-set="DEADEYE" data-cnt="' + c + '">' + LF('DUO SET DEADEYE', c, (1 + DUO_SET_DEADEYE_DMG * c).toFixed(2)) + '</span>';   /* 16th pass */
         return '<span class="duo-set is-on" data-set="BREACHER" data-cnt="' + c + '">' + LF('DUO SET BREACHER', c, Math.round(DUO_SET_BREACHER_PLATE * c * 100)) + '</span>';
       }).join('') : '';
       if (dsEl.dataset.sig !== dsHtml) { dsEl.dataset.sig = dsHtml; dsEl.innerHTML = dsHtml; }
@@ -3867,7 +3882,8 @@
     var aMax = aimMaxOf(i);
     var aimS = fmKey === 'SINGLE' ? aimStack(i) : 0;
     var aimTxt = 'S×' + aimS;
-    var aimTip = LF('AIM TIP', aimS, AIM_PEN * aimS, Math.round(AIM_TAKEN * aimS * 100), aMax);
+    var sts = slotSets(i);   /* 16th pass — KIT SET BONUS badge + DEADEYE aim bonus (moved up for the aim tooltip) */
+    var aimTip = LF('AIM TIP', aimS, (AIM_PEN + sts.aim) * aimS, Math.round(AIM_TAKEN * aimS * 100), aMax);   /* 16th pass — DEADEYE + SINGLE: +1 PEN per aim stack */
     var aimEl = byId('psAim' + i);
     if (aimEl) {
       aimEl.hidden = fmKey !== 'SINGLE';
@@ -3919,8 +3935,7 @@
       var stTip = LF('STIM TIP', Math.ceil(stSec));
       if (stimEl.title !== stTip) stimEl.title = stTip;
     }
-    /* 14th pass — KIT SET BONUS badge (only when a set is active) */
-    var sts = slotSets(i);
+    /* 14th pass — KIT SET BONUS badge (only when a set is active) · 16th pass DEADEYE uses the sts read above */
     var setBox = byId('psSetBox' + i);
     if (setBox) {
       setBox.hidden = sts.n <= 0;
@@ -4257,6 +4272,7 @@
     SET_RECON_MOVE: SET_RECON_MOVE, SET_RECON_BOSS: SET_RECON_BOSS, SET_JUGG_TAKEN: SET_JUGG_TAKEN, SET_JUGG_OW: SET_JUGG_OW, SET_GHOST_CONTACT: SET_GHOST_CONTACT, SET_GHOST_BOSS_TAKEN: SET_GHOST_BOSS_TAKEN,
     PKIT_REPAIR: PKIT_REPAIR, SET_BREACHER_WEAR: SET_BREACHER_WEAR, SET_BREACHER_NEAR: SET_BREACHER_NEAR, duoSets: duoSets,
     DUO_SET_RECON_DMG: DUO_SET_RECON_DMG, DUO_SET_JUGG_TAKEN: DUO_SET_JUGG_TAKEN, DUO_SET_GHOST_ATK: DUO_SET_GHOST_ATK, DUO_SET_BREACHER_PLATE: DUO_SET_BREACHER_PLATE,
+    SET_DEADEYE_PEN: SET_DEADEYE_PEN, SET_DEADEYE_BOSS: SET_DEADEYE_BOSS, SET_DEADEYE_AIM: SET_DEADEYE_AIM, DUO_SET_DEADEYE_DMG: DUO_SET_DEADEYE_DMG,
     REC_FILTERS: REC_FILTERS, REC_SORTS: REC_SORTS, setRecruitFilter: setRecruitFilter, setRecruitSort: setRecruitSort, recruitFilter: recruitFilter, recruitSort: recruitSort,
     SALVAGE_PARTS: SALVAGE_PARTS, salvageOpts: salvageOpts, salvageItem: salvageItem,
     HF_KEYS: HF_KEYS, setInsHistFilter: setInsHistFilter, insHistFilter: function () { return insHistFilter; },
