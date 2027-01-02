@@ -1203,3 +1203,25 @@ body.pano-command-mode .pm-grades{display:flex}
   .kit-set-k{font-size:11px}
   .kit-set,.kit-set b{font-size:10px}
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   15th pass — PKIT field plate repair kit · BREACHER kit set · DUO set chips
+   ═══════════════════════════════════════════════════════════════ */
+.ps-pkit.is-on{border-color:#d9a441;color:#ffe3b0;background:rgba(70,46,10,.45)}
+.pano-slot .ps-log[data-code="L PKIT"]{color:#ffe3b0}
+.duo-sets{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.duo-sets[hidden]{display:none}
+.duo-set{flex:none;display:inline-flex;align-items:center;padding:1px 6px;border:1px solid rgba(111,191,143,.65);background:rgba(16,52,34,.55);font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.02em;color:#c9f0d8;white-space:nowrap}
+@media (min-width:1024px){
+  .ps-meds{flex:4.3 1 0 !important}
+  .ps-ops{flex:2.7 1 0 !important}
+}
+@media (min-width:1024px) and (max-width:1279.98px){
+  .ps-meds{flex:5.2 1 0 !important}
+  .ps-ops{flex:2.8 1 0 !important}
+  .ps-med{padding:0 1px;letter-spacing:0;font-size:9.5px}
+  .ps-ops .ps-act{padding:0 1px;font-size:9.5px;letter-spacing:.02em}
+}
+@media (max-width:1023.98px){
+  .duo-set{font-size:10px}
+}
