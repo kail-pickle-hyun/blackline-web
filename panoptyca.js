@@ -31,6 +31,9 @@
      STIM badge + 5th field-med button · own-seed BLACK MARKET STIM quote) ·
      DUO STRIKE boss plate break gauge (WARDEN 120 · COLOSSUS 180 · wear by armour/burn multipliers · BROKEN → boss dmg ×1.18 · +4P/+6P · #duoPlate) ·
      text compression
+   · 12th pass: DUO STRIKE boss PHASE 2 (plate break → BOSS_P2_ATK 1.12 attack cadence · .duo-p2 badge · D P2 log) ·
+     DUO STRIKE STIM administration button (#duoStimBtn · pf.med.STIM −1 · d.stimT 12s · party dmg ×1.18 · taken ×1.08 · D STIM) ·
+     BENCH stock cap label STOCK MAX vs ammo AMMO MAX · text compression
    storage: blackline.web.pano.v1 (deep-merged on boot)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -194,6 +197,9 @@
   function duoZone(k) { for (var i = 0; i < DUO_ZONES.length; i++) if (DUO_ZONES[i].k === k) return DUO_ZONES[i]; return DUO_ZONES[0]; }
   /* 11th pass — DUO STRIKE boss plate break gauge: 0 → BROKEN · boss dmg ×1.18 · clear bonus parts */
   var PLATE_BREAK_MUL = 1.18, PLATE_WEAR_K = 1.0;
+  /* 12th pass — DUO STRIKE boss PHASE 2 (broken plate: attack cadence ×1.12) · DUO STIM tactical dose (12s · party dmg ×1.18 · taken ×1.08) */
+  var BOSS_P2_ATK = 1.12;
+  var DUO_STIM_T = 12, DUO_STIM_DMG = 1.18, DUO_STIM_TAKEN = 1.08;
   /* role-pair combo bonus: dmg (boss damage), def (damage taken), rew (reward) */
   var DUO_COMBOS = {
     'assault+recon': { k: 'OVERWATCH', dmg: 1.25, def: 1.00, rew: 1.10 },
@@ -289,21 +295,21 @@
     'BN EXFIL': ['EXTRACTIONS ×{0}', '철수 ×{0}', '脱出 ×{0}'],
     'BN LOOT': ['LOOT ${0}', '전리품 ${0}', '戦利品 ${0}'],
     /* slot logs */
-    'L DEPLOY': ['DEPLOYED → {0}', '파견 → {0}', '派遣 → {0}'],
+    'L DEPLOY': ['DEPLOY → {0}', '파견 → {0}', '派遣 → {0}'],
     'L CONTACT': ['CONTACT', '교전', '交戦'],
     'L CACHE': ['CACHE +{0}kg', '은닉품 +{0}kg', '隠匿物 +{0}kg'],
-    'L CLEAR': ['CLEAR — NO CONTACT', '확보 — 접촉 없음', '確保 — 接触なし'],
+    'L CLEAR': ['CLEAR · NO CONTACT', '확보 · 접촉 없음', '確保 · 接触なし'],
     'L BOSSK': ['BOSS DOWN +${0}', '보스 격파 +${0}', 'ボス撃破 +${0}'],
     'L BOSSA': ['BOSS AVOIDED', '보스 회피', 'ボス回避'],
     'L HIT': ['HP {0} · ARMR {1}', 'HP {0} · 방어 {1}', 'HP {0} · 装甲 {1}'],
     'L ARMORBRK': ['CARRIER BROKEN', '방탄복 파손', 'プレート破損'],
     'L RETREAT': ['RETREAT · EXFIL', '철수 · EXFIL', '撤退 · EXFIL'],
-    'L DOWN': ['DOWN — EVAC', '다운 — 후송', 'ダウン — 搬送'],
+    'L DOWN': ['DOWN · EVAC', '다운 · 후송', 'ダウン · 搬送'],
     'L BOX': ['LOOT BOX +1', '전리품 상자 +1', '戦利品箱 +1'],
     'L FULL': ['BOX CAP — CLAIM', '상자 한도 — 수령', '箱上限 — 受取'],
     'L MEDKIT': ['MEDKIT +{0} HP', '구급 키트 +{0} HP', '救急キット +{0} HP'],
     'L BOOST': ['BOOST ×1.5', '가속 ×1.5', 'ブースト ×1.5'],
-    'L IDLE': ['IDLE — REPEAT OFF', '대기 — 반복 OFF', '待機 — 反復 OFF'],
+    'L IDLE': ['IDLE · REPEAT OFF', '대기 · 반복 OFF', '待機 · 反復 OFF'],
     'L RECOVER': ['RECOVERED', '복귀', '復帰'],
     /* ── 2nd pass: ammo · field medicine · box grades · DUO STRIKE ── */
     'AMMO': ['AMMO', '탄약', '弾薬'],
@@ -332,9 +338,9 @@
     'O_OFF': ['OFF', 'OFF', 'OFF'],
     'BOSS': ['BOSS', '보스', 'ボス'],
     'EVAC': ['EVAC', '후송', '搬送'],
-    'AMMO LOADED': ['{0} · {2} RDS · PEN ×{1} · −${3}', '{0} · {2}발 · 관통 ×{1} · −${3}', '{0} · {2}発 · 貫通 ×{1} · −${3}'],
+    'AMMO LOADED': ['{0} ×{2} · PEN ×{1} · −${3}', '{0} ×{2}발 · 관통 ×{1} · −${3}', '{0} ×{2}発 · 貫通 ×{1} · −${3}'],
     'AMMO SWITCHED': ['{0} · {1} RDS', '{0} · {1}발', '{0} · {1}発'],
-    'AMMO RESUPPLY': ['{0} +{1} RDS · −${2}', '{0} +{1}발 · −${2}', '{0} +{1}発 · −${2}'],
+    'AMMO RESUPPLY': ['{0} +{1} · −${2}', '{0} +{1}발 · −${2}', '{0} +{1}発 · −${2}'],
     'AMMO FULL': ['{0} · MAX {1}', '{0} · 최대 {1}', '{0} · 上限 {1}'],
     'LOW FUNDS': ['NO CREDITS', '크레딧 부족', 'クレジット不足'],
     'L DRY': ['{0} DRY — FMJ', '{0} 소진 — FMJ', '{0} 切れ — FMJ'],
@@ -447,7 +453,7 @@
     'WK REWARD': ['+${0} · +{1} CR · +{2} XP', '+${0} · +{1} CR · +{2} XP', '+${0} · +{1} CR · +{2} XP'],
     'WK LOCKED': ['LOCKED', '미완료', '未達成'],
     'EPIC CRATE': ['EPIC CRATE', 'EPIC 상자', 'EPIC 箱'],
-    'CRATE N': ['{0} EPIC CRATE OPENED', '{0}개 EPIC 상자 개방', 'EPIC箱 {0}個開封'],
+    'CRATE N': ['{0} EPIC CRATE', '{0}개 EPIC 상자', 'EPIC箱 {0}個'],
     'CRATE LOOT': ['+${0} · +{1} XP · +{2}P', '+${0} · +{1} XP · +{2}P', '+${0} · +{1} XP · +{2}P'],
     'CRATE GEAR': ['GEAR · {0}', '장비 · {0}', '装備 · {0}'],
     'CRATE HINT': ['CLICK TO CLOSE', '클릭하여 닫기', 'クリックで閉じる'],
@@ -458,7 +464,7 @@
     'T JAMMER': ['JAMMER', '전파방해', '電波妨害'],
     'TK MARKSMAN': ['BOSS +4% · LOOT +15% · DUO +10%', '보스 +4% · 전리품 +15% · 듀오 +10%', 'ボス +4% · 戦利品 +15% · デュオ +10%'],
     'TK BREACH': ['DMG TAKEN −10% · DUO −10%', '피격 −10% · 듀오 −10%', '被弾 −10% · デュオ −10%'],
-    'TK TRIAGE': ['BLEED −50% · MEDKIT +10 · DUO REGEN', '출혈 −50% · 구급 +10 · 듀오 재생', '出血 −50% · 救急 +10 · デュオ再生'],
+    'TK TRIAGE': ['BLEED −50% · MED +10 · DUO REGEN', '출혈 −50% · 구급 +10 · 듀오 재생', '出血 −50% · 救急 +10 · デュオ再生'],
     'TK JAMMER': ['LOOT +8% · CONTACT −6% · DUO +10%', '전리품 +8% · 교전 −6% · 듀오 +10%', '戦利品 +8% · 交戦 −6% · デュオ +10%'],
     'RECRUIT': ['RECRUIT', '영입', '補充'],
     'CANDIDATES': ['CANDIDATES', '후보', '候補'],
@@ -493,7 +499,7 @@
     'KG OVER': ['OVERWEIGHT', '과중량', '過積載'],
     'KG READY': ['OK', '정상', '正常'],
     'D OPT': ['{0} · {1} ×{2}', '{0} · {1} ×{2}', '{0} · {1} ×{2}'],
-    'DUO MODS': ['NIGHT ×{0} · WPN ×{1} · MZ ×{2} · DMG ×{3} · TAKEN ×{4} · REW ×{5} · FIRE ×{6}', '야간 ×{0} · 무기 ×{1} · 소음기 ×{2} · 피해 ×{3} · 피격 ×{4} · 보상 ×{5} · 사격 ×{6}', '夜間 ×{0} · 武器 ×{1} · 消音器 ×{2} · 与ダメ ×{3} · 被弾 ×{4} · 報酬 ×{5} · 射撃 ×{6}'],
+    'DUO MODS': ['NIGHT ×{0} · WPN ×{1} · MZ ×{2} · DMG ×{3} · TKN ×{4} · REW ×{5} · FIRE ×{6}', '야간 ×{0} · 무기 ×{1} · 소음기 ×{2} · 피해 ×{3} · 피격 ×{4} · 보상 ×{5} · 사격 ×{6}', '夜間 ×{0} · 武器 ×{1} · 消音器 ×{2} · 与ダメ ×{3} · 被弾 ×{4} · 報酬 ×{5} · 射撃 ×{6}'],
     /* ── 5th pass: weapons · muzzle · HP · reload · BENCH ── */
     'WEAPON': ['WEAPON', '무기', '武器'],
     'WPN': ['WPN', '무기', '武器'],
@@ -558,7 +564,7 @@
     'FIRE': ['FIRE', '사격', '射撃'],
     'FM AUTO': ['AUTO', '자동', '自動'],
     'FM SINGLE': ['SINGLE', '단발', '単発'],
-    'FDESC AUTO': ['FULL AUTO · CADENCE', '연사 · 무기 연사율', '連射 · 武器連射'],
+    'FDESC AUTO': ['AUTO · CADENCE', '연사 · 무기 연사율', '連射 · 武器連射'],
     'FDESC SINGLE': ['PEN +3 · TAKEN ×0.92 · 1 RD · RATE −10%', '관통 +3 · 피격 ×0.92 · 1발 · 연사 −10%', '貫通 +3 · 被弾 ×0.92 · 1発 · 連射 −10%'],
     'FM TOAST': ['FIRE MODE — {0}', '사격 모드 — {0}', '射撃モード — {0}'],
     'SPARE MAG': ['SPARE MAG', '예비 탄창', '予備マガジン'],
@@ -573,7 +579,7 @@
     'INS T STD': ['STD · 70%', '일반 · 70%', '標準 · 70%'],
     'INS T PREM': ['PREM · 92% · $600', '프리미엄 · 92% · $600', 'プレミアム · 92% · $600'],
     'INS TDESC STD': ['70% · 25~45s · PAY 70% · 8P', '70% · 25~45초 · 정산 70% · 부품 8', '70% · 25~45秒 · 精算 70% · 部品8'],
-    'INS TDESC PREM': ['92% · 12~20s · PAY 85% · 12P · $600 FEE', '92% · 12~20초 · 정산 85% · 부품 12 · 수수료 $600', '92% · 12~20秒 · 精算 85% · 部品12 · 手数料 $600'],
+    'INS TDESC PREM': ['92% · 12~20s · PAY 85% · 12P · $600', '92% · 12~20초 · 정산 85% · 부품 12 · $600', '92% · 12~20秒 · 精算 85% · 部品12 · $600'],
     'INS TIER TOAST': ['INS TIER — {0}', '보험 등급 — {0}', '保険等級 — {0}'],
     'INS HIST': ['HISTORY', '이력', '履歴'],
     'INS HIST NONE': ['NO HISTORY', '이력 없음', '履歴なし'],
@@ -618,7 +624,7 @@
     'BURN TIP': ['BURN ×{0} · PLATE −{1} · {2}s', '화상 ×{0} · 방판 −{1} · {2}초', '延焼 ×{0} · 装甲 −{1} · {2}秒'],
     'L BURN': ['BURN ×{0} · ARMR {1}', '화상 ×{0} · 방어 {1}', '延焼 ×{0} · 装甲 {1}'],
     'DUO BURN': ['BURN ×{0}', '화상 ×{0}', '延焼 ×{0}'],
-    'DUO BURN TIP': ['INC BURN · DMG ×{0} · BOSS ARMOR −{1}%', '소이 화상 · 피해 ×{0} · 보스 방어 −{1}%', '焼夷延焼 · 与ダメ ×{0} · ボス装甲 −{1}%'],
+    'DUO BURN TIP': ['INC BURN · DMG ×{0} · ARMOR −{1}%', '소이 화상 · 피해 ×{0} · 방어 −{1}%', '焼夷延焼 · 与ダメ ×{0} · 装甲 −{1}%'],
     'BLACK MARKET': ['BLACK MARKET', '블랙 마켓', 'ブラックマーケット'],
     'SALE': ['SALE', '할인', '割引'],
     'SURGE': ['SURGE', '할증', '割増'],
@@ -640,7 +646,13 @@
     'PLATE BROKEN': ['PLATE BROKEN', '방판 파괴', '装甲板破壊'],
     'PLATE TIP': ['PLATE {0}/{1} · BREAK → DMG ×1.18 · +{2}P', '방판 {0}/{1} · 파괴 시 피해 ×1.18 · +{2}P', '装甲板 {0}/{1} · 破壊で与ダメ ×1.18 · +{2}P'],
     'PLATE BRK TIP': ['PLATE BROKEN · BOSS DMG ×1.18 · +{0}P', '방판 파괴 · 보스 피해 ×1.18 · +{0}P', '装甲板破壊 · ボス与ダメ ×1.18 · +{0}P'],
-    'D PLATE': ['PLATE BROKEN · DMG ×1.18', '방판 파괴 · 피해 ×1.18', '装甲板破壊 · 与ダメ ×1.18']
+    'D PLATE': ['PLATE BROKEN · DMG ×1.18', '방판 파괴 · 피해 ×1.18', '装甲板破壊 · 与ダメ ×1.18'],
+    /* ── 12th pass: DUO boss PHASE 2 · DUO STIM administration ── */
+    'D P2': ['PHASE 2 · ATK ×1.12', '2페이즈 · 공격 ×1.12', 'フェーズ2 · 攻撃 ×1.12'],
+    'P2 TIP': ['PHASE 2 · BOSS CADENCE ×1.12', '2페이즈 · 보스 공격 속도 ×1.12', 'フェーズ2 · ボス攻撃速度 ×1.12'],
+    'D STIM': ['STIM · 12s', '각성제 · 12초', '興奮剤 · 12秒'],
+    'DUO STIM TIP': ['STIM {0}s · PARTY DMG ×1.18 · TAKEN ×1.08', '각성제 {0}초 · 파티 화력 ×1.18 · 피격 ×1.08', '興奮剤 {0}秒 · 編成火力 ×1.18 · 被弾 ×1.08'],
+    'DUO STIM USED': ['STIM · 12s · DMG ×1.18 · TAKEN ×1.08', '각성제 · 12초 · 화력 ×1.18 · 피격 ×1.08', '興奮剤 · 12秒 · 火力 ×1.18 · 被弾 ×1.08']
   };
   function lang() { var i = I18N(); return (i && i.lang) || 'en'; }
   function L(k) { var e = TXT[k]; if (!e) return k; var l = lang(); return l === 'ko' ? e[1] : l === 'ja' ? e[2] : e[0]; }
@@ -680,7 +692,7 @@
     var ops = hiredOps();
     var a = ops[0] ? ops[0].id : null, b = ops[1] ? ops[1].id : null;
     return { a: a, b: b, zone: 'bsn', phase: 'IDLE', t: 0, dur: 0, hpA: 100, hpB: 100, bossHp: 0, bossMax: 0,
-      atkT: 0, wins: 0, losses: 0, runs: 0, armPl: 0, armMax: 0, brk: false, log: [] };
+      atkT: 0, wins: 0, losses: 0, runs: 0, armPl: 0, armMax: 0, brk: false, stimT: 0, log: [] };
   }
   function pfDefaults() {
     var st = ST();
@@ -810,6 +822,9 @@
     if (typeof d.brk !== 'boolean') d.brk = false;
     if (d.phase === 'RAID' && !(d.armMax > 0)) { var zpl = duoZone(d.zone).plate || 0; d.armMax = zpl; d.armPl = zpl; d.brk = false; }
     d.armPl = clamp(d.armPl, 0, d.armMax || 0);
+    /* 12th pass — DUO STIM timer (legacy → 0) */
+    if (typeof d.stimT !== 'number' || !isFinite(d.stimT)) d.stimT = 0;
+    d.stimT = clamp(d.stimT, 0, 30);
     /* DEAD DROP contracts + WEEKLY OP are re-issued by ensureDeadDrop / ensureWeek */
     if (!isObj(merged.dd)) merged.dd = { day: '', list: [] };
     if (!Array.isArray(merged.dd.list)) merged.dd.list = [];
@@ -2170,7 +2185,7 @@
         return '<li class="bench-row' + (dis ? ' is-off' : '') + '" data-recipe="' + rc.k + '">' +
           '<span class="bench-k">' + L(rc.name) + '</span><em class="bench-d">' + desc + '</em>' +
           '<span class="bench-c mono">' + LF('PARTS N', rc.parts) + '</span>' +
-          '<button type="button" class="bench-btn" data-pano-craft="' + rc.k + '"' + (dis ? ' disabled' : '') + '>' + L(owned ? 'CRAFT OWNED' : cap ? 'CRAFT CAP' : 'CRAFT') + '</button></li>';
+          '<button type="button" class="bench-btn" data-pano-craft="' + rc.k + '"' + (dis ? ' disabled' : '') + '>' + L(owned ? 'CRAFT OWNED' : cap ? (rc.kind === 'med' ? 'CRAFT STOCK' : 'CRAFT CAP') : 'CRAFT') + '</button></li>';   /* 12th pass — med stock cap reads STOCK MAX · ammo cap reads AMMO MAX */
       }).join('');
       var spNow = spareOf(sl2), spCan = spNow < SPARE_MAX && st.funds >= SPARE_COST;
       var spT = reloadTimesFor(pf.slots[sl2]), spTip = LF('SPARE TIP', magSizeFor(pf.slots[sl2]), spT.rld.toFixed(1), spT.swap.toFixed(1));
@@ -2587,7 +2602,7 @@
     attachPf();
     var d = PF().duo; if (!d || d.phase === 'RAID') return false;
     if (duoZone(k).k !== k) return false;
-    d.zone = k; d.armPl = 0; d.armMax = 0; d.brk = false;   /* 11th pass — plate preview resets to the selected zone */
+    d.zone = k; d.armPl = 0; d.armMax = 0; d.brk = false; d.stimT = 0;   /* 11th/12th pass — plate preview + DUO STIM reset */
     dirty = true; pfFlush(); renderAll(true); return true;
   }
   function duoSetPick(slot, opId) {
@@ -2614,7 +2629,7 @@
     var zone = duoZone(d.zone);
     d.phase = 'RAID'; d.t = 0; d.dur = zone.dur; d.hpA = 100; d.hpB = 100;
     d.bossHp = zone.bossHp; d.bossMax = zone.bossHp; d.atkT = zone.atk; d.m50 = false; d.m25 = false; d.log = [];
-    d.armMax = zone.plate || 0; d.armPl = d.armMax; d.brk = false;   /* 11th pass — boss plate break gauge */
+    d.armMax = zone.plate || 0; d.armPl = d.armMax; d.brk = false; d.stimT = 0;   /* 11th/12th pass — boss plate break gauge + DUO STIM */
     duoPush('D DEPLOY', zone.k);
     [pair[0], pair[1]].forEach(function (o) { var og = duoOpt(o); duoPush('D OPT', o.callsign, og.k, og.nightDmg.toFixed(2)); });
     [pair[0], pair[1]].forEach(function (o) { var wd = duoWeapon(o), mz = duoMuzzle(o), fmk = duoFire(o).mode; duoPush('D KIT', o.callsign, wd.k, wpnDuoDps(wd).toFixed(2), mz.k, fmk); });
@@ -2624,9 +2639,23 @@
   function duoAbort() {
     attachPf();
     var d = PF().duo; if (!d || d.phase !== 'RAID') return false;
-    d.phase = 'IDLE'; d.t = 0; d.bossHp = 0; d.bossMax = 0; d.armPl = 0; d.armMax = 0; d.brk = false; dirty = true; pfFlush(); renderAll(true);
+    d.phase = 'IDLE'; d.t = 0; d.bossHp = 0; d.bossMax = 0; d.armPl = 0; d.armMax = 0; d.brk = false; d.stimT = 0; dirty = true; pfFlush(); renderAll(true);
     pToast(L('DUO ABORTED'));
     return true;
+  }
+  /* 12th pass — DUO STIM administration: spend 1 company STIM → 12s party dmg ×1.18 · taken ×1.08 */
+  function duoUseStim() {
+    attachPf();
+    var pf = PF(), d = pf && pf.duo;
+    if (!d || d.phase !== 'RAID') { pToast(L('NO ACTIVE RAID')); return { ok: false, reason: 'idle' }; }
+    if (d.stimT > 0) { pToast(L('STIM ON')); return { ok: false, reason: 'active' }; }
+    if ((pf.med.STIM || 0) <= 0) { pToast(L('NO STOCK')); return { ok: false, reason: 'stock' }; }
+    pf.med.STIM -= 1;
+    d.stimT = DUO_STIM_T;
+    duoPush('D STIM');
+    dirty = true; pfFlush(); renderAll(true);
+    pToast(LF('DUO STIM USED', DUO_STIM_T));
+    return { ok: true, stock: pf.med.STIM, stimT: d.stimT };
   }
   function duoWin(zone, combo, pair) {
     var pf = PF(), st = ST(), d = pf.duo;
@@ -2682,27 +2711,29 @@
       guard++;
       var step = Math.min(left, 0.5);
       d.t += step;
+      var stimOn = d.stimT > 0;   /* 12th pass — DUO STIM party buff active for this step */
+      if (d.stimT > 0) d.stimT = Math.max(0, d.stimT - step);
       /* TRIAGE — steady regen while standing */
       if (tmA.regen && d.hpA > 0) d.hpA = Math.min(100, d.hpA + tmA.regen * step);
       if (tmB.regen && d.hpB > 0) d.hpB = Math.min(100, d.hpB + tmB.regen * step);
       var dps = 0;
       if (d.hpA > 0) dps += DUO_DPS * (ROLE_DPS[pair[0].roleKey] || 1.0) * combo.dmg * mods.dpsA;
       if (d.hpB > 0) dps += DUO_DPS * (ROLE_DPS[pair[1].roleKey] || 1.0) * combo.dmg * mods.dpsB;
-      var armK = (mods.armMul || 1) * (d.brk ? PLATE_BREAK_MUL : 1);   /* 11th pass — broken plate takes ×1.18 */
+      var armK = (mods.armMul || 1) * (d.brk ? PLATE_BREAK_MUL : 1) * (stimOn ? DUO_STIM_DMG : 1);   /* 11th/12th pass — broken plate ×1.18 · DUO STIM dmg ×1.18 */
       d.bossHp = Math.max(0, d.bossHp - dps * armK * step * rnd(0.9, 1.1));   /* 7th pass — boss armour class: PEN ×1.0/×1.08 · PART ×0.85 · BLUNT ×0.72 */
       if (!d.brk && d.armMax > 0) {
         /* 11th pass — plate wear follows the penetration / INC burn multipliers (armMul) */
         d.armPl = Math.max(0, (d.armPl || 0) - dps * (mods.armMul || 1) * step * PLATE_WEAR_K);
-        if (d.armPl <= 0 && d.bossHp > 0) { d.armPl = 0; d.brk = true; duoPush('D PLATE'); }
+        if (d.armPl <= 0 && d.bossHp > 0) { d.armPl = 0; d.brk = true; duoPush('D PLATE'); duoPush('D P2'); }   /* 12th pass — PHASE 2 on plate break */
       }
       if (!d.m50 && d.bossHp <= d.bossMax * 0.5) { d.m50 = true; duoPush('D BOSS', zone.boss, 50); }
       if (!d.m25 && d.bossHp <= d.bossMax * 0.25) { d.m25 = true; duoPush('D BOSS', zone.boss, 25); }
       if (d.bossHp <= 0) { duoWin(zone, combo, pair); return; }
       d.atkT -= step;
       if (d.atkT <= 0) {
-        d.atkT += zone.atk * mods.jam;   /* JAMMER delays the boss attack cadence */
+        d.atkT += zone.atk * mods.jam / (d.brk ? BOSS_P2_ATK : 1);   /* 12th pass — PHASE 2 attack cadence ×1.12 (JAMMER delays it) */
         var hitA = d.hpA > 0 && (d.hpB <= 0 || Math.random() < 0.5);
-        var dmg = zone.dmg * combo.def * (hitA ? mods.defA : mods.defB) * rnd(0.85, 1.15);
+        var dmg = zone.dmg * combo.def * (hitA ? mods.defA : mods.defB) * rnd(0.85, 1.15) * (stimOn ? DUO_STIM_TAKEN : 1);   /* 12th pass — DUO STIM trade-off: taken ×1.08 */
         if (hitA) {
           d.hpA = Math.max(0, d.hpA - dmg);
           if (d.hpA <= 0) duoPush('D DOWN', pair[0].callsign); else duoPush('D HIT', pair[0].callsign, Math.round(d.hpA));
@@ -2739,7 +2770,7 @@
       '<div class="duo-main">' +
         '<div class="duo-team">' + card('a') + card('b') + '</div>' +
         '<div class="duo-boss" id="duoBoss">' +
-          '<div class="duo-boss-h"><span class="duo-b-k" id="duoBossK">BOSS</span><b id="duoBossName">WARDEN</b><span class="duo-risk" id="duoRisk">SEVERE</span></div>' +
+          '<div class="duo-boss-h"><span class="duo-b-k" id="duoBossK">BOSS</span><b id="duoBossName">WARDEN</b><span class="duo-p2" id="duoP2" hidden>P2</span><span class="duo-stimb" id="duoStimBadge" hidden>STIM 12s</span><span class="duo-risk" id="duoRisk">SEVERE</span></div>' +
           '<i class="duo-bossbar"><u id="duoBossFill"></u></i>' +
           '<div class="duo-boss-sub"><span id="duoBossHp" class="mono">400 / 400</span><span class="duo-arm" id="duoArm" data-res="PEN">CL.4 · PEN</span><span class="duo-plate" id="duoPlate"><b id="duoPlateTxt">PLATE 120/120</b><i class="duo-pbar"><u id="duoPlateFill"></u></i></span><span class="duo-burn" id="duoBurn" hidden>BURN ×1.05</span><span id="duoTimer" class="mono">00:46</span></div>' +
           '<div class="duo-rew" id="duoRew"></div>' +
@@ -2749,6 +2780,7 @@
       '</div>' +
       '<div class="duo-foot">' +
         '<div class="duo-combo" id="duoCombo"></div>' +
+        '<button type="button" class="pano-btn duo-stim" id="duoStimBtn"><b id="duoStimLbl">STIM 0</b></button>' +
         '<button type="button" class="pano-btn duo-go" id="duoGo"><b id="duoGoLbl">DEPLOY DUO</b></button>' +
         '<button type="button" class="pano-btn duo-ab" id="duoAbort"><b id="duoAbortLbl">ABORT</b></button>' +
       '</div>' +
@@ -2845,6 +2877,26 @@
       var plTip = plBrk ? LF('PLATE BRK TIP', zone.brkParts || 0) : LF('PLATE TIP', plCur, plMax, zone.brkParts || 0);
       if (plEl.title !== plTip) plEl.title = plTip;
     }
+    /* 12th pass — boss PHASE 2 badge (broken plate) + DUO STIM badge */
+    var p2El = byId('duoP2');
+    if (p2El) {
+      var p2On = !!d.brk && d.phase !== 'IDLE';
+      p2El.hidden = !p2On;
+      p2El.classList.toggle('is-on', p2On);
+      p2El.dataset.on = p2On ? '1' : '0';
+      var p2Tip = L('P2 TIP');
+      if (p2El.title !== p2Tip) p2El.title = p2Tip;
+    }
+    var sbEl = byId('duoStimBadge');
+    if (sbEl) {
+      var sbSec = inRun ? Math.max(0, d.stimT || 0) : 0;
+      sbEl.hidden = sbSec <= 0;
+      sbEl.classList.toggle('is-on', sbSec > 0);
+      sbEl.dataset.sec = String(Math.ceil(sbSec));
+      setText('duoStimBadge', L('STIM') + ' ' + Math.ceil(sbSec) + 's');
+      var sbTip = LF('DUO STIM TIP', Math.ceil(sbSec));
+      if (sbEl.title !== sbTip) sbEl.title = sbTip;
+    }
     var cb = byId('duoCombo'); if (cb) cb.dataset.combo = combo.k;
     var listEl = byId('duoLogList');
     if (listEl) {
@@ -2859,6 +2911,15 @@
     var go = byId('duoGo'), ab = byId('duoAbort');
     if (go) { setText('duoGoLbl', L('DUO DEPLOY')); go.disabled = inRun || !duoPair(); }
     if (ab) { setText('duoAbortLbl', L('DUO ABORT')); ab.disabled = !inRun; }
+    var stimBtn = byId('duoStimBtn'), stimLbl = byId('duoStimLbl');
+    if (stimBtn) {
+      var stk = (pf.med && pf.med.STIM) || 0;
+      setText('duoStimLbl', L('MED STIM') + ' ' + stk);
+      stimBtn.disabled = !inRun || stk <= 0 || (d.stimT || 0) > 0;
+      stimBtn.classList.toggle('is-on', inRun && (d.stimT || 0) > 0);
+      var stimTip = LF('DUO STIM TIP', DUO_STIM_T);
+      if (stimBtn.title !== stimTip) stimBtn.title = stimTip;
+    }
     var wrap = byId('duoWrap'); if (wrap) { wrap.classList.toggle('is-run', inRun); wrap.dataset.phase = (d.phase || 'IDLE').toLowerCase(); }
   }
 
@@ -3218,6 +3279,7 @@
       if (dz) { duoSetZone(dz.dataset.panoDuozone); return; }
       if (t.closest('#duoGo')) { duoStart(); return; }
       if (t.closest('#duoAbort')) { duoAbort(); return; }
+      if (t.closest('#duoStimBtn')) { duoUseStim(); return; }
       var dk = t.closest('[data-pano-duotab]');
       if (dk) { duoSetZone(dk.dataset.panoDuotab); return; }
       var bn = t.closest('[data-pano-bounty]');
@@ -3944,6 +4006,7 @@
     STIM_MARKET_SALE: STIM_MARKET_SALE, STIM_MARKET_SURGE: STIM_MARKET_SURGE, stimTicket: stimTicket, stimMul: stimMul,
     priceMulFor: priceMulFor, priceModeFor: priceModeFor, priceTagFor: priceTagFor,
     PLATE_BREAK_MUL: PLATE_BREAK_MUL, PLATE_WEAR_K: PLATE_WEAR_K,
+    BOSS_P2_ATK: BOSS_P2_ATK, DUO_STIM_T: DUO_STIM_T, DUO_STIM_DMG: DUO_STIM_DMG, DUO_STIM_TAKEN: DUO_STIM_TAKEN, duoUseStim: duoUseStim,
     REC_FILTERS: REC_FILTERS, REC_SORTS: REC_SORTS, setRecruitFilter: setRecruitFilter, setRecruitSort: setRecruitSort, recruitFilter: recruitFilter, recruitSort: recruitSort,
     SALVAGE_PARTS: SALVAGE_PARTS, salvageOpts: salvageOpts, salvageItem: salvageItem,
     HF_KEYS: HF_KEYS, setInsHistFilter: setInsHistFilter, insHistFilter: function () { return insHistFilter; },

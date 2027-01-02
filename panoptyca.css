@@ -1145,3 +1145,19 @@ body.pano-command-mode .pm-grades{display:flex}
   .sup-row.sup-stim .sup-d{flex:1 1 100%;order:4;white-space:normal;overflow:visible;font-size:11px}
   .sup-row.sup-stim .sup-buy{margin-left:auto}
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   12th pass — DUO STRIKE boss PHASE 2 · DUO STIM administration
+   ═══════════════════════════════════════════════════════════════ */
+.duo-p2{flex:none;display:inline-flex;align-items:center;padding:1px 6px;border:1px solid #cf4a3b;background:rgba(96,20,14,.72);font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#ffb3a0;white-space:nowrap;box-shadow:0 0 6px rgba(207,74,59,.4)}
+.duo-p2[hidden]{display:none}
+.duo-stimb{flex:none;display:inline-flex;align-items:center;padding:1px 6px;border:1px solid #5ec4e8;background:rgba(14,48,62,.8);font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#d6f1ff;white-space:nowrap;box-shadow:0 0 6px rgba(94,196,232,.35)}
+.duo-stimb[hidden]{display:none}
+.duo-stim{border-color:rgba(94,196,232,.6);color:#d6f1ff;background:linear-gradient(180deg,rgba(14,48,62,.6),rgba(8,22,28,.8))}
+.duo-stim.is-on{border-color:#5ec4e8;color:#d6f1ff;box-shadow:0 0 8px rgba(94,196,232,.35)}
+.duo-stim:disabled{opacity:.38}
+@media (max-width:1023.98px){
+  .duo-p2,.duo-stimb{font-size:10px}
+  .duo-stim{height:38px;flex:1 1 0;justify-content:center}
+}
