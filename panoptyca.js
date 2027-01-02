@@ -36,6 +36,8 @@
      BENCH stock cap label STOCK MAX vs ammo AMMO MAX · text compression
    · 13th pass: DUO STRIKE PHASE 2 boss SURGE PULSE (every BOSS_SURGE_EVERY 3rd attack ×1.35 · d.p2Cnt · #duoSurge badge → SURGE · D SURGE log) ·
      RECRUIT CMD LV hire discount (LV 1 0% · −2% per level above · cap −20% · CMD −n% badge · real fee via hireOperative override) · text compression
+   · 14th pass: DUO STRIKE PHASE 2 boss REGEN (every BOSS_REGEN_IV 6s heals BOSS_REGEN_PCT 4% max HP · d.regT · INC anti-regen 1 = −50% · 2 = blocked · #duoRegen badge) ·
+     KIT SET BONUS (RECON / JUGG / GHOST — slotSets() derived from optics/rig/arm.cl/muzzle · simSlot · eventAt · overKg · .bd-set badge · ARMOR tab kit-sets) · text compression
    storage: blackline.web.pano.v1 (deep-merged on boot)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -205,6 +207,11 @@
   /* 13th pass — DUO STRIKE PHASE 2 boss SURGE PULSE (every 3rd attack ×1.35) · RECRUIT CMD LV hire discount (LV 1 0% · −2%/LV · cap −20%) */
   var BOSS_SURGE_EVERY = 3, BOSS_SURGE_MUL = 1.35;
   var CMD_HIRE_STEP = 2, CMD_HIRE_MAX = 20;
+  /* 14th pass — DUO PHASE 2 boss REGEN (6s · 4% max HP · INC anti-regen) · KIT SET BONUS (RECON / JUGG / GHOST) */
+  var BOSS_REGEN_IV = 6.0, BOSS_REGEN_PCT = 0.04;
+  var SET_RECON_MOVE = 1.06, SET_RECON_BOSS = 0.02;
+  var SET_JUGG_TAKEN = 0.94, SET_JUGG_OW = 0.75;
+  var SET_GHOST_CONTACT = 0.90, SET_GHOST_BOSS_TAKEN = 0.95;
   /* role-pair combo bonus: dmg (boss damage), def (damage taken), rew (reward) */
   var DUO_COMBOS = {
     'assault+recon': { k: 'OVERWATCH', dmg: 1.25, def: 1.00, rew: 1.10 },
@@ -274,10 +281,10 @@
     'NORTH RELAY': ['NORTH RELAY', '노스 릴레이', 'ノース・リレー'],
     'RED BASIN': ['RED BASIN', '레드 베이신', 'レッド・ベイスン'],
     /* toasts */
-    'NO BOXES': ['NO LOOT BOXES', '수령할 상자 없음', '受取箱なし'],
+    'NO BOXES': ['NO BOXES', '상자 없음', '箱なし'],
     'CLAIMED!': ['CLAIMED {0} BOXES · +${1} · +{2} XP · +{3} PARTS', '상자 {0}개 수령 · +${1} · +{2} XP · +{3} 부품', '箱{0}個受取 · +${1} · +{2} XP · +{3} 部品'],
     'ADJT DONE': ['ADJT · {0} RAIDS · +{1} BOXES · +{2} XP', '부관 · 레이드 {0}회 · 상자 +{1} · +{2} XP', '副官 · レイド{0}回 · 箱+{1} · +{2} XP'],
-    'NOT ENOUGH CR': ['NOT ENOUGH CR', 'CR가 부족합니다', 'CRが不足しています'],
+    'NOT ENOUGH CR': ['NO CR', 'CR 부족', 'CR不足'],
     'NO ACTIVE RAID': ['NO ACTIVE RAID', '활성 레이드 없음', '稼働中レイドなし'],
     'ORDER ON': ['{0} ON · −{1} CR', '{0} ON · −{1} CR', '{0} ON · −{1} CR'],
     'ORDER OFF': ['{0} ORDER OFF', '{0} 오더 OFF', '{0}オーダー OFF'],
@@ -305,13 +312,13 @@
     'L CACHE': ['CACHE +{0}kg', '은닉품 +{0}kg', '隠匿物 +{0}kg'],
     'L CLEAR': ['CLEAR · NO CONTACT', '확보 · 접촉 없음', '確保 · 接触なし'],
     'L BOSSK': ['BOSS +${0}', '보스 +${0}', 'ボス +${0}'],
-    'L BOSSA': ['BOSS AVOIDED', '보스 회피', 'ボス回避'],
+    'L BOSSA': ['BOSS AVOID', '보스 회피', 'ボス回避'],
     'L HIT': ['HP {0} · ARMR {1}', 'HP {0} · 방어 {1}', 'HP {0} · 装甲 {1}'],
-    'L ARMORBRK': ['CARRIER BROKEN', '방탄복 파손', 'プレート破損'],
+    'L ARMORBRK': ['CARRIER BRK', '방탄복 파손', 'プレート破損'],
     'L RETREAT': ['RETREAT · EXFIL', '철수 · EXFIL', '撤退 · EXFIL'],
     'L DOWN': ['DOWN · EVAC', '다운 · 후송', 'ダウン · 搬送'],
     'L BOX': ['BOX +1', '상자 +1', '箱 +1'],
-    'L FULL': ['BOX CAP — CLAIM', '상자 한도 — 수령', '箱上限 — 受取'],
+    'L FULL': ['BOX CAP', '상자 한도', '箱上限'],
     'L MEDKIT': ['MEDKIT +{0} HP', '구급 +{0} HP', '救急 +{0} HP'],
     'L BOOST': ['BOOST ×1.5', '가속 ×1.5', 'ブースト ×1.5'],
     'L IDLE': ['IDLE · REPEAT OFF', '대기 · 반복 OFF', '待機 · 反復 OFF'],
@@ -368,7 +375,7 @@
     'AMMO PACKS': ['AMMO · 30 RDS', '탄약 · 30발', '弾薬 · 30発'],
     'BUY': ['BUY', '구매', '購入'],
     'STOCK': ['STOCK', '재고', '在庫'],
-    'TQ DESC': ['BLEED STOP', '출혈 즉시 정지', '出血即時停止'],
+    'TQ DESC': ['BLEED STOP', '출혈 정지', '出血停止'],
     'PAIN DESC': ['LOW HP · 45s', '저체력 · 45초', '低HP · 45秒'],
     'SURG DESC': ['CRIT · DOWN', '중상·다운', '重症・ダウン'],
     'AMMO HINT': ['TAP AMMO · +30', '탄약 배지 선택 · +30', '弾薬バッジ選択 · +30'],
@@ -421,7 +428,7 @@
     'L SUPPLY': ['SUPPLY', '보급', '補給'],
     /* ── 3rd pass: armor · penetration · DEAD DROP · WEEKLY OP · EPIC crate ── */
     'ARMOR': ['ARMOR', '방어구', '防具'],
-    'ARMOR HINT': ['CARRIER BODY · HELMET HEAD', '방탄복 몸통 · 헬멧 두부', 'プレート胴 · ヘルメット頭'],
+    'ARMOR HINT': ['BODY · HEAD', '몸통 · 두부', '胴 · 頭'],
     'CARRIER': ['CARRIER', '방탄복', 'プレート'],
     'HELMET': ['HELMET', '헬멧', 'ヘルメット'],
     'LV': ['LV', 'Lv', 'Lv'],
@@ -430,7 +437,7 @@
     'HELM UP': ['HELMET Lv{0} · −${1}', '헬멧 Lv{0} · −${1}', 'ヘルメット Lv{0} · −${1}'],
     'ARM NO DMG': ['NO WEAR', '손상 없음', '損傷なし'],
     'ARM REPAIRED': ['{0} REPAIRED · −${1}', '{0} 수리 · −${1}', '{0} 修理 · −${1}'],
-    'L HELMBRK': ['HELMET BROKEN', '헬멧 파손', 'ヘルメット破損'],
+    'L HELMBRK': ['HELMET BRK', '헬멧 파손', 'ヘルメット破損'],
     'L PEN': ['PEN · HP {0} · ARMR {1}', '관통 · HP {0} · 방어 {1}', '貫通 · HP {0} · 装甲 {1}'],
     'L PART': ['PART · HP {0} · ARMR {1}', '부분 · HP {0} · 방어 {1}', '部分 · HP {0} · 装甲 {1}'],
     'L BLUNT': ['BLUNT · HP {0} · ARMR {1}', '둔기 · HP {0} · 방어 {1}', '鈍的 · HP {0} · 装甲 {1}'],
@@ -479,7 +486,7 @@
     'SLOT': ['SLOT', '슬롯', 'スロット'],
     'NO CANDIDATES': ['NO CANDIDATES', '후보 없음', '候補なし'],
     'HIRED': ['{0} HIRED · −${1}', '{0} 영입 · −${1}', '{0} 雇用 · −${1}'],
-    'DISMISSED': ['{0} RELEASED', '{0} 해제', '{0} 契約解除'],
+    'DISMISSED': ['{0} RELEASED', '{0} 해제', '{0} 解除'],
     'ASSIGNED': ['{0} → SLOT {1}', '{0} → 슬롯 {1}', '{0} → スロット{1}'],
     'UNASSIGNED': ['{0} · FREE', '{0} · 배치 해제', '{0} · 配置解除'],
     'OPTICS': ['OPTICS', '광학', '光学'],
@@ -536,7 +543,7 @@
     'CRAFT CAP': ['AMMO MAX', '탄약 최대', '弾薬上限'],
     'CRAFT OWNED': ['OWNED', '보유 중', '装備済み'],
     'CRAFT STOCK': ['STOCK MAX', '재고 최대', '在庫上限'],
-    'BENCH HINT': ['PARTS ← RAIDS · BOXES', '부품 ← 레이드 · 상자', '部品 ← レイド · 箱'],
+    'BENCH HINT': ['PARTS ← RAIDS', '부품 ← 레이드', '部品 ← レイド'],
     'R HP': ['HP ×30', 'HP ×30', 'HP ×30'],
     'R BP': ['BP ×30', 'BP ×30', 'BP ×30'],
     'R AP': ['AP ×30', 'AP ×30', 'AP ×30'],
@@ -552,7 +559,7 @@
     /* ── 6th pass: insurance recovery · duo kit · fire mode · spare mag ── */
     'INSURANCE': ['INSURANCE', '보험', '保険'],
     'INS COUNT': ['{0} PENDING · {1} READY', '대기 {0} · 회수 가능 {1}', '待機 {0} · 回収可能 {1}'],
-    'INS NONE': ['NO CLAIMS', '보험 접수 없음', '保険申請なし'],
+    'INS NONE': ['NO CLAIMS', '접수 없음', '申請なし'],
     'INS PENDING': ['PENDING', '대기', '待機'],
     'INS REC': ['RECOVERED', '회수 완료', '回収完了'],
     'INS LOST': ['LOST', '유실', '喪失'],
@@ -561,7 +568,7 @@
     'INS PAY': ['INS PAY · {0} · +${1} · +{2}P', '보험 정산 · {0} · +${1} · +{2}P', '保険精算 · {0} · +${1} · +{2}P'],
     'BASE KIT': ['BASE KIT', '기본 장비', '基本装備'],
     'L INSQ': ['INS QUEUE', '보험 접수', '保険申請'],
-    'L INSREC': ['INS RECOVERED', '보험 회수 완료', '保険回収完了'],
+    'L INSREC': ['INS REC', '회수 완료', '回収完了'],
     'L INSLOST': ['INS LOST', '보험 유실', '保険喪失'],
     'L INSUNINS': ['KIT LOST', '장비 유실', '装備喪失'],
     'L INSCLAIM': ['KIT RESTORED', '장비 복구', '装備復旧'],
@@ -664,7 +671,24 @@
     'SURGE CNT': ['P2 · {0}/{1}', 'P2 · {0}/{1}', 'P2 · {0}/{1}'],
     'SURGE TIP': ['SURGE PULSE · EVERY 3RD ATK · DMG ×1.35', '서지 펄스 · 3번째 공격마다 · 피해 ×1.35', 'サージパルス · 3回目の攻撃ごと · 与ダメ ×1.35'],
     'CMD DISC': ['CMD −{0}%', '지휘 −{0}%', '指揮 −{0}%'],
-    'CMD DISC TIP': ['CMD LV {0} · HIRE −{1}% · BASE ${2}', '지휘관 Lv {0} · 고용 −{1}% · 원가 ${2}', '指揮官Lv {0} · 雇用 −{1}% · 定価 ${2}']
+    'CMD DISC TIP': ['CMD LV {0} · HIRE −{1}% · BASE ${2}', '지휘관 Lv {0} · 고용 −{1}% · 원가 ${2}', '指揮官Lv {0} · 雇用 −{1}% · 定価 ${2}'],
+    /* ── 14th pass: DUO PHASE 2 boss REGEN + INC anti-regen · KIT SET BONUS ── */
+    'D REGEN': ['REGEN +{0}', '재생 +{0}', '再生 +{0}'],
+    'D REGEN HALF': ['REGEN +{0} · HALF', '재생 +{0} · 절반', '再生 +{0} · 半減'],
+    'D NOREG': ['ANTI-REGEN · HEAL BLOCKED', '재생 차단 · 회복 불가', '再生阻止 · 回復不能'],
+    'REGEN TAG': ['REGEN', '재생', '再生'],
+    'REGEN HALF TAG': ['REG −50%', '재생 −50%', '再生 −50%'],
+    'REGEN BLOCK TAG': ['ANTI-REG', '재생 차단', '再生阻止'],
+    'REGEN TIP': ['REGEN +{0} HP / {1}s', '재생 +{0} HP / {1}초', '再生 +{0} HP / {1}秒'],
+    'REGEN HALF TIP': ['REGEN +{0} HP / {1}s · INC −50%', '재생 +{0} HP / {1}초 · 소이 −50%', '再生 +{0} HP / {1}秒 · 焼夷 −50%'],
+    'REGEN BLOCK TIP': ['ANTI-REGEN · INC BLOCKS HEAL', '재생 차단 · 소이 회복 봉쇄', '再生阻止 · 焼夷で回復不能'],
+    'SET': ['SET', '세트', 'セット'],
+    'SET RECON EFF': ['MOVE ×1.06 · BOSS +2%', '이동 ×1.06 · 보스 +2%', '移動 ×1.06 · ボス +2%'],
+    'SET JUGG EFF': ['TAKEN ×0.94 · OW −25%', '피격 ×0.94 · 과중량 −25%', '被弾 ×0.94 · 過積載 −25%'],
+    'SET GHOST EFF': ['CONTACT ×0.90 · BOSS TKN ×0.95', '교전 ×0.90 · 보스 피격 ×0.95', '交戦 ×0.90 · ボス被弾 ×0.95'],
+    'SET RECON COND': ['NVG/THM + LIGHT', 'NVG/THM + 경량 리그', 'NVG/THM + 軽量リグ'],
+    'SET JUGG COND': ['CL.5+ + HEAVY', 'CL.5+ + 중량 리그', 'CL.5+ + 重量リグ'],
+    'SET GHOST COND': ['SUPP + NVG/THM', '소음기 + NVG/THM', 'サプレッサー + NVG/THM']
   };
   function lang() { var i = I18N(); return (i && i.lang) || 'en'; }
   function L(k) { var e = TXT[k]; if (!e) return k; var l = lang(); return l === 'ko' ? e[1] : l === 'ja' ? e[2] : e[0]; }
@@ -704,7 +728,7 @@
     var ops = hiredOps();
     var a = ops[0] ? ops[0].id : null, b = ops[1] ? ops[1].id : null;
     return { a: a, b: b, zone: 'bsn', phase: 'IDLE', t: 0, dur: 0, hpA: 100, hpB: 100, bossHp: 0, bossMax: 0,
-      atkT: 0, wins: 0, losses: 0, runs: 0, armPl: 0, armMax: 0, brk: false, p2Cnt: 0, stimT: 0, log: [] };
+      atkT: 0, wins: 0, losses: 0, runs: 0, armPl: 0, armMax: 0, brk: false, regT: 0, p2Cnt: 0, stimT: 0, log: [] };
   }
   function pfDefaults() {
     var st = ST();
@@ -840,6 +864,9 @@
     /* 13th pass — PHASE 2 SURGE PULSE attack counter (legacy → 0 · 0~99 clamp) */
     if (typeof d.p2Cnt !== 'number' || !isFinite(d.p2Cnt)) d.p2Cnt = 0;
     d.p2Cnt = clamp(Math.round(d.p2Cnt), 0, 99);
+    /* 14th pass — PHASE 2 boss REGEN timer (legacy → 0 · 0~30 clamp) */
+    if (typeof d.regT !== 'number' || !isFinite(d.regT)) d.regT = 0;
+    d.regT = clamp(d.regT, 0, 30);
     /* DEAD DROP contracts + WEEKLY OP are re-issued by ensureDeadDrop / ensureWeek */
     if (!isObj(merged.dd)) merged.dd = { day: '', list: [] };
     if (!Array.isArray(merged.dd.list)) merged.dd.list = [];
@@ -1289,6 +1316,24 @@
     var k = cfg && cfg.muzzle;
     return (k && MUZZLE_DEF[k]) || MUZZLE_DEF.NONE;
   }
+  /* ── 14th pass: KIT SET BONUS — pure derivation from the slot's existing kit (no save fields) ──
+     RECON = NVG/THERMAL optics + LIGHT rig · JUGG = carrier CL.5+ + HEAVY rig · GHOST = SUPP muzzle + NVG/THERMAL optics */
+  function slotSets(i) {
+    var pf = PF(), cfg = pf && pf.slots[i];
+    if (!cfg) return { recon: false, jugg: false, ghost: false, n: 0, keys: [], move: 1, bossCh: 0, taken: 1, ow: 1, contact: 1, bossTaken: 1 };
+    var opt = (cfg.gear && cfg.gear.optics) || 'NONE', rig = (cfg.gear && cfg.gear.rig) || 'STANDARD';
+    var cl = (cfg.arm && cfg.arm.cl) || 3, mz = cfg.muzzle || 'NONE';
+    var opticsOn = (opt === 'NVG' || opt === 'THERMAL');
+    var recon = opticsOn && rig === 'LIGHT', jugg = cl >= 5 && rig === 'HEAVY', ghost = mz === 'SUPP' && opticsOn;
+    var keys = [];
+    if (recon) keys.push('RECON');
+    if (jugg) keys.push('JUGG');
+    if (ghost) keys.push('GHOST');
+    return { recon: recon, jugg: jugg, ghost: ghost, n: keys.length, keys: keys,
+      move: recon ? SET_RECON_MOVE : 1, bossCh: recon ? SET_RECON_BOSS : 0,
+      taken: jugg ? SET_JUGG_TAKEN : 1, ow: jugg ? SET_JUGG_OW : 1,
+      contact: ghost ? SET_GHOST_CONTACT : 1, bossTaken: ghost ? SET_GHOST_BOSS_TAKEN : 1 };
+  }
   /* ── 6th pass helpers: fire mode · spare mag · duo kit ── */
   function fireModeOf(i) {
     var cfg = PF() && PF().slots[i];
@@ -1351,7 +1396,7 @@
     if (RT[i] && RT[i].phase === 'RAID') kg += (RT[i].lootW || 0);
     return Math.max(0, Math.round(kg * 10) / 10);
   }
-  function overKg(i) { return Math.max(0, slotKg(i) - KG_SOFT); }
+  function overKg(i) { var o = Math.max(0, slotKg(i) - KG_SOFT); return slotSets(i).jugg ? o * SET_JUGG_OW : o; }   /* 14th pass — JUGG set: overweight penalty ×0.75 */
   function weightSlow(i) { return 1 - Math.min(KG_SLOW_MAX, overKg(i) * 0.02); }
   function weightHit(i) { return 1 + Math.min(KG_HIT_MAX, overKg(i) * 0.015); }
   function ammoCap(i) { return AMMO_CAP + slotRig(i).ammoCap; }
@@ -1673,15 +1718,15 @@
     var pf = PF(), cfg = pf.slots[i], r = RT[i], reg = regionOf(cfg.reg), op = opDef(cfg.op);
     var ai = cfg.ai, orders = pf.orders;
     var sa = slotAmmo(i);
-    var tm = tagMods(op), od = slotOpt(i), wp = slotWeapon(i), mz = slotMuzzle(i), fm = fireMods(i);
+    var tm = tagMods(op), od = slotOpt(i), wp = slotWeapon(i), mz = slotMuzzle(i), fm = fireMods(i), sets = slotSets(i);   /* 14th pass — KIT SET BONUS */
     var dmgMul = (ai.target === 'NEAR' ? 0.85 : 1) * (ai.engage === 'CLEAR' ? 0.9 : 1) * (ai.engage === 'BOSS' ? 1.12 : 1);
     var aMax = aimMaxFor(cfg);
     var aimS = fm.auto ? 0 : clamp(r.aimStk || 0, 0, aMax);
     if (fm.auto && r.aimStk) r.aimStk = 0;   /* AUTO clears the aim streak */
-    var pre = (tm.dmgTaken || 1) * od.taken * weightHit(i) * mz.taken * fm.taken * (1 - AIM_TAKEN * aimS);   /* BREACH plate · optics pre-empt · overload · suppressor · SINGLE aim */
+    var pre = (tm.dmgTaken || 1) * od.taken * weightHit(i) * mz.taken * fm.taken * sets.taken * (1 - AIM_TAKEN * aimS);   /* BREACH plate · optics pre-empt · overload · suppressor · SINGLE aim · JUGG set ×0.94 */
     var nearMul = ai.target === 'NEAR' ? wp.near : 1;   /* SMG / SHOTGUN close-range edge */
     var roll = Math.random();
-    var bossCh = 0.05 + (ai.engage === 'BOSS' ? 0.05 : 0) + (orders.SEARCH ? 0.03 : 0) + (ai.route === 'SWEEP' ? 0.02 : 0) + (tm.bossCh || 0) + (od.bossCh || 0) + mz.bossCh;
+    var bossCh = 0.05 + (ai.engage === 'BOSS' ? 0.05 : 0) + (orders.SEARCH ? 0.03 : 0) + (ai.route === 'SWEEP' ? 0.02 : 0) + (tm.bossCh || 0) + (od.bossCh || 0) + mz.bossCh + sets.bossCh;   /* 14th pass — RECON set: boss contact +2% */
     var lootMul = reg.loot * (ai.route === 'SWEEP' ? 1.25 : 1) * (orders.SUPPLY ? 1.25 : 1) * (orders.PLUNDER ? 1.1 : 1) * (ai.target === 'RANK' ? 1.08 : 1) * (tm.loot || 1);
 
     if (roll < bossCh) {
@@ -1690,7 +1735,7 @@
         var used = spendRound(i);
         var pr = penResolve(i, used);
         var incK = used === 'INC' ? INC_SPEED : 1;   /* 9th pass — incendiary combat speed */
-        var bd = (4.8 + reg.threat * 1.75) * rnd(0.75, 1.25) * pr.mul * dmgMul * pre * nearMul * wp.boss * incK / (pr.hpK || 1);
+        var bd = (4.8 + reg.threat * 1.75) * rnd(0.75, 1.25) * pr.mul * dmgMul * pre * nearMul * wp.boss * sets.bossTaken * incK / (pr.hpK || 1);   /* 14th pass — GHOST set: boss taken ×0.95 */
         hitSlot(i, bd);
         if (r.hp <= 0) { downSlot(i); return; }
         if (pr.inc) applyBurn(r);   /* 10th pass — INC hit ignites the target */
@@ -1705,7 +1750,7 @@
       }
       return;
     }
-    var ffW = (tm.firefight || 0.42) * wp.ff * mz.ff;   /* JAMMER / suppressor suppress contacts */
+    var ffW = (tm.firefight || 0.42) * wp.ff * mz.ff * sets.contact;   /* JAMMER / suppressor suppress contacts · 14th pass GHOST set ×0.90 */
     if (roll < bossCh + ffW) {
       /* firefight contact */
       var used2 = spendRound(i);
@@ -1804,9 +1849,9 @@
     if (!cfg.on) return;
     if (r.phase === 'IDLE') startRaid(i, false);
     if (r.phase !== 'RAID') return;
-    var tm = tagMods(opDef(cfg.op)), rg = slotRig(i), wp = slotWeapon(i);
+    var tm = tagMods(opDef(cfg.op)), rg = slotRig(i), wp = slotWeapon(i), sets = slotSets(i);   /* 14th pass — KIT SET BONUS */
     var exfilLeg = r.exfil || r.t >= r.dur * 0.78;
-    var sp = (r.boostT > 0 ? 1.5 : 1) * (r.stimT > 0 ? STIM_MOVE : 1) * (exfilLeg ? rg.exfil * weightSlow(i) : rg.move);   /* 11th pass — STIM move/exfil ×1.12 */
+    var sp = (r.boostT > 0 ? 1.5 : 1) * (r.stimT > 0 ? STIM_MOVE : 1) * (exfilLeg ? rg.exfil * weightSlow(i) : rg.move) * sets.move;   /* 11th pass — STIM move/exfil ×1.12 · 14th pass RECON set move/exfil ×1.06 */
     if (r.boostT > 0) r.boostT = Math.max(0, r.boostT - dt);
     r.t += dt * sp;
     if (r.bleed && !(r.painT > 0)) { r.hp -= dt * 0.55 * (tm.bleedMul || 1); if (r.hp <= 0) { downSlot(i); return; } }   /* PAIN holds the line at low HP */
@@ -2173,8 +2218,14 @@
         '<div class="mod-row"><button type="button" class="wpn-opt drum-buy' + (drumOn ? ' is-on' : '') + '" id="drumBuy" data-pano-drum="buy" title="' + drumTip + '"' + (drumCan ? '' : ' disabled') + '><b>' + L(drumOn ? 'DRUM ON' : 'EQUIP') + '</b>' + (drumOn ? '' : ' $' + fmtC(DRUM_COST)) + '</button></div>' +
         '<div class="mod-desc">' + L('DRUM DESC') + '</div></div>';
       var kgNow = slotKg(sl), kgOver = Math.max(0, kgNow - KG_SOFT);
+      /* 14th pass — KIT SET BONUS summary: active chips show the effect · inactive chips show only the concise condition */
+      var ksets = slotSets(sl);
+      var kitSetHtml = '<div class="kit-sets" id="kitSets" data-n="' + ksets.n + '"><b class="kit-set-k">' + L('SET') + '</b>' + ['RECON', 'JUGG', 'GHOST'].map(function (k) {
+        var on = ksets[k.toLowerCase()] === true;
+        return '<span class="kit-set' + (on ? ' is-on' : '') + '" data-set="' + k + '" data-on="' + (on ? '1' : '0') + '"><b>' + k + '</b><em>' + L('SET ' + k + (on ? ' EFF' : ' COND')) + '</em></span>';
+      }).join('') + '</div>';
       body = '<div class="sup-sec">' + L('ARMOR') + ' <span class="sup-cred">$' + fmtC(st.funds) + '</span></div>' +
-        '<div class="arm-slots">' + slotBtns + '</div>' +
+        '<div class="arm-slots">' + slotBtns + '</div>' + kitSetHtml +
         piece('c', L('CARRIER'), sa.cl, sa.cd, CAR_LV, CAR_COST) +
         piece('h', L('HELMET'), sa.hl, sa.hd, HELM_LV, HELM_COST) +
         '<div class="wpn-grid">' + wpnRow('weapon', L('WEAPON'), WEAPON_KEYS, WEAPON_DEF, wsel, 'W ', 'WDESC ') + wpnRow('muzzle', L('MUZZLE'), MUZZLE_KEYS, MUZZLE_DEF, msel, 'MZ ', 'MDESC ') + drumBox + '</div>' +
@@ -2628,7 +2679,7 @@
     attachPf();
     var d = PF().duo; if (!d || d.phase === 'RAID') return false;
     if (duoZone(k).k !== k) return false;
-    d.zone = k; d.armPl = 0; d.armMax = 0; d.brk = false; d.stimT = 0;   /* 11th/12th pass — plate preview + DUO STIM reset */ d.p2Cnt = 0;   /* 13th pass */
+    d.zone = k; d.armPl = 0; d.armMax = 0; d.brk = false; d.stimT = 0;   /* 11th/12th pass — plate preview + DUO STIM reset */ d.p2Cnt = 0;   /* 13th pass */ d.regT = 0;   /* 14th pass — REGEN timer reset */
     dirty = true; pfFlush(); renderAll(true); return true;
   }
   function duoSetPick(slot, opId) {
@@ -2657,6 +2708,7 @@
     d.bossHp = zone.bossHp; d.bossMax = zone.bossHp; d.atkT = zone.atk; d.m50 = false; d.m25 = false; d.log = [];
     d.armMax = zone.plate || 0; d.armPl = d.armMax; d.brk = false; d.stimT = 0;   /* 11th/12th pass — boss plate break gauge + DUO STIM */
     d.p2Cnt = 0;   /* 13th pass — PHASE 2 SURGE PULSE counter */
+    d.regT = BOSS_REGEN_IV;   /* 14th pass — PHASE 2 REGEN timer (first heal 6s after plate break) */
     duoPush('D DEPLOY', zone.k);
     [pair[0], pair[1]].forEach(function (o) { var og = duoOpt(o); duoPush('D OPT', o.callsign, og.k, og.nightDmg.toFixed(2)); });
     [pair[0], pair[1]].forEach(function (o) { var wd = duoWeapon(o), mz = duoMuzzle(o), fmk = duoFire(o).mode; duoPush('D KIT', o.callsign, wd.k, wpnDuoDps(wd).toFixed(2), mz.k, fmk); });
@@ -2666,7 +2718,7 @@
   function duoAbort() {
     attachPf();
     var d = PF().duo; if (!d || d.phase !== 'RAID') return false;
-    d.phase = 'IDLE'; d.t = 0; d.bossHp = 0; d.bossMax = 0; d.armPl = 0; d.armMax = 0; d.brk = false; d.stimT = 0; dirty = true; d.p2Cnt = 0; pfFlush(); renderAll(true);
+    d.phase = 'IDLE'; d.t = 0; d.bossHp = 0; d.bossMax = 0; d.armPl = 0; d.armMax = 0; d.brk = false; d.stimT = 0; dirty = true; d.p2Cnt = 0; d.regT = 0; pfFlush(); renderAll(true);
     pToast(L('DUO ABORTED'));
     return true;
   }
@@ -2746,6 +2798,7 @@
       var dps = 0;
       if (d.hpA > 0) dps += DUO_DPS * (ROLE_DPS[pair[0].roleKey] || 1.0) * combo.dmg * mods.dpsA;
       if (d.hpB > 0) dps += DUO_DPS * (ROLE_DPS[pair[1].roleKey] || 1.0) * combo.dmg * mods.dpsB;
+      var brk0 = d.brk;   /* 14th pass — REGEN clock starts on the step after the plate breaks (full 6s window) */
       var armK = (mods.armMul || 1) * (d.brk ? PLATE_BREAK_MUL : 1) * (stimOn ? DUO_STIM_DMG : 1);   /* 11th/12th pass — broken plate ×1.18 · DUO STIM dmg ×1.18 */
       d.bossHp = Math.max(0, d.bossHp - dps * armK * step * rnd(0.9, 1.1));   /* 7th pass — boss armour class: PEN ×1.0/×1.08 · PART ×0.85 · BLUNT ×0.72 */
       if (!d.brk && d.armMax > 0) {
@@ -2756,6 +2809,23 @@
       if (!d.m50 && d.bossHp <= d.bossMax * 0.5) { d.m50 = true; duoPush('D BOSS', zone.boss, 50); }
       if (!d.m25 && d.bossHp <= d.bossMax * 0.25) { d.m25 = true; duoPush('D BOSS', zone.boss, 25); }
       if (d.bossHp <= 0) { duoWin(zone, combo, pair); return; }
+      /* 14th pass — PHASE 2 boss REGEN: every BOSS_REGEN_IV 6s heals BOSS_REGEN_PCT 4% max HP (boss alive only) · INC anti-regen (1 = −50% · 2 = blocked) */
+      if (d.brk && brk0) {
+        if (!(d.regT > 0)) d.regT = BOSS_REGEN_IV;
+        d.regT -= step;
+        if (d.regT <= 0) {
+          d.regT = BOSS_REGEN_IV;
+          if (d.bossHp > 0 && d.bossHp < d.bossMax) {
+            var regBase = Math.round(d.bossMax * BOSS_REGEN_PCT);
+            if (mods.inc >= 2) duoPush('D NOREG');
+            else {
+              var regAmt = mods.inc === 1 ? Math.round(regBase * 0.5) : regBase;
+              d.bossHp = Math.min(d.bossMax, d.bossHp + regAmt);
+              duoPush(mods.inc === 1 ? 'D REGEN HALF' : 'D REGEN', regAmt);
+            }
+          }
+        }
+      }
       d.atkT -= step;
       if (d.atkT <= 0) {
         d.atkT += zone.atk * mods.jam / (d.brk ? BOSS_P2_ATK : 1);   /* 12th pass — PHASE 2 attack cadence ×1.12 (JAMMER delays it) */
@@ -2802,7 +2872,7 @@
         '<div class="duo-boss" id="duoBoss">' +
           '<div class="duo-boss-h"><span class="duo-b-k" id="duoBossK">BOSS</span><b id="duoBossName">WARDEN</b><span class="duo-p2" id="duoP2" hidden>P2</span><span class="duo-stimb" id="duoStimBadge" hidden>STIM 12s</span><span class="duo-surge" id="duoSurge" hidden>SURGE</span><span class="duo-risk" id="duoRisk">SEVERE</span></div>' +
           '<i class="duo-bossbar"><u id="duoBossFill"></u></i>' +
-          '<div class="duo-boss-sub"><span id="duoBossHp" class="mono">400 / 400</span><span class="duo-arm" id="duoArm" data-res="PEN">CL.4 · PEN</span><span class="duo-plate" id="duoPlate"><b id="duoPlateTxt">PLATE 120/120</b><i class="duo-pbar"><u id="duoPlateFill"></u></i></span><span class="duo-burn" id="duoBurn" hidden>BURN ×1.05</span><span id="duoTimer" class="mono">00:46</span></div>' +
+          '<div class="duo-boss-sub"><span id="duoBossHp" class="mono">400 / 400</span><span class="duo-arm" id="duoArm" data-res="PEN">CL.4 · PEN</span><span class="duo-regen" id="duoRegen" hidden>REGEN</span><span class="duo-plate" id="duoPlate"><b id="duoPlateTxt">PLATE 120/120</b><i class="duo-pbar"><u id="duoPlateFill"></u></i></span><span class="duo-burn" id="duoBurn" hidden>BURN ×1.05</span><span id="duoTimer" class="mono">00:46</span></div>' +
           '<div class="duo-rew" id="duoRew"></div>' +
           '<div class="duo-mods mono" id="duoMods"></div>' +
           '<ul class="duo-loglist" id="duoLogList"></ul>' +
@@ -2935,6 +3005,23 @@
       }
       var sgTip = L('SURGE TIP');
       if (sgEl.title !== sgTip) sgEl.title = sgTip;
+    }
+    /* 14th pass — PHASE 2 boss REGEN badge: REGEN / REG −50% / ANTI-REG (INC in the party) */
+    var rgEl = byId('duoRegen');
+    if (rgEl) {
+      var rgOn = !!d.brk && d.phase !== 'IDLE';
+      rgEl.hidden = !rgOn;
+      rgEl.classList.toggle('is-on', rgOn);
+      var rgInc = (pairNow[0] && pairNow[1]) ? dm.inc : 0;
+      var rgMode = rgInc >= 2 ? 'block' : rgInc === 1 ? 'half' : 'full';
+      rgEl.classList.toggle('is-half', rgMode === 'half');
+      rgEl.classList.toggle('is-block', rgMode === 'block');
+      rgEl.dataset.mode = rgMode;
+      var rgBase = Math.round((inRun ? d.bossMax : zone.bossHp) * BOSS_REGEN_PCT);
+      var rgAmt = rgMode === 'block' ? 0 : rgMode === 'half' ? Math.round(rgBase * 0.5) : rgBase;
+      setText('duoRegen', rgMode === 'block' ? L('REGEN BLOCK TAG') : rgMode === 'half' ? L('REGEN HALF TAG') : L('REGEN TAG'));
+      var rgTip = rgMode === 'block' ? L('REGEN BLOCK TIP') : LF(rgMode === 'half' ? 'REGEN HALF TIP' : 'REGEN TIP', rgAmt, String(BOSS_REGEN_IV));
+      if (rgEl.title !== rgTip) rgEl.title = rgTip;
     }
     var sbEl = byId('duoStimBadge');
     if (sbEl) {
@@ -3416,6 +3503,7 @@
           '<button type="button" class="bf-cyc" id="psFmBtn' + i + '" data-pano-fire="cyc" data-slot="' + i + '" aria-label="Fire mode"><b id="psFm' + i + '">AUTO</b></button>' +
           '<em class="bf-aim" id="psAim' + i + '" hidden>S×0</em></span>' +
         '<span class="bd bd-stim" id="psStimBox' + i + '" hidden><i id="psStimK' + i + '">STIM</i><b id="psStimT' + i + '">25s</b></span>' +
+        '<span class="bd bd-set" id="psSetBox' + i + '" hidden><i id="psSetK' + i + '">SET</i><b id="psSet' + i + '"></b></span>' +
       '</div>' +
       '<div class="ps-vit"><i class="ps-hpbar"><u id="psHpFill' + i + '"></u></i><i class="ps-arbar"><u id="psArmrFill' + i + '"></u></i></div>' +
       '<div class="ps-prog"><i class="ps-progtrack"><u id="psProg' + i + '"></u></i>' +
@@ -3469,6 +3557,7 @@
     if (code === 'L RELOAD' || code === 'L MAGSWAP') return LF(code, a[0]);
     if (code === 'L SALVAGE') return LF(code, a[0], a[1]);
     if (code === 'L BURN') return LF(code, a[0], a[1]);
+    if (code === 'D REGEN' || code === 'D REGEN HALF') return LF(code, a[0]);
     if (code === 'D KIT') return LF(code, a[0], L('W ' + a[1]), a[2], L('MZ ' + a[3]), L('FM ' + (a[4] || 'AUTO')));
     if (code === 'D DOWN' || code === 'D WIN') return LF(code, a[0]);
     return L(code);
@@ -3744,6 +3833,19 @@
       setText('psStimT' + i, Math.ceil(stSec) + 's');
       var stTip = LF('STIM TIP', Math.ceil(stSec));
       if (stimEl.title !== stTip) stimEl.title = stTip;
+    }
+    /* 14th pass — KIT SET BONUS badge (only when a set is active) */
+    var sts = slotSets(i);
+    var setBox = byId('psSetBox' + i);
+    if (setBox) {
+      setBox.hidden = sts.n <= 0;
+      setBox.classList.toggle('is-on', sts.n > 0);
+      setBox.dataset.sets = sts.keys.join(',');
+      setBox.dataset.n = String(sts.n);
+      setText('psSetK' + i, L('SET'));
+      setText('psSet' + i, sts.n === 1 ? sts.keys[0] : '×' + sts.n);
+      var setTip = sts.keys.map(function (k) { return k + ' · ' + L('SET ' + k + ' EFF'); }).join(' | ');
+      if (setBox.title !== setTip) setBox.title = setTip;
     }
     var remain = r.phase === 'RAID' ? Math.max(0, r.dur - r.t) : 0;
     setText('psExfil' + i, r.phase === 'RAID' ? L('EXFIL') + ' ' + pad2(Math.floor(remain / 60)) + ':' + pad2(Math.floor(remain % 60)) : r.phase === 'DOWN' ? L('EVAC') + ' ' + Math.ceil(r.downT) + 's' : L('EXFIL') + ' --:--');
@@ -4057,6 +4159,8 @@
     PLATE_BREAK_MUL: PLATE_BREAK_MUL, PLATE_WEAR_K: PLATE_WEAR_K,
     BOSS_P2_ATK: BOSS_P2_ATK, DUO_STIM_T: DUO_STIM_T, DUO_STIM_DMG: DUO_STIM_DMG, DUO_STIM_TAKEN: DUO_STIM_TAKEN, duoUseStim: duoUseStim,
     BOSS_SURGE_EVERY: BOSS_SURGE_EVERY, BOSS_SURGE_MUL: BOSS_SURGE_MUL, CMD_HIRE_STEP: CMD_HIRE_STEP, CMD_HIRE_MAX: CMD_HIRE_MAX, cmdHirePct: cmdHirePct, hireFeeFor: hireFeeFor,
+    BOSS_REGEN_IV: BOSS_REGEN_IV, BOSS_REGEN_PCT: BOSS_REGEN_PCT, slotSets: slotSets,
+    SET_RECON_MOVE: SET_RECON_MOVE, SET_RECON_BOSS: SET_RECON_BOSS, SET_JUGG_TAKEN: SET_JUGG_TAKEN, SET_JUGG_OW: SET_JUGG_OW, SET_GHOST_CONTACT: SET_GHOST_CONTACT, SET_GHOST_BOSS_TAKEN: SET_GHOST_BOSS_TAKEN,
     REC_FILTERS: REC_FILTERS, REC_SORTS: REC_SORTS, setRecruitFilter: setRecruitFilter, setRecruitSort: setRecruitSort, recruitFilter: recruitFilter, recruitSort: recruitSort,
     SALVAGE_PARTS: SALVAGE_PARTS, salvageOpts: salvageOpts, salvageItem: salvageItem,
     HF_KEYS: HF_KEYS, setInsHistFilter: setInsHistFilter, insHistFilter: function () { return insHistFilter; },

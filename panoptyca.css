@@ -1177,3 +1177,29 @@ body.pano-command-mode .pm-grades{display:flex}
   .duo-sg-k{display:none}
   .rec-disc{font-size:10px;line-height:16px}
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   14th pass — DUO PHASE 2 boss REGEN · KIT SET BONUS (RECON / JUGG / GHOST)
+   ═══════════════════════════════════════════════════════════════ */
+.duo-regen{flex:none;display:inline-flex;align-items:center;padding:1px 6px;border:1px solid #6fbf8f;background:rgba(14,44,30,.6);font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#b9f0d0;white-space:nowrap}
+.duo-regen[hidden]{display:none}
+.duo-regen.is-half{border-color:#d9a441;background:rgba(70,46,10,.72);color:#ffe0a3}
+.duo-regen.is-block{border-color:#5ec4e8;background:rgba(14,48,62,.7);color:#d6f1ff}
+.bd-set{border-color:rgba(120,190,140,.55);background:rgba(14,44,30,.45)}
+.bd-set i{color:#9fe0b8}
+.bd-set b{color:#d2f5df}
+.bd-set.is-on{border-color:#6fbf8f;background:rgba(16,52,34,.72);box-shadow:0 0 6px rgba(111,191,143,.3)}
+.bd-set[hidden]{display:none}
+.kit-sets{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+.kit-set-k{flex:none;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10px;letter-spacing:.12em;color:var(--dim)}
+.kit-set{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--line);background:rgba(13,17,12,.55);font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--dim);white-space:nowrap}
+.kit-set b{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.08em;color:var(--muted)}
+.kit-set em{font-style:normal;letter-spacing:.01em}
+.kit-set.is-on{border-color:rgba(111,191,143,.65);background:rgba(16,52,34,.55);color:#c9f0d8}
+.kit-set.is-on b{color:#e6f7ec}
+@media (max-width:1023.98px){
+  .duo-regen{font-size:10px}
+  .kit-set-k{font-size:11px}
+  .kit-set,.kit-set b{font-size:10px}
+}
