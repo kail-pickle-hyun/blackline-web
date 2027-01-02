@@ -27,6 +27,10 @@
    · 10th pass: INC burn DoT (3 ticks × 1.0s · plate wear · burn damage · engagement push · BURN badge · L BURN · reset/snapshot) ·
      DUO STRIKE INC burn bonus (duoMods burnMul + boss armour wear · BURN badge · tooltip) ·
      BLACK MARKET daily date-seeded ticker (SALE −20% · SURGE +15% · real buyAmmo/buyMed price · constants untouched) · text compression
+   · 11th pass: STIM combat stimulant (pf.med.STIM · $900 · BENCH 7P · 25s · firefight rate ×1.18 · move ×1.12 · taken ×1.08 ·
+     STIM badge + 5th field-med button · own-seed BLACK MARKET STIM quote) ·
+     DUO STRIKE boss plate break gauge (WARDEN 120 · COLOSSUS 180 · wear by armour/burn multipliers · BROKEN → boss dmg ×1.18 · +4P/+6P · #duoPlate) ·
+     text compression
    storage: blackline.web.pano.v1 (deep-merged on boot)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -125,7 +129,8 @@
     { k: 'SURG', kind: 'med',    med: 'SURG',  n: 1,  parts: 18, name: 'R SURG' },
     { k: 'SUPP', kind: 'muzzle', muzzle: 'SUPP', n: 1, parts: 22, name: 'R SUPP' },
     { k: 'DRUM', kind: 'drum',   n: 1, parts: 18, name: 'R DRUM' },
-    { k: 'INC',  kind: 'ammo',   grade: 'INC', n: 30, parts: 10, name: 'R INC' }
+    { k: 'INC',  kind: 'ammo',   grade: 'INC', n: 30, parts: 10, name: 'R INC' },
+    { k: 'STIM', kind: 'med',    med: 'STIM',  n: 1,  parts: 7,  name: 'R STIM' }
   ];
 
   /* 6th pass — insurance recovery · duo kit · fire mode · spare magazine */
@@ -162,10 +167,13 @@
   var WEEK_REWARD = { funds: 40000, cr: 90, xp: 300 };
   var DD_ALPHA_TIME = 180, DD_BRAVO_TIME = 150;
 
-  var MED_KEYS = ['TQ', 'PAIN', 'SURG'];
-  var MED_COST = { TQ: 400, PAIN: 550, SURG: 2600 };
+  var MED_KEYS = ['TQ', 'PAIN', 'SURG', 'STIM'];
+  var MED_COST = { TQ: 400, PAIN: 550, SURG: 2600, STIM: 900 };
   var MED_MAX = 9;
   var PAIN_T = 45, TQ_T = 15, SURG_HP = 55;
+  /* 11th pass — STIM combat stimulant: 25s · firefight speed ×1.18 · move/exfil ×1.12 · damage taken ×1.08 */
+  var STIM_T = 25, STIM_RATE = 1.18, STIM_MOVE = 1.12, STIM_TAKEN = 1.08;
+  var STIM_MARKET_SALE = 0.85, STIM_MARKET_SURGE = 1.15;
 
   /* 10th pass — INC burn DoT (3 deterministic ticks, 1.0s apart) · DUO STRIKE INC burn · BLACK MARKET daily ticker */
   var BURN_TICKS = 3, BURN_IV = 1.0, BURN_WEAR = 1.5, BURN_DMG = 12, BURN_DMG_T = 5, BURN_BOSS_K = 1.5, BURN_EVT = 0.35;
@@ -180,10 +188,12 @@
 
   /* DUO STRIKE — 2-operative night boss raid */
   var DUO_ZONES = [
-    { k: 'bsn', name: 'BLACK SITE NIGHT', threat: 5, risk: 'SEVERE', dur: 46, boss: 'WARDEN', arm: 4, bossHp: 420, dmg: 18, atk: 1.6, credits: 5200, xp: 70, parts: 14, epic: 0.22 },
-    { k: 'rbn', name: 'RED BASIN NIGHT', threat: 5, risk: 'EXTREME', dur: 58, boss: 'COLOSSUS', arm: 5, bossHp: 470, dmg: 20, atk: 1.7, credits: 8800, xp: 110, parts: 22, epic: 0.38 }
+    { k: 'bsn', name: 'BLACK SITE NIGHT', threat: 5, risk: 'SEVERE', dur: 46, boss: 'WARDEN', arm: 4, bossHp: 420, dmg: 18, atk: 1.6, credits: 5200, xp: 70, parts: 14, epic: 0.22, plate: 120, brkParts: 4 },
+    { k: 'rbn', name: 'RED BASIN NIGHT', threat: 5, risk: 'EXTREME', dur: 58, boss: 'COLOSSUS', arm: 5, bossHp: 470, dmg: 20, atk: 1.7, credits: 8800, xp: 110, parts: 22, epic: 0.38, plate: 180, brkParts: 6 }
   ];
   function duoZone(k) { for (var i = 0; i < DUO_ZONES.length; i++) if (DUO_ZONES[i].k === k) return DUO_ZONES[i]; return DUO_ZONES[0]; }
+  /* 11th pass — DUO STRIKE boss plate break gauge: 0 → BROKEN · boss dmg ×1.18 · clear bonus parts */
+  var PLATE_BREAK_MUL = 1.18, PLATE_WEAR_K = 1.0;
   /* role-pair combo bonus: dmg (boss damage), def (damage taken), rew (reward) */
   var DUO_COMBOS = {
     'assault+recon': { k: 'OVERWATCH', dmg: 1.25, def: 1.00, rew: 1.10 },
@@ -255,12 +265,12 @@
     /* toasts */
     'NO BOXES': ['NO LOOT BOXES', '수령할 상자 없음', '受取箱なし'],
     'CLAIMED!': ['CLAIMED {0} BOXES · +${1} · +{2} XP · +{3} PARTS', '상자 {0}개 수령 · +${1} · +{2} XP · +{3} 부품', '箱{0}個受取 · +${1} · +{2} XP · +{3} 部品'],
-    'ADJT DONE': ['ADJT CMD · {0} RAIDS · +{1} BOXES · +{2} XP', '부관 즉결 · 레이드 {0}회 · 상자 +{1} · +{2} XP', '副官即決 · レイド{0}回 · 箱+{1} · +{2} XP'],
+    'ADJT DONE': ['ADJT · {0} RAIDS · +{1} BOXES · +{2} XP', '부관 · 레이드 {0}회 · 상자 +{1} · +{2} XP', '副官 · レイド{0}回 · 箱+{1} · +{2} XP'],
     'NOT ENOUGH CR': ['NOT ENOUGH CR', 'CR가 부족합니다', 'CRが不足しています'],
     'NO ACTIVE RAID': ['NO ACTIVE RAID', '활성 레이드 없음', '稼働中レイドなし'],
     'ORDER ON': ['{0} ON · −{1} CR', '{0} ON · −{1} CR', '{0} ON · −{1} CR'],
     'ORDER OFF': ['{0} ORDER OFF', '{0} 오더 OFF', '{0}オーダー OFF'],
-    'MEDKIT USED': ['MEDKIT — HP +{0} · BLEED STOPPED', '구급 키트 — HP +{0} · 출혈 정지', '救急キット — HP +{0} · 出血停止'],
+    'MEDKIT USED': ['MEDKIT · HP +{0} · BLEED STOP', '구급 · HP +{0} · 출혈 정지', '救急 · HP +{0} · 出血停止'],
     'MEDKIT CD': ['MEDKIT CD', '구급 대기', '救急待機'],
     'MEDKIT NA': ['NO WOUND', '부상 없음', '負傷なし'],
     'EXFIL ORDERED': ['EXFIL ORDERED', '즉시 철수', '即時脱出'],
@@ -388,7 +398,7 @@
     'EW SUITE': ['EW SUITE', '전자전', '電子戦'],
     'SYNC': ['SYNC', '싱크', 'シンク'],
     'COMBO LINE': ['{0} · DMG ×{1} · TAKEN ×{2} · REW ×{3}', '{0} · 피해 ×{1} · 피격 ×{2} · 보상 ×{3}', '{0} · 与ダメ ×{1} · 被弾 ×{2} · 報酬 ×{3}'],
-    'MOD REWARD': ['${0} · {1} XP · {2}P · RARE BOX · EPIC {3}%', '${0} · {1} XP · {2}P · RARE BOX · EPIC {3}%', '${0} · {1} XP · {2}P · RARE BOX · EPIC {3}%'],
+    'MOD REWARD': ['${0} · {1} XP · {2}P · RARE · EPIC {3}%', '${0} · {1} XP · {2}P · RARE · EPIC {3}%', '${0} · {1} XP · {2}P · RARE · EPIC {3}%'],
     'BOSS HP': ['BOSS HP', '보스 HP', 'ボスHP'],
     'TIMER': ['TIMER', '타이머', 'タイマー'],
     'WINS': ['W', '승', '勝'],
@@ -411,7 +421,7 @@
     'ARM REPAIRED': ['{0} REPAIRED · −${1}', '{0} 수리 · −${1}', '{0} 修理 · −${1}'],
     'L HELMBRK': ['HELMET BROKEN', '헬멧 파손', 'ヘルメット破損'],
     'L PEN': ['PEN · HP {0} · ARMR {1}', '관통 · HP {0} · 방어 {1}', '貫通 · HP {0} · 装甲 {1}'],
-    'L PART': ['PARTIAL · HP {0} · ARMR {1}', '부분관통 · HP {0} · 방어 {1}', '部分貫通 · HP {0} · 装甲 {1}'],
+    'L PART': ['PART · HP {0} · ARMR {1}', '부분 · HP {0} · 방어 {1}', '部分 · HP {0} · 装甲 {1}'],
     'L BLUNT': ['BLUNT · HP {0} · ARMR {1}', '둔기 · HP {0} · 방어 {1}', '鈍的 · HP {0} · 装甲 {1}'],
     'OPS': ['OPS', '작전', '作戦'],
     'OPERATIONS': ['OPERATIONS', '작전', '作戦'],
@@ -427,13 +437,13 @@
     'DD FAILED': ['FAILED', '실패', '失敗'],
     'DD STARTED': ['{0} · {1}s', '{0} · {1}초', '{0} · {1}秒'],
     'DD CLEAR': ['DEAD DROP · +${0} · +{1} CR · +{2} XP', '기밀 회수 · +${0} · +{1} CR · +{2} XP', '機密回収 · +${0} · +{1} CR · +{2} XP'],
-    'DD FAIL T': ['DEAD DROP FAIL · BONUS LOST', '기밀 회수 실패 · 보너스 소멸', '機密回収失敗 · ボーナス消滅'],
+    'DD FAIL T': ['DD FAIL · BONUS LOST', '기밀 실패 · 보너스 소멸', '機密失敗 · ボーナス消滅'],
     'WEEKLY OP': ['WEEKLY OP', '주간 작전', '週間作戦'],
     'WEEKLY': ['WEEK', '주간', '週間'],
     'WK BOSS': ['DUO CLEAR ×{0}', '듀오 클리어 ×{0}', 'デュオクリア ×{0}'],
     'WK BLEED': ['BLEED EXFIL ×{0}', '출혈 철수 ×{0}', '出血脱出 ×{0}'],
     'WK EPIC': ['EPIC CRATE ×{0}', 'EPIC 상자 ×{0}', 'EPIC箱 ×{0}'],
-    'WK CLEAR': ['WEEKLY OP · +${0} · +{1} CR · +{2} XP', '주간 작전 · +${0} · +{1} CR · +{2} XP', '週間作戦 · +${0} · +{1} CR · +{2} XP'],
+    'WK CLEAR': ['WEEKLY · +${0} · +{1} CR · +{2} XP', '주간 · +${0} · +{1} CR · +{2} XP', '週間 · +${0} · +{1} CR · +{2} XP'],
     'WK REWARD': ['+${0} · +{1} CR · +{2} XP', '+${0} · +{1} CR · +{2} XP', '+${0} · +{1} CR · +{2} XP'],
     'WK LOCKED': ['LOCKED', '미완료', '未達成'],
     'EPIC CRATE': ['EPIC CRATE', 'EPIC 상자', 'EPIC 箱'],
@@ -513,7 +523,7 @@
     'CRAFTED': ['{0} CRAFTED · −{1} PARTS', '{0} 제작 · 부품 −{1}', '{0} 製作 · 部品 −{1}'],
     'NO PARTS': ['NO PARTS', '부품 부족', '部品不足'],
     'CRAFT CAP': ['AMMO MAX', '탄약 최대', '弾薬上限'],
-    'CRAFT OWNED': ['ALREADY EQUIPPED', '이미 장착됨', 'すでに装着済み'],
+    'CRAFT OWNED': ['OWNED', '보유 중', '装備済み'],
     'CRAFT STOCK': ['STOCK MAX', '재고 최대', '在庫上限'],
     'BENCH HINT': ['PARTS ← RAIDS · BOXES', '부품 ← 레이드 · 상자', '部品 ← レイド · 箱'],
     'R HP': ['HP ×30', 'HP ×30', 'HP ×30'],
@@ -549,10 +559,10 @@
     'FM AUTO': ['AUTO', '자동', '自動'],
     'FM SINGLE': ['SINGLE', '단발', '単発'],
     'FDESC AUTO': ['FULL AUTO · CADENCE', '연사 · 무기 연사율', '連射 · 武器連射'],
-    'FDESC SINGLE': ['PEN +3 · TAKEN ×0.92 · 1 RD/CONTACT · RATE −10%', '관통 +3 · 피격 ×0.92 · 교전당 1발 · 연사 −10%', '貫通 +3 · 被弾 ×0.92 · 交戦1発 · 連射 −10%'],
+    'FDESC SINGLE': ['PEN +3 · TAKEN ×0.92 · 1 RD · RATE −10%', '관통 +3 · 피격 ×0.92 · 1발 · 연사 −10%', '貫通 +3 · 被弾 ×0.92 · 1発 · 連射 −10%'],
     'FM TOAST': ['FIRE MODE — {0}', '사격 모드 — {0}', '射撃モード — {0}'],
     'SPARE MAG': ['SPARE MAG', '예비 탄창', '予備マガジン'],
-    'SPARE DESC': ['RELOAD {0}s → {1}s · 1 USE', '재장전 {0}초 → {1}초 · 1회 소모', '装填 {0}秒 → {1}秒 · 1回消費'],
+    'SPARE DESC': ['RLD {0}s → {1}s · 1 USE', '장전 {0}초 → {1}초 · 1회 소모', '装填 {0}秒 → {1}秒 · 1回消費'],
     'SPARE N': ['×{0} / {1}', '×{0} / {1}', '×{0} / {1}'],
     'SPARE BOUGHT': ['SPARE MAG +1 · −${0}', '예비 탄창 +1 · −${0}', '予備マガジン +1 · −${0}'],
     'SPARE CAP': ['SPARE MAX', '예비 탄창 최대', '予備マガジン上限'],
@@ -597,9 +607,9 @@
     'INCB': ['BURN ×1.20', '방판 열화 ×1.20', '装甲劣化 ×1.20'],
     'INC TIP': ['BURN ×1.20 · SPEED ×1.12', '방판 열화 ×1.20 · 전투 속도 ×1.12', '装甲劣化 ×1.20 · 戦闘速度 ×1.12'],
     'BDESC INC': ['BURN ×1.20 · SPD ×1.12 · 30 RDS', '방판 열화 ×1.20 · 전투 ×1.12 · 30발', '装甲劣化 ×1.20 · 戦闘 ×1.12 · 30発'],
-    'RLD TIP': ['RELOAD {0}s · MAGSWAP {1}s', '재장전 {0}초 · 교체 {1}초', '装填 {0}秒 · 交換 {1}秒'],
-    'DRUM TIP': ['MAG 45 · +0.6 KG · RELOAD {0}s · SWAP {1}s', '탄창 45 · +0.6 KG · 재장전 {0}초 · 교체 {1}초', 'マガジン 45 · +0.6 KG · 装填 {0}秒 · 交換 {1}秒'],
-    'SPARE TIP': ['MAG {0} · RELOAD {1}s → SWAP {2}s', '탄창 {0} · 재장전 {1}초 → 교체 {2}초', 'マガジン {0} · 装填 {1}秒 → 交換 {2}秒'],
+    'RLD TIP': ['RLD {0}s · MAGSWAP {1}s', '장전 {0}초 · 교체 {1}초', '装填 {0}秒 · 交換 {1}秒'],
+    'DRUM TIP': ['MAG 45 · +0.6 KG · RLD {0}s · SWAP {1}s', '탄창 45 · +0.6 KG · 장전 {0}초 · 교체 {1}초', 'マグ 45 · +0.6 KG · 装填 {0}秒 · 交換 {1}秒'],
+    'SPARE TIP': ['MAG {0} · RLD {1}s → SWAP {2}s', '탄창 {0} · 장전 {1}초 → 교체 {2}초', 'マガジン {0} · 装填 {1}秒 → 交換 {2}秒'],
     'NO MATCH': ['NO MATCH', '해당 없음', '該当なし'],
     'S COST': ['COST', '비용', '費用'],
     'S NAME': ['NAME', '이름', '名前'],
@@ -613,7 +623,24 @@
     'SALE': ['SALE', '할인', '割引'],
     'SURGE': ['SURGE', '할증', '割増'],
     'MKT SALE': ['MKT −20%', '시세 −20%', '相場 −20%'],
-    'MKT SURGE': ['MKT +15%', '시세 +15%', '相場 +15%']
+    'MKT SURGE': ['MKT +15%', '시세 +15%', '相場 +15%'],
+    /* ── 11th pass: STIM combat stimulant · DUO boss plate break gauge ── */
+    'STIM': ['STIM', '각성제', '興奮剤'],
+    'MED STIM': ['STIM', '각성제', '興奮剤'],
+    'STIM DESC': ['25s · RATE ×1.18 · MOVE ×1.12 · HIT ×1.08', '25초 · 연사 ×1.18 · 이동 ×1.12 · 피격 ×1.08', '25秒 · 連射 ×1.18 · 移動 ×1.12 · 被弾 ×1.08'],
+    'BDESC STIM': ['25s · RATE ×1.18 · MOVE ×1.12 · HIT ×1.08', '25초 · 연사 ×1.18 · 이동 ×1.12 · 피격 ×1.08', '25秒 · 連射 ×1.18 · 移動 ×1.12 · 被弾 ×1.08'],
+    'R STIM': ['STIM ×1', '각성제 ×1', '興奮剤 ×1'],
+    'L STIM': ['STIM · 25s', '각성제 · 25초', '興奮剤 · 25秒'],
+    'STIM USED': ['STIM · 25s', '각성제 · 25초', '興奮剤 · 25秒'],
+    'STIM ON': ['STIM ACTIVE', '각성제 활성 중', '興奮剤 有効中'],
+    'STIM TIP': ['STIM {0}s · RATE ×1.18 · MOVE ×1.12 · TAKEN ×1.08', '각성제 {0}초 · 연사 ×1.18 · 이동 ×1.12 · 피격 ×1.08', '興奮剤 {0}秒 · 連射 ×1.18 · 移動 ×1.12 · 被弾 ×1.08'],
+    'STIM SALE': ['MKT −15%', '시세 −15%', '相場 −15%'],
+    'STIM SURGE': ['MKT +15%', '시세 +15%', '相場 +15%'],
+    'PLATE FMT': ['PLATE {0}/{1}', '방판 {0}/{1}', '装甲板 {0}/{1}'],
+    'PLATE BROKEN': ['PLATE BROKEN', '방판 파괴', '装甲板破壊'],
+    'PLATE TIP': ['PLATE {0}/{1} · BREAK → DMG ×1.18 · +{2}P', '방판 {0}/{1} · 파괴 시 피해 ×1.18 · +{2}P', '装甲板 {0}/{1} · 破壊で与ダメ ×1.18 · +{2}P'],
+    'PLATE BRK TIP': ['PLATE BROKEN · BOSS DMG ×1.18 · +{0}P', '방판 파괴 · 보스 피해 ×1.18 · +{0}P', '装甲板破壊 · ボス与ダメ ×1.18 · +{0}P'],
+    'D PLATE': ['PLATE BROKEN · DMG ×1.18', '방판 파괴 · 피해 ×1.18', '装甲板破壊 · 与ダメ ×1.18']
   };
   function lang() { var i = I18N(); return (i && i.lang) || 'en'; }
   function L(k) { var e = TXT[k]; if (!e) return k; var l = lang(); return l === 'ko' ? e[1] : l === 'ja' ? e[2] : e[0]; }
@@ -648,12 +675,12 @@
   function defaultSlot(i, opId) {
     return { op: opId || null, reg: REGIONS[i % REGIONS.length].k, ai: defaultAI(), on: !!opId, rt: null, ammo: 'FMJ', rds: 0, arm: defaultArm(), gear: defaultGear(), weapon: 'CARBINE', muzzle: 'NONE', fireMode: 'AUTO', spare: 0, drum: false };
   }
-  function medDefaults() { return { TQ: 2, PAIN: 1, SURG: 1 }; }
+  function medDefaults() { return { TQ: 2, PAIN: 1, SURG: 1, STIM: 1 }; }
   function duoDefaults() {
     var ops = hiredOps();
     var a = ops[0] ? ops[0].id : null, b = ops[1] ? ops[1].id : null;
     return { a: a, b: b, zone: 'bsn', phase: 'IDLE', t: 0, dur: 0, hpA: 100, hpB: 100, bossHp: 0, bossMax: 0,
-      atkT: 0, wins: 0, losses: 0, runs: 0, log: [] };
+      atkT: 0, wins: 0, losses: 0, runs: 0, armPl: 0, armMax: 0, brk: false, log: [] };
   }
   function pfDefaults() {
     var st = ST();
@@ -777,6 +804,12 @@
     if (['IDLE', 'RAID', 'WIN', 'LOSS'].indexOf(d.phase) < 0) d.phase = 'IDLE';
     if (!Array.isArray(d.log)) d.log = [];
     d.log = d.log.slice(-6);
+    /* 11th pass — boss plate break gauge (legacy ongoing raid gets a fresh full plate) */
+    if (typeof d.armPl !== 'number' || !isFinite(d.armPl)) d.armPl = 0;
+    if (typeof d.armMax !== 'number' || !isFinite(d.armMax)) d.armMax = 0;
+    if (typeof d.brk !== 'boolean') d.brk = false;
+    if (d.phase === 'RAID' && !(d.armMax > 0)) { var zpl = duoZone(d.zone).plate || 0; d.armMax = zpl; d.armPl = zpl; d.brk = false; }
+    d.armPl = clamp(d.armPl, 0, d.armMax || 0);
     /* DEAD DROP contracts + WEEKLY OP are re-issued by ensureDeadDrop / ensureWeek */
     if (!isObj(merged.dd)) merged.dd = { day: '', list: [] };
     if (!Array.isArray(merged.dd.list)) merged.dd.list = [];
@@ -842,7 +875,7 @@
   }
   function freshRt(cfg) {
     return { phase: 'IDLE', t: 0, dur: raidDur(cfg), hp: 100, armr: 100, bleed: false, raidNo: 0,
-      lootVal: 0, lootW: 0, evT: 3, boostT: 0, downT: 0, medCd: 0, boss: 0, exfil: false, painT: 0, tqT: 0, eArm: 0, eCls: 0,
+      lootVal: 0, lootW: 0, evT: 3, boostT: 0, downT: 0, medCd: 0, boss: 0, exfil: false, painT: 0, tqT: 0, stimT: 0, eArm: 0, eCls: 0,
       mag: magSizeFor(cfg), rldT: 0, aimStk: 0, burnT: 0, burnN: 0, log: [] };
   }
   function normRt(r, cfg) {
@@ -852,6 +885,7 @@
     o.hp = clamp(o.hp, 0, 100); o.armr = clamp(o.armr, 0, 100); o.painT = clamp(o.painT || 0, 0, 120); o.tqT = clamp(o.tqT || 0, 0, 60);
     o.mag = clamp(Math.round(o.mag || 0), 0, magSizeFor(cfg)); o.rldT = clamp(o.rldT || 0, 0, 10); o.aimStk = clamp(Math.round(o.aimStk || 0), 0, aimMaxFor(cfg));
     o.burnN = clamp(Math.round(o.burnN || 0), 0, BURN_TICKS); o.burnT = o.burnN ? clamp(o.burnT || 0, 0, 5) : 0;   /* 10th pass — burn DoT (legacy saves → 0) */
+    o.stimT = clamp(o.stimT || 0, 0, 60);   /* 11th pass — STIM buff timer (legacy saves → 0) */
     if (['IDLE', 'RAID', 'DOWN'].indexOf(o.phase) < 0) o.phase = 'IDLE';
     return o;
   }
@@ -859,7 +893,7 @@
     return { phase: r.phase, t: r.t, dur: r.dur, hp: r.hp, armr: r.armr, bleed: r.bleed, raidNo: r.raidNo,
       lootVal: r.lootVal, lootW: r.lootW, evT: r.evT, boostT: r.boostT, downT: r.downT, medCd: r.medCd, boss: r.boss, exfil: r.exfil, painT: r.painT || 0, tqT: r.tqT || 0, eArm: r.eArm || 0, eCls: r.eCls || 0,
       mag: r.mag || 0, rldT: r.rldT || 0, aimStk: clamp(Math.round(r.aimStk || 0), 0, aimMaxFor(cfg)),
-      burnT: r.burnT || 0, burnN: clamp(Math.round(r.burnN || 0), 0, BURN_TICKS), log: r.log.slice(-6) };
+      burnT: r.burnT || 0, burnN: clamp(Math.round(r.burnN || 0), 0, BURN_TICKS), stimT: r.stimT || 0, log: r.log.slice(-6) };
   }
 
   var dirty = false;
@@ -929,7 +963,25 @@
   function ammoPrice(grade) { return Math.round((AMMO_COST[grade] || 0) * marketMul(grade)); }
   function marketKindOf(k) { for (var z = 0; z < MARKET_ITEMS.length; z++) if (MARKET_ITEMS[z].k === k) return MARKET_ITEMS[z].kind; return 'ammo'; }
   function marketName(k) { return marketKindOf(k) === 'med' ? L('MED ' + k) : k; }
-  function medPrice(kind) { return Math.round((MED_COST[kind] || 0) * marketMul(kind)); }
+  /* 11th pass — STIM quote: its own date seed so the 7-item ticker stays byte-identical */
+  function stimTicket(day) {
+    day = day || todayKey();
+    var r = mulberry(hashStr('BLACKMARKET:STIM:' + day))();
+    var mode = r < 0.30 ? 'SALE' : (r < 0.60 ? 'SURGE' : 'FLAT');
+    return { day: day, k: 'STIM', kind: 'stim', mode: mode, mul: mode === 'SALE' ? STIM_MARKET_SALE : (mode === 'SURGE' ? STIM_MARKET_SURGE : 1) };
+  }
+  function stimMul() { return stimTicket().mul; }
+  function priceMulFor(kind) { return kind === 'STIM' ? stimMul() : marketMul(kind); }
+  function priceModeFor(k) {
+    if (k === 'STIM') { var sm = stimTicket().mode; return sm === 'SALE' ? 'sale' : (sm === 'SURGE' ? 'surge' : ''); }
+    var t = marketToday(); return k === t.sale ? 'sale' : (k === t.surge ? 'surge' : '');
+  }
+  function priceTagFor(k) {
+    var m = priceModeFor(k); if (!m) return '';
+    if (k === 'STIM') return L(m === 'sale' ? 'STIM SALE' : 'STIM SURGE');
+    return L(m === 'sale' ? 'MKT SALE' : 'MKT SURGE');
+  }
+  function medPrice(kind) { return Math.round((MED_COST[kind] || 0) * priceMulFor(kind)); }
   function marketPrice(kind, key) { return kind === 'med' ? medPrice(key) : ammoPrice(key); }
   function genBounties(day, rerolls) {
     var rng = mulberry(hashStr(day + '#' + rerolls));
@@ -1341,7 +1393,7 @@
     r.phase = 'RAID'; r.t = 0; r.dur = raidDur(cfg); r.exfil = false;
     r.evT = rnd(2.4, 4.2); r.lootVal = 0; r.lootW = 0; r.boss = 0; r.raidNo = (r.raidNo || 0) + 1;
     r.eArm = 0; r.eCls = 0;   /* fresh hostile plates each sortie */
-    r.burnT = 0; r.burnN = 0;   /* 10th pass — fresh sortie clears any burn */
+    r.burnT = 0; r.burnN = 0; r.stimT = 0;   /* 10th/11th pass — fresh sortie clears any burn / STIM */
     r.armr = cfg.arm ? cfg.arm.cd : 100;
     if (!keepQuiet) { r.hp = Math.min(100, r.hp + (r.hp < 55 ? 24 + (55 - r.hp) * 0.7 : 16)); r.bleed = r.hp < 35; pushLog(i, 'L DEPLOY', regionOf(cfg.reg).name); }
     dirty = true;
@@ -1383,6 +1435,7 @@
     var pf = PF(), cfg = pf.slots[i], r = RT[i];
     var arm = (cfg && cfg.arm) || defaultArm();
     if (r.painT > 0) dmg *= 0.8;   /* PAIN — keeps fighting at low HP */
+    if (r.stimT > 0) dmg *= STIM_TAKEN;   /* 11th pass — STIM trade-off: damage taken ×1.08 */
     var head = forceHead === undefined ? Math.random() < HEAD_CH : !!forceHead;
     var hpDmg;
     if (head) {
@@ -1543,7 +1596,7 @@
     var pf = PF(), cfg = pf.slots[i], r = RT[i];
     var kit = kitSnapshot(cfg);
     var carried = !kitBase(kit);   /* base issue kit is replaced for free — only upgraded kits are lost */
-    r.phase = 'DOWN'; r.hp = 0; r.bleed = false; r.exfil = false; r.aimStk = 0; resetBurn(r);
+    r.phase = 'DOWN'; r.hp = 0; r.bleed = false; r.exfil = false; r.aimStk = 0; r.stimT = 0; resetBurn(r);
     r.downT = insured() ? 15 : 30; r.lootVal = 0; r.lootW = 0;
     pf.stats.downs = (pf.stats.downs || 0) + 1;
     pushLog(i, 'L DOWN');
@@ -1697,7 +1750,7 @@
     dirty = true;
     if (!persist) attachPf();
     if (cfg.ai.repeat) startRaid(i, false);
-    else { r.phase = 'IDLE'; cfg.on = false; resetBurn(r); pushLog(i, 'L IDLE'); }
+    else { r.phase = 'IDLE'; cfg.on = false; resetBurn(r); r.stimT = 0; pushLog(i, 'L IDLE'); }
     if (ctx) ctx.dirty = true;
   }
   function simSlot(i, dt, ctx) {
@@ -1706,6 +1759,7 @@
     if (r.medCd > 0) r.medCd = Math.max(0, r.medCd - dt);
     if (r.painT > 0) r.painT = Math.max(0, r.painT - dt);
     if (r.tqT > 0) r.tqT = Math.max(0, r.tqT - dt);
+    if (r.stimT > 0) r.stimT = Math.max(0, r.stimT - dt);   /* 11th pass — STIM buff timer */
     if (!cfg.op) return;
     if (r.phase === 'DOWN') {
       r.downT -= dt;
@@ -1722,7 +1776,7 @@
     if (r.phase !== 'RAID') return;
     var tm = tagMods(opDef(cfg.op)), rg = slotRig(i), wp = slotWeapon(i);
     var exfilLeg = r.exfil || r.t >= r.dur * 0.78;
-    var sp = (r.boostT > 0 ? 1.5 : 1) * (exfilLeg ? rg.exfil * weightSlow(i) : rg.move);
+    var sp = (r.boostT > 0 ? 1.5 : 1) * (r.stimT > 0 ? STIM_MOVE : 1) * (exfilLeg ? rg.exfil * weightSlow(i) : rg.move);   /* 11th pass — STIM move/exfil ×1.12 */
     if (r.boostT > 0) r.boostT = Math.max(0, r.boostT - dt);
     r.t += dt * sp;
     if (r.bleed && !(r.painT > 0)) { r.hp -= dt * 0.55 * (tm.bleedMul || 1); if (r.hp <= 0) { downSlot(i); return; } }   /* PAIN holds the line at low HP */
@@ -1742,7 +1796,7 @@
       r.rldT = Math.max(0, r.rldT - dt);
       if (r.rldT <= 0) { r.rldT = 0; r.mag = magSize(i); pushLog(i, 'L RLDOK'); dirty = true; }
     } else {
-      r.evT -= dt * sp * wp.rate * fireMods(i).rate;   /* cadence: weapon rate × fire mode (SINGLE −10%) */
+      r.evT -= dt * sp * wp.rate * fireMods(i).rate * (r.stimT > 0 ? STIM_RATE : 1);   /* cadence: weapon rate × fire mode (SINGLE −10%) × STIM ×1.18 */
       var guard = 0;
       while (r.evT <= 0 && r.phase === 'RAID' && guard < 3) {
         guard++;
@@ -1825,7 +1879,7 @@
     if (!cfg.op) { pToast(L('NEED OPERATIVE')); return false; }
     cfg.on = !cfg.on;
     if (cfg.on) { startRaid(i, true); RT[i].phase = 'RAID'; if (RT[i].hp <= 0) { RT[i].hp = 35; RT[i].armr = cfg.arm ? cfg.arm.cd : 100; RT[i].bleed = false; } }
-    else { RT[i].phase = 'IDLE'; resetBurn(RT[i]); pushLog(i, 'L IDLE'); }
+    else { RT[i].phase = 'IDLE'; resetBurn(RT[i]); RT[i].stimT = 0; pushLog(i, 'L IDLE'); }
     dirty = true; pfFlush(); renderAll(true);
     if (cfg.on) pToast(LF('DISPATCHED', (opDef(cfg.op) || {}).callsign || cfg.op, L(regionOf(cfg.reg).name)));
     else pToast(LF('RECALLED', (opDef(cfg.op) || {}).callsign || cfg.op));
@@ -1972,8 +2026,9 @@
     pf.stats.medSpent = (pf.stats.medSpent || 0) + cost;
     try { BL().finLog('EXPENSE', 'MED', 'FIELD MED · ' + kind, cost); } catch (e) {}
     dirty = true; pfFlush(); refreshApp(); renderAll(true);
-    pToast(LF('MED BOUGHT', L('MED ' + kind), fmtC(cost)) + (marketMul(kind) !== 1 ? ' · ' + L(marketMul(kind) < 1 ? 'MKT SALE' : 'MKT SURGE') : ''));
-    return { ok: true, kind: kind, cost: cost, stock: pf.med[kind], market: marketMul(kind) };
+    var mtag = priceTagFor(kind);
+    pToast(LF('MED BOUGHT', L('MED ' + kind), fmtC(cost)) + (mtag ? ' · ' + mtag : ''));
+    return { ok: true, kind: kind, cost: cost, stock: pf.med[kind], market: priceMulFor(kind) };
   }
   function useMed(i, kind) {
     attachPf();
@@ -1988,6 +2043,10 @@
       if (r.phase !== 'RAID') return { ok: false, reason: 'idle' };
       if (r.painT > 0) return { ok: false, reason: 'active' };
       r.painT = PAIN_T; pushLog(i, 'L PAIN'); pToast(L('PAIN USED'));
+    } else if (kind === 'STIM') {
+      if (r.phase !== 'RAID') return { ok: false, reason: 'idle' };
+      if (r.stimT > 0) { pToast(L('STIM ON')); return { ok: false, reason: 'active' }; }
+      r.stimT = STIM_T; pushLog(i, 'L STIM'); pToast(L('STIM USED'));
     } else {
       if (r.phase === 'DOWN') {
         r.phase = 'RAID'; r.hp = SURG_HP; r.armr = cfg.arm ? cfg.arm.cd : 100; r.bleed = false; r.painT = 0; r.tqT = 0; r.downT = 0; r.exfil = false; r.evT = rnd(2.4, 4.2);
@@ -2136,20 +2195,21 @@
         '<div class="sup-hint">' + L('BENCH HINT') + '</div>';
     } else {
       /* 10th pass — BLACK MARKET daily ticker: SALE −20% (cyan) · SURGE +15% (orange) */
-      var mk = mk0;
+      var mk = mk0, stq = stimTicket(mk.day);
       var mktTag = function (key) {
-        if (key === mk.sale) return ' <em class="mkt-tag is-sale">' + L('MKT SALE') + '</em>';
-        if (key === mk.surge) return ' <em class="mkt-tag is-surge">' + L('MKT SURGE') + '</em>';
-        return '';
+        var m = priceModeFor(key);
+        return m ? ' <em class="mkt-tag is-' + m + '">' + priceTagFor(key) + '</em>' : '';
       };
       var mktBar = '<div class="mkt-bar" id="mktBar" title="' + L('BLACK MARKET') + ' ' + mk.day + '"><b class="mkt-k">' + L('BLACK MARKET') + '</b><span class="mkt-day mono">' + mk.day + '</span>' +
         '<span class="mkt-chip is-sale"><b>' + L('SALE') + '</b> ' + marketName(mk.sale) + ' ' + L('MKT SALE') + '</span>' +
-        '<span class="mkt-chip is-surge"><b>' + L('SURGE') + '</b> ' + marketName(mk.surge) + ' ' + L('MKT SURGE') + '</span></div>';
+        '<span class="mkt-chip is-surge"><b>' + L('SURGE') + '</b> ' + marketName(mk.surge) + ' ' + L('MKT SURGE') + '</span>' +
+        (stq.mode !== 'FLAT' ? '<span class="mkt-chip is-' + (stq.mode === 'SALE' ? 'sale' : 'surge') + '" id="mktStimChip"><b>' + L(stq.mode) + '</b> ' + L('STIM') + ' ' + L(stq.mode === 'SALE' ? 'STIM SALE' : 'STIM SURGE') + '</span>' : '') + '</div>';
       var medRows = MED_KEYS.map(function (k) {
         var n = pf.med[k] || 0, cost = medPrice(k);
-        var mkCls = k === mk.sale ? ' mkt-row is-sale' : k === mk.surge ? ' mkt-row is-surge' : '';
-        var mkTip = mkCls ? L('BLACK MARKET') + ' ' + mk.day + ' · ' + (k === mk.sale ? L('MKT SALE') : L('MKT SURGE')) : '';
-        return '<li class="sup-row' + mkCls + '"' + (mkTip ? ' title="' + mkTip + '"' : '') + '><span class="sup-k">' + L('MED ' + k) + '</span><em class="sup-d">' + L(k + ' DESC') + '</em>' +
+        var pm = priceModeFor(k);
+        var mkCls = pm ? ' mkt-row is-' + pm : '';
+        var mkTip = pm ? L('BLACK MARKET') + ' ' + mk.day + ' · ' + priceTagFor(k) : '';
+        return '<li class="sup-row' + mkCls + (k === 'STIM' ? ' sup-stim' : '') + '"' + (mkTip ? ' title="' + mkTip + '"' : '') + '><span class="sup-k">' + L('MED ' + k) + '</span><em class="sup-d">' + L(k + ' DESC') + '</em>' +
           '<span class="sup-n" data-stock="' + k + '">×' + n + mktTag(k) + '</span>' +
           '<button type="button" class="sup-buy" data-pano-buy="' + k + '"' + ((n >= MED_MAX || st.funds < cost) ? ' disabled' : '') + '><b>' + L('BUY') + '</b> $' + fmtC(cost) + '</button></li>';
       }).join('');
@@ -2527,7 +2587,8 @@
     attachPf();
     var d = PF().duo; if (!d || d.phase === 'RAID') return false;
     if (duoZone(k).k !== k) return false;
-    d.zone = k; dirty = true; pfFlush(); renderAll(true); return true;
+    d.zone = k; d.armPl = 0; d.armMax = 0; d.brk = false;   /* 11th pass — plate preview resets to the selected zone */
+    dirty = true; pfFlush(); renderAll(true); return true;
   }
   function duoSetPick(slot, opId) {
     attachPf();
@@ -2553,6 +2614,7 @@
     var zone = duoZone(d.zone);
     d.phase = 'RAID'; d.t = 0; d.dur = zone.dur; d.hpA = 100; d.hpB = 100;
     d.bossHp = zone.bossHp; d.bossMax = zone.bossHp; d.atkT = zone.atk; d.m50 = false; d.m25 = false; d.log = [];
+    d.armMax = zone.plate || 0; d.armPl = d.armMax; d.brk = false;   /* 11th pass — boss plate break gauge */
     duoPush('D DEPLOY', zone.k);
     [pair[0], pair[1]].forEach(function (o) { var og = duoOpt(o); duoPush('D OPT', o.callsign, og.k, og.nightDmg.toFixed(2)); });
     [pair[0], pair[1]].forEach(function (o) { var wd = duoWeapon(o), mz = duoMuzzle(o), fmk = duoFire(o).mode; duoPush('D KIT', o.callsign, wd.k, wpnDuoDps(wd).toFixed(2), mz.k, fmk); });
@@ -2562,7 +2624,7 @@
   function duoAbort() {
     attachPf();
     var d = PF().duo; if (!d || d.phase !== 'RAID') return false;
-    d.phase = 'IDLE'; d.t = 0; d.bossHp = 0; d.bossMax = 0; dirty = true; pfFlush(); renderAll(true);
+    d.phase = 'IDLE'; d.t = 0; d.bossHp = 0; d.bossMax = 0; d.armPl = 0; d.armMax = 0; d.brk = false; dirty = true; pfFlush(); renderAll(true);
     pToast(L('DUO ABORTED'));
     return true;
   }
@@ -2572,6 +2634,7 @@
     var credits = Math.round(zone.credits * rewMul * rnd(0.9, 1.1));
     var xp = Math.round(zone.xp * rewMul);
     var parts = zone.parts;
+    if (d.brk) parts += (zone.brkParts || 0);   /* 11th pass — broken plate clear bonus (WARDEN +4P · COLOSSUS +6P) */
     st.funds += credits; st.parts = (st.parts || 0) + parts;
     try { BL().finLog('INCOME', 'DUO STRIKE', 'DUO STRIKE · ' + zone.boss + ' · ' + pair[0].callsign + '+' + pair[1].callsign, credits); } catch (e) {}
     addXp(xp);
@@ -2625,7 +2688,13 @@
       var dps = 0;
       if (d.hpA > 0) dps += DUO_DPS * (ROLE_DPS[pair[0].roleKey] || 1.0) * combo.dmg * mods.dpsA;
       if (d.hpB > 0) dps += DUO_DPS * (ROLE_DPS[pair[1].roleKey] || 1.0) * combo.dmg * mods.dpsB;
-      d.bossHp = Math.max(0, d.bossHp - dps * (mods.armMul || 1) * step * rnd(0.9, 1.1));   /* 7th pass — boss armour class: PEN ×1.0/×1.08 · PART ×0.85 · BLUNT ×0.72 */
+      var armK = (mods.armMul || 1) * (d.brk ? PLATE_BREAK_MUL : 1);   /* 11th pass — broken plate takes ×1.18 */
+      d.bossHp = Math.max(0, d.bossHp - dps * armK * step * rnd(0.9, 1.1));   /* 7th pass — boss armour class: PEN ×1.0/×1.08 · PART ×0.85 · BLUNT ×0.72 */
+      if (!d.brk && d.armMax > 0) {
+        /* 11th pass — plate wear follows the penetration / INC burn multipliers (armMul) */
+        d.armPl = Math.max(0, (d.armPl || 0) - dps * (mods.armMul || 1) * step * PLATE_WEAR_K);
+        if (d.armPl <= 0 && d.bossHp > 0) { d.armPl = 0; d.brk = true; duoPush('D PLATE'); }
+      }
       if (!d.m50 && d.bossHp <= d.bossMax * 0.5) { d.m50 = true; duoPush('D BOSS', zone.boss, 50); }
       if (!d.m25 && d.bossHp <= d.bossMax * 0.25) { d.m25 = true; duoPush('D BOSS', zone.boss, 25); }
       if (d.bossHp <= 0) { duoWin(zone, combo, pair); return; }
@@ -2672,7 +2741,7 @@
         '<div class="duo-boss" id="duoBoss">' +
           '<div class="duo-boss-h"><span class="duo-b-k" id="duoBossK">BOSS</span><b id="duoBossName">WARDEN</b><span class="duo-risk" id="duoRisk">SEVERE</span></div>' +
           '<i class="duo-bossbar"><u id="duoBossFill"></u></i>' +
-          '<div class="duo-boss-sub"><span id="duoBossHp" class="mono">400 / 400</span><span class="duo-arm" id="duoArm" data-res="PEN">CL.4 · PEN</span><span class="duo-burn" id="duoBurn" hidden>BURN ×1.05</span><span id="duoTimer" class="mono">00:46</span></div>' +
+          '<div class="duo-boss-sub"><span id="duoBossHp" class="mono">400 / 400</span><span class="duo-arm" id="duoArm" data-res="PEN">CL.4 · PEN</span><span class="duo-plate" id="duoPlate"><b id="duoPlateTxt">PLATE 120/120</b><i class="duo-pbar"><u id="duoPlateFill"></u></i></span><span class="duo-burn" id="duoBurn" hidden>BURN ×1.05</span><span id="duoTimer" class="mono">00:46</span></div>' +
           '<div class="duo-rew" id="duoRew"></div>' +
           '<div class="duo-mods mono" id="duoMods"></div>' +
           '<ul class="duo-loglist" id="duoLogList"></ul>' +
@@ -2761,6 +2830,21 @@
     }
     var modsEl = byId('duoMods');
     if (modsEl) { var mTip = dm.inc > 0 ? LF('DUO BURN TIP', dm.burnMul.toFixed(2), Math.round(dm.burnArm * 100)) : ''; if (modsEl.title !== mTip) modsEl.title = mTip; }
+    /* 11th pass — boss plate break gauge badge + mini bar */
+    var plEl = byId('duoPlate');
+    if (plEl) {
+      var runPlate = (d.phase === 'RAID' || d.phase === 'WIN' || d.phase === 'LOSS') && (d.armMax > 0);
+      var plMax = runPlate ? d.armMax : (zone.plate || 0);
+      var plCur = runPlate ? Math.max(0, Math.round(d.armPl || 0)) : plMax;
+      var plBrk = runPlate && (!!d.brk || plCur <= 0);
+      plEl.classList.toggle('is-brk', plBrk);
+      plEl.dataset.brk = plBrk ? '1' : '0';
+      plEl.dataset.plate = String(plCur); plEl.dataset.max = String(plMax);
+      setText('duoPlateTxt', plBrk ? L('PLATE BROKEN') : LF('PLATE FMT', plCur, plMax));
+      setW('duoPlateFill', plMax > 0 ? ((plBrk ? 0 : plCur) / plMax) * 100 : 0);
+      var plTip = plBrk ? LF('PLATE BRK TIP', zone.brkParts || 0) : LF('PLATE TIP', plCur, plMax, zone.brkParts || 0);
+      if (plEl.title !== plTip) plEl.title = plTip;
+    }
     var cb = byId('duoCombo'); if (cb) cb.dataset.combo = combo.k;
     var listEl = byId('duoLogList');
     if (listEl) {
@@ -3070,7 +3154,7 @@
         else if (kind === 'exfil') exfilNow(si);
         else if (kind === 'boost') boost(si);
         else if (kind === 'dispatch') toggleDispatch(si);
-        else if (kind === 'tq' || kind === 'pain' || kind === 'surg') useMed(si, kind.toUpperCase());
+        else if (kind === 'tq' || kind === 'pain' || kind === 'surg' || kind === 'stim') useMed(si, kind.toUpperCase());
         return;
       }
       var fib = t.closest('[data-pano-fire]');
@@ -3220,6 +3304,7 @@
         '<span class="bd bd-fire" id="psFireBox' + i + '"><i id="psFmK' + i + '">FIRE</i>' +
           '<button type="button" class="bf-cyc" id="psFmBtn' + i + '" data-pano-fire="cyc" data-slot="' + i + '" aria-label="Fire mode"><b id="psFm' + i + '">AUTO</b></button>' +
           '<em class="bf-aim" id="psAim' + i + '" hidden>S×0</em></span>' +
+        '<span class="bd bd-stim" id="psStimBox' + i + '" hidden><i id="psStimK' + i + '">STIM</i><b id="psStimT' + i + '">25s</b></span>' +
       '</div>' +
       '<div class="ps-vit"><i class="ps-hpbar"><u id="psHpFill' + i + '"></u></i><i class="ps-arbar"><u id="psArmrFill' + i + '"></u></i></div>' +
       '<div class="ps-prog"><i class="ps-progtrack"><u id="psProg' + i + '"></u></i>' +
@@ -3232,6 +3317,7 @@
           '<button type="button" class="ps-act ps-med" data-pano-act="tq" data-slot="' + i + '" id="psTq' + i + '">TQ</button>' +
           '<button type="button" class="ps-act ps-med" data-pano-act="pain" data-slot="' + i + '" id="psPain' + i + '">PAIN</button>' +
           '<button type="button" class="ps-act ps-med" data-pano-act="surg" data-slot="' + i + '" id="psSurg' + i + '">SURG</button>' +
+          '<button type="button" class="ps-act ps-med ps-stim" data-pano-act="stim" data-slot="' + i + '" id="psStimBtn' + i + '">STIM</button>' +
         '</div>' +
         '<div class="ps-acts ps-ops">' +
           '<button type="button" class="ps-act" data-pano-act="exfil" data-slot="' + i + '" id="psEx' + i + '">EXFIL</button>' +
@@ -3536,6 +3622,18 @@
       var bTip = LF('BURN TIP', bn, BURN_WEAR, BURN_IV.toFixed(1));
       if (burnEl.title !== bTip) burnEl.title = bTip;
     }
+    /* 11th pass — STIM combat stimulant badge (active timer) */
+    var stimEl = byId('psStimBox' + i);
+    if (stimEl) {
+      var stSec = r.phase === 'RAID' ? Math.max(0, r.stimT || 0) : 0;
+      stimEl.hidden = stSec <= 0;
+      stimEl.classList.toggle('is-on', stSec > 0);
+      stimEl.dataset.sec = String(Math.ceil(stSec));
+      setText('psStimK' + i, L('STIM'));
+      setText('psStimT' + i, Math.ceil(stSec) + 's');
+      var stTip = LF('STIM TIP', Math.ceil(stSec));
+      if (stimEl.title !== stTip) stimEl.title = stTip;
+    }
     var remain = r.phase === 'RAID' ? Math.max(0, r.dur - r.t) : 0;
     setText('psExfil' + i, r.phase === 'RAID' ? L('EXFIL') + ' ' + pad2(Math.floor(remain / 60)) + ':' + pad2(Math.floor(remain % 60)) : r.phase === 'DOWN' ? L('EVAC') + ' ' + Math.ceil(r.downT) + 's' : L('EXFIL') + ' --:--');
     /* log */
@@ -3555,6 +3653,14 @@
     if (tqB) { setText('psTq' + i, L('MED TQ') + ' ' + (stock.TQ || 0)); tqB.disabled = !inRaid || !r.bleed || !(stock.TQ > 0); }
     if (painB) { setText('psPain' + i, L('MED PAIN') + ' ' + (stock.PAIN || 0)); painB.disabled = !inRaid || !(stock.PAIN > 0) || r.painT > 0; }
     if (surgB) { setText('psSurg' + i, L('MED SURG') + ' ' + (stock.SURG || 0)); surgB.disabled = !(stock.SURG > 0) || !(r.phase === 'DOWN' || (inRaid && r.hp <= 25)); }
+    var stimB = byId('psStimBtn' + i);
+    if (stimB) {
+      setText('psStimBtn' + i, L('MED STIM') + ' ' + (stock.STIM || 0));
+      stimB.disabled = !inRaid || !(stock.STIM > 0) || (r.stimT || 0) > 0;
+      stimB.classList.toggle('is-on', inRaid && (r.stimT || 0) > 0);
+      var stimBTip = LF('STIM TIP', STIM_T);
+      if (stimB.title !== stimBTip) stimB.title = stimBTip;
+    }
     if (ex) { setText('psEx' + i, L('EXFIL')); ex.disabled = !inRaid; }
     if (bo) { setText('psBoost' + i, L('BOOST')); bo.disabled = !inRaid || crNow() < BOOST_COST; }
     if (go) { setText('psGo' + i, cfg.on ? L('RECALL') : L('DISPATCH')); go.disabled = !cfg.op; go.classList.toggle('is-on', cfg.on); }
@@ -3575,6 +3681,7 @@
     card.classList.toggle('is-idle', r.phase === 'IDLE' || !cfg.on);
     card.classList.toggle('is-crit', cond === 'CRIT');
     card.classList.toggle('is-burn', r.phase === 'RAID' && (r.burnN || 0) > 0);
+    card.classList.toggle('is-stim', r.phase === 'RAID' && (r.stimT || 0) > 0);
   }
 
   var bountySig = '';
@@ -3833,6 +3940,10 @@
     DUO_BURN_DPS: DUO_BURN_DPS, DUO_BURN_ARM: DUO_BURN_ARM, burnTick: burnTick, applyBurn: applyBurn, resetBurn: resetBurn, duoAmmo: duoAmmo,
       MARKET_ITEMS: MARKET_ITEMS, MARKET_SALE: MARKET_SALE, MARKET_SURGE: MARKET_SURGE, marketTicket: marketTicket, marketToday: marketToday, marketMul: marketMul, marketName: marketName,
     marketPrice: marketPrice, ammoPrice: ammoPrice, medPrice: medPrice,
+    STIM_T: STIM_T, STIM_RATE: STIM_RATE, STIM_MOVE: STIM_MOVE, STIM_TAKEN: STIM_TAKEN,
+    STIM_MARKET_SALE: STIM_MARKET_SALE, STIM_MARKET_SURGE: STIM_MARKET_SURGE, stimTicket: stimTicket, stimMul: stimMul,
+    priceMulFor: priceMulFor, priceModeFor: priceModeFor, priceTagFor: priceTagFor,
+    PLATE_BREAK_MUL: PLATE_BREAK_MUL, PLATE_WEAR_K: PLATE_WEAR_K,
     REC_FILTERS: REC_FILTERS, REC_SORTS: REC_SORTS, setRecruitFilter: setRecruitFilter, setRecruitSort: setRecruitSort, recruitFilter: recruitFilter, recruitSort: recruitSort,
     SALVAGE_PARTS: SALVAGE_PARTS, salvageOpts: salvageOpts, salvageItem: salvageItem,
     HF_KEYS: HF_KEYS, setInsHistFilter: setInsHistFilter, insHistFilter: function () { return insHistFilter; },
