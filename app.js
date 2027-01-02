@@ -3575,23 +3575,25 @@
     toast('TRAINING STARTED — ' + op.name + ' · ' + prog.name + ' · ' + prog.skill.toUpperCase() + ' +' + gained);
   }
 
-  function hireOperative(id) {
+  function hireOperative(id, feeOverride) {
     const op = state.operatives.find(o => o.id === id);
     if (!op || op.hired !== false) return;
-    if (state.funds < op.fee) { toast('INSUFFICIENT FUNDS FOR SIGNING FEE'); return; }
-    state.funds -= op.fee;
-    finLog('EXPENSE', 'HIRING', 'SIGNING FEE · ' + op.name, op.fee);
+    /* 13th pass — optional signing-fee override (PANOPTYCA RECRUIT CMD LV discount); default = op.fee */
+    const signingFee = (typeof feeOverride === 'number' && isFinite(feeOverride) && feeOverride >= 0) ? feeOverride : op.fee;
+    if (state.funds < signingFee) { toast('INSUFFICIENT FUNDS FOR SIGNING FEE'); return; }
+    state.funds -= signingFee;
+    finLog('EXPENSE', 'HIRING', 'SIGNING FEE · ' + op.name, signingFee);
     op.hired = true;
     op.hiredDay = state.day;
     op.status = 'Healthy'; op.stCls = 'st-green';
     op.training = null;
     op.record = op.record || [];
-    op.record.unshift({ day: 'DAY ' + state.day, time: nowStamp().slice(0, 5), opId: 'SIGN', title: 'CONTRACT SIGNED · BLACKLINE', outcome: 'SIGNED', hp: op.hp + '→' + op.hp, delta: 0, note: 'Signing fee −' + fmtM(op.fee) });
+    op.record.unshift({ day: 'DAY ' + state.day, time: nowStamp().slice(0, 5), opId: 'SIGN', title: 'CONTRACT SIGNED · BLACKLINE', outcome: 'SIGNED', hp: op.hp + '→' + op.hp, delta: 0, note: 'Signing fee −' + fmtM(signingFee) });
     state.notifications = [{ icon: 'i-personnel', text: 'New hire — ' + op.name, time: 'now' }].concat(state.notifications).slice(0, 5);
     recalcReadiness();
     state.equipSlot = null;
     paintTopbar(); paintHQ(); paintPrepare(); paintPersonnel();
-    toast('HIRED — ' + op.name + ' · ' + fmtM(op.fee) + ' SIGNING FEE');
+    toast('HIRED — ' + op.name + ' · ' + fmtM(signingFee) + ' SIGNING FEE');
   }
 
   function openPersonnel(opId) {
